@@ -58,8 +58,10 @@ are explicitly deferred, not forgotten:
   [research.md #5](../specs/001-java-go-python-corpus/research.md) for what's in vs. out of scope
   today).
 - A next-generation scanner with real cross-module taint-tracking capability, motivated directly
-  by this corpus's own benchmark results — see [`BETTER_SCANNER.md`](../BETTER_SCANNER.md) at the
-  repo root for the current design brief (pre-spec research, not yet a Spec Kit feature).
+  by this corpus's own benchmark results — being designed in its own repository,
+  [bsommers/taintscope](https://github.com/bsommers/taintscope), kept separate from this one so
+  the tool being benchmarked never shares a codebase with the benchmark it's measured against
+  (see that repo's `BETTER_SCANNER.md` for the design brief).
 
 See also: [USING](./USING.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [CORPUS](./CORPUS.md) ·
 [DEVELOPMENT](./DEVELOPMENT.md)
