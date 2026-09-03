@@ -57,6 +57,9 @@ are explicitly deferred, not forgotten:
   the harness to score inter-procedural taint-flow partial credit (see
   [research.md #5](../specs/001-java-go-python-corpus/research.md) for what's in vs. out of scope
   today).
+- A next-generation scanner with real cross-module taint-tracking capability, motivated directly
+  by this corpus's own benchmark results — see [`BETTER_SCANNER.md`](../BETTER_SCANNER.md) at the
+  repo root for the current design brief (pre-spec research, not yet a Spec Kit feature).
 
 See also: [USING](./USING.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [CORPUS](./CORPUS.md) ·
 [DEVELOPMENT](./DEVELOPMENT.md)
