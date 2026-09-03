@@ -51,16 +51,54 @@ you point your own `gosec` install at this repo directly.
 (Ground truth: 37 findings for Python, 43 for Go, 43 for Java — see
 [`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md).)
 
-## Reading these numbers honestly
+## How to read this table
 
-**Recall is low across the board, and that's expected, not a corpus defect.** A generic
-community ruleset has no way to statically recognize business-logic classes like Missing
-Authorization (CWE-862), Incorrect Authorization (CWE-863), CSRF (CWE-352), or Improper Privilege
-Management (CWE-269) — these require understanding what a function is *supposed* to check, which
-pattern-matching rules fundamentally can't see. The corpus includes these classes anyway, because
-a real scanner benchmark should show you what a scanner *doesn't* catch, not just flatter it.
+| Column | Meaning |
+|---|---|
+| **TP** (True Positive) | A real vulnerability in the corpus that the scanner correctly flagged |
+| **FP** (False Positive) | Something the scanner flagged that wasn't actually a vulnerability there |
+| **FN** (False Negative) | A real vulnerability the scanner missed entirely |
+| **Precision** | `TP / (TP + FP)` — of everything the scanner *said* was a problem, what fraction actually was |
+| **Recall** | `TP / (TP + FN)` — of everything that *is* a problem, what fraction the scanner caught |
+| **F1** | The harmonic mean of Precision and Recall — one number balancing both |
 
-**The false positives are informative, not noise.** Several negative samples got flagged because
+Every row is a scanner run against a known-correct answer key (the gold file), so unlike a
+real-world scan, we know for certain how many bugs actually exist and where — that certainty is
+the entire point of a synthetic corpus.
+
+### Row by row
+
+- **Semgrep on Go — Precision 1.000, Recall 0.047.** It found only 2 things, but both were real
+  (perfect precision) — it just barely scratched the surface (43 real issues, it caught 2). This
+  is a scanner being extremely cautious: it would rather stay silent than guess wrong.
+- **Bandit on Python — Precision 0.318, Recall 0.189.** It flagged 22 things, only 7 were real.
+  Nearly 2 out of 3 alerts were noise, and it still only caught about 1 in 5 real bugs — the
+  classic "too much noise, not enough signal" profile.
+- **gosec on Go — Precision 0.294, Recall 0.116.** Similar story — mostly noise, low catch rate.
+- **Semgrep on Java — Precision 0.857, Recall 0.140.** Good precision (6 of 7 alerts were real)
+  but still only caught 14% of the real bugs.
+- **Semgrep on Python — Precision 0.375, Recall 0.081.** Only 3 of 8 alerts were real, and it
+  caught barely 8% of the real bugs — the weakest showing of the five.
+
+### The pattern across all five rows: recall is bad everywhere
+
+None of these scanners cracked 19% recall. That's not a knock on the scanners specifically — it's
+what happens when you point a *generic community ruleset* at a corpus that deliberately includes
+vulnerability classes no pattern-matcher can see, like "this function deletes an account with no
+permission check" (Missing Authorization) or "this endpoint has no CSRF token check." Those
+require understanding *intent* — what the code was supposed to do and didn't — not just
+recognizing a risky-looking function call. A scanner without a specific rule for "authorization
+check" simply cannot flag its absence.
+
+So the low recall is really telling you: **generic scanners are strong on injection-style bugs
+(eval, pickle, shell=True) and weak-to-blind on business-logic bugs.** That's a real, useful,
+honest finding — exactly what this harness exists to surface. A scanner with custom rules tuned
+to an organization's specific authorization patterns would score very differently on the same
+corpus.
+
+### Why some false positives aren't just noise
+
+Several negative samples got flagged because
 the negative sample differs from its vulnerable counterpart by *adding validation*, not by
 removing a risky-looking API call — and syntactic/heuristic scanners often can't see that
 difference:
