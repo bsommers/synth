@@ -157,7 +157,8 @@ strict Java → Go → Python order.
       SC-002, SC-005, SC-006 — not just SC-001/SC-006; closes `/speckit-analyze` finding F1), and
       append `java: complete (<today's date>)` to `corpus/STATUS.md`. Depends on: T030, T031, T009.
       Note: step 5 (SC-005) was validated against the over-flagging fixture as a generic,
-      externally-authored SARIF input (no real SAST scanner installed in this environment).
+      externally-authored SARIF input at the time; subsequently validated against real
+      scanners (Semgrep, Bandit, gosec) — see docs/SCANNER_COMPARISON.md.
 
 **Checkpoint**: Java corpus is complete, self-consistent, and independently testable (MVP
 delivered). Go phase may now begin.
@@ -230,7 +231,8 @@ Rollout.
       complete quickstart.md steps 1-5 scoped to `go`, and append `go: complete (<today's date>)`
       to `corpus/STATUS.md`. Depends on: T053, T054, T009.
       Note: step 5 (SC-005) validated against the over-flagging fixture as a generic,
-      externally-authored SARIF input (no real SAST scanner installed in this environment).
+      externally-authored SARIF input at the time; subsequently validated against real
+      scanners (Semgrep, Bandit, gosec) — see docs/SCANNER_COMPARISON.md.
 
 **Checkpoint**: Java and Go corpora both complete and independently testable. Python phase may
 now begin.
@@ -295,7 +297,8 @@ now begin.
       complete quickstart.md steps 1-5 scoped to `python`, and append
       `python: complete (<today's date>)` to `corpus/STATUS.md`. Depends on: T073, T074, T009.
       Note: step 5 (SC-005) validated against the over-flagging fixture as a generic,
-      externally-authored SARIF input (no real SAST scanner installed in this environment).
+      externally-authored SARIF input at the time; subsequently validated against real
+      scanners (Semgrep, Bandit, gosec) — see docs/SCANNER_COMPARISON.md.
 
 **Checkpoint**: All three language corpora complete, self-consistent, and independently testable.
 

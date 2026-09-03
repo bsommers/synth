@@ -28,6 +28,8 @@ python tools/evaluate_scanner.py \
 | [**ARCHITECTURE**](docs/ARCHITECTURE.md) | How the corpus and harness fit together |
 | [**CORPUS**](docs/CORPUS.md) | Adding or editing vulnerability samples |
 | [**DEVELOPMENT**](docs/DEVELOPMENT.md) | Working on the tooling, running tests, the Spec Kit workflow |
+| [**SCANNER_COMPARISON**](docs/SCANNER_COMPARISON.md) | A worked example benchmarking real scanners (Semgrep, Bandit, gosec) against the corpus |
+| [**GLOSSARY**](docs/GLOSSARY.md) | Definitions of terms and acronyms used throughout (SARIF, CWE, TP/FP/FN, etc.) |
 
 Governance: [project constitution](.specify/memory/constitution.md) (principles every change is
 checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-java-go-python-corpus/)
