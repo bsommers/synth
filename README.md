@@ -1,0 +1,61 @@
+# Synth
+
+A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for benchmarking SAST
+(static application security testing) scanners — objectively, reproducibly, with a ground truth
+small enough to read end to end.
+
+```bash
+python tools/evaluate_scanner.py \
+  --gold corpus/python/gold.sarif.json \
+  --scanner /path/to/your_scanner_output.sarif.json
+```
+
+```json
+{
+  "metrics": {
+    "True_Positives": 35, "False_Positives": 4, "False_Negatives": 2,
+    "Precision": 0.8974, "Recall": 0.9459, "F1_Score": 0.9211
+  }
+}
+```
+
+## Documentation
+
+| Page | For |
+|---|---|
+| [**PURPOSE**](docs/PURPOSE.md) | Why this project exists, and the principles behind its design |
+| [**USING**](docs/USING.md) | Benchmarking a scanner against the corpus |
+| [**ARCHITECTURE**](docs/ARCHITECTURE.md) | How the corpus and harness fit together |
+| [**CORPUS**](docs/CORPUS.md) | Adding or editing vulnerability samples |
+| [**DEVELOPMENT**](docs/DEVELOPMENT.md) | Working on the tooling, running tests, the Spec Kit workflow |
+
+Governance: [project constitution](.specify/memory/constitution.md) (principles every change is
+checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-java-go-python-corpus/)
+(spec, plan, research, data model, contracts, quickstart — the *why* behind everything here).
+
+## Status
+
+| Language | Classes | Status |
+|---|---|---|
+| Java | 20 | ✅ complete |
+| Go | 20 | ✅ complete |
+| Python | 17 | ✅ complete |
+
+See [`corpus/STATUS.md`](corpus/STATUS.md) for the authoritative, dated record and
+[`corpus/TAXONOMY.md`](corpus/TAXONOMY.md) for exactly which CWE Top 25 classes each language
+covers.
+
+## Quick start
+
+```bash
+pip install pytest          # only dependency; the tools themselves are stdlib-only
+python -m pytest tests/ -v  # 26 tests: comparator + generator unit tests, self-consistency per language
+```
+
+Then see [USING](docs/USING.md) to benchmark a scanner, or
+[`specs/001-java-go-python-corpus/quickstart.md`](specs/001-java-go-python-corpus/quickstart.md)
+for the full runnable validation walkthrough.
+
+## License
+
+No license file yet — treat as all-rights-reserved until one is added.

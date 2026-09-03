@@ -4,6 +4,10 @@ A synthetic, gold-annotated vulnerability corpus for benchmarking SAST/security 
 Java, Go, and Python, per the project [constitution](../.specify/memory/constitution.md)'s
 language-rollout rule.
 
+This is a quick reference. For the full guide to adding/editing samples, see
+[`docs/CORPUS.md`](../docs/CORPUS.md); for the project overview, see the
+[root README](../README.md).
+
 ## Layout
 
 See [`contracts/corpus-layout.md`](../specs/001-java-go-python-corpus/contracts/corpus-layout.md)
