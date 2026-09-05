@@ -10,3 +10,4 @@ refers to (see data-model.md "Completion record").
 java: complete (2026-09-03)
 go: complete (2026-09-03)
 python: complete (2026-09-03)
+rust: complete (2026-09-05)

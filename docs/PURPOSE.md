@@ -59,7 +59,7 @@ are explicitly deferred, not forgotten:
   today).
 - A next-generation scanner with real cross-module taint-tracking capability, motivated directly
   by this corpus's own benchmark results — being designed in its own repository,
-  [bsommers/taintscope](https://github.com/bsommers/taintscope), kept separate from this one so
+  [bsommers/flowscope](https://github.com/bsommers/flowscope), kept separate from this one so
   the tool being benchmarked never shares a codebase with the benchmark it's measured against
   (see that repo's `BETTER_SCANNER.md` for the design brief).
 

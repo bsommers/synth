@@ -17,6 +17,9 @@ __pycache__/
 .venv/
 venv/
 
+# Rust
+*.rs.bk
+
 # Universal
 .DS_Store
 Thumbs.db

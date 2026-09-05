@@ -165,17 +165,28 @@ def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -
 
 
 def _load_needs_3rd_variant(taxonomy_path: Path) -> Set[str]:
+    """Reads the `needs_3rd_variant` column from corpus/TAXONOMY.md's table by header name, not
+    a hardcoded position — the table has gained columns (Rust, requires_unsafe_boundary_negative)
+    since this was first written, and a fixed index would silently read the wrong column instead
+    of failing loudly (specs/002-rust-corpus/tasks.md T004)."""
     needs: Set[str] = set()
     if not taxonomy_path.exists():
         return needs
+    variant_col: Optional[int] = None
     for line in taxonomy_path.read_text().splitlines():
         line = line.strip()
-        if not line.startswith("| CWE-"):
+        if not line.startswith("|"):
             continue
         parts = [p.strip() for p in line.strip("|").split("|")]
-        if len(parts) < 7:
+        if variant_col is None:
+            if "needs_3rd_variant" in parts:
+                variant_col = parts.index("needs_3rd_variant")
             continue
-        cwe_id, flag = parts[0], parts[6].lower()
+        if set(line.replace("|", "").strip()) <= {"-"}:
+            continue  # header separator row (---|---|...)
+        if not parts or not parts[0].startswith("CWE-") or len(parts) <= variant_col:
+            continue
+        cwe_id, flag = parts[0], parts[variant_col].lower()
         if flag == "yes":
             needs.add(cwe_id)
     return needs
@@ -185,7 +196,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Generate gold-standard SARIF from in-source GOLD markers"
     )
-    parser.add_argument("--language", required=True, choices=["java", "go", "python"])
+    parser.add_argument("--language", required=True, choices=["java", "go", "python", "rust"])
     args = parser.parse_args()
 
     root_dir = f"corpus/{args.language}"

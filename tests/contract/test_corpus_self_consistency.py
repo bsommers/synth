@@ -2,8 +2,9 @@
 self-consistent (FR-006, SC-001) and structurally valid SARIF v2.1.0 (research.md #7, closing
 /speckit-analyze finding D1). Parametrized per corpus/TAXONOMY.md's per-language class counts.
 
-Expected to fail for a language until that language's rollout phase (T010-T032, T033-T055, or
-T056-T075) completes — that is the correct pre-corpus state (see T009 in tasks.md)."""
+Expected to fail for a language until that language's rollout phase completes — that is the
+correct pre-corpus state. For java/go/python that phase was specs/001-java-go-python-corpus's
+T010-T032/T033-T055/T056-T075; for rust it is specs/002-rust-corpus's Phase 3-5 (T006-T038)."""
 import json
 from pathlib import Path
 
@@ -16,10 +17,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 TAXONOMY_PATH = REPO_ROOT / "corpus" / "TAXONOMY.md"
 
 # Per corpus/TAXONOMY.md "Totals" line.
-EXPECTED_CLASS_COUNTS = {"java": 20, "go": 20, "python": 17}
+EXPECTED_CLASS_COUNTS = {"java": 20, "go": 20, "python": 17, "rust": 23}
 
 
-@pytest.mark.parametrize("language", ["java", "go", "python"])
+@pytest.mark.parametrize("language", ["java", "go", "python", "rust"])
 def test_corpus_self_consistency(language):
     root_dir = REPO_ROOT / "corpus" / language
     needs_3rd_variant = _load_needs_3rd_variant(TAXONOMY_PATH)
