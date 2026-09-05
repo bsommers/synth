@@ -30,6 +30,7 @@ python tools/evaluate_scanner.py \
 | [**DEVELOPMENT**](docs/DEVELOPMENT.md) | Working on the tooling, running tests, the Spec Kit workflow |
 | [**SCANNER_COMPARISON**](docs/SCANNER_COMPARISON.md) | A worked example benchmarking real scanners (Semgrep, Bandit, gosec) against the corpus |
 | [**GLOSSARY**](docs/GLOSSARY.md) | Definitions of terms and acronyms used throughout (SARIF, CWE, TP/FP/FN, etc.) |
+| [**EXPLAINER_SCRIPT**](docs/EXPLAINER_SCRIPT.md) | Outline script for an explainer video introducing the project |
 
 Governance: [project constitution](.specify/memory/constitution.md) (principles every change is
 checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-java-go-python-corpus/)
