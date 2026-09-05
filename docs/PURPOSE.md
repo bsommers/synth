@@ -47,16 +47,25 @@ The full governance document is the [project constitution](../.specify/memory/co
 
 ## Roadmap
 
-Java, Go, and Python are the first three languages, built and rolled out one at a time (see the
-[constitution's rollout rule](../.specify/memory/constitution.md#corpus-scope--language-rollout)
-and [`corpus/STATUS.md`](../corpus/STATUS.md) for what's actually complete today). Two follow-ups
-are explicitly deferred, not forgotten:
+Java, Go, Python, Rust, and Zig are the first five languages, built and rolled out one at a time
+(see the [constitution's rollout rule](../.specify/memory/constitution.md#corpus-scope--language-rollout)
+and [`corpus/STATUS.md`](../corpus/STATUS.md) for what's actually complete today). Rust and Zig
+both reached 23 applicable classes — the most of any language so far — by independently
+reconsidering the memory-safety classes every prior memory-managed language had to omit, each
+against its own safety model rather than assuming the other's answers carry over: Rust's
+`unsafe`/ownership system yields a seven-class Unsafe-Boundary false-positive-discipline set, while
+Zig's build-mode/`@setRuntimeSafety` toggle yields a narrower five-class Safety-Boundary set,
+since two of Zig's classes (use-after-free, race conditions) involve no safety-check toggle for a
+naive scanner to over-flag in the first place (see [`specs/003-zig-corpus/research.md`](../specs/003-zig-corpus/research.md)).
+Two further follow-ups remain explicitly deferred, not forgotten:
 
-- Additional languages, added one at a time after Python.
 - Mapping the corpus's CWE classes onto MITRE ATT&CK and MITRE ATLAS technique IDs, and extending
   the harness to score inter-procedural taint-flow partial credit (see
   [research.md #5](../specs/001-java-go-python-corpus/research.md) for what's in vs. out of scope
-  today).
+  today) — newly more motivated now that flowscope has real cross-file taint tracking capable of
+  producing the multi-hop `codeFlows` this scoring extension would need to evaluate.
+- Additional languages beyond Zig, added one at a time following the same rollout discipline
+  (e.g. C, C++).
 - A next-generation scanner with real cross-module taint-tracking capability, motivated directly
   by this corpus's own benchmark results — being designed in its own repository,
   [bsommers/flowscope](https://github.com/bsommers/flowscope), kept separate from this one so

@@ -20,6 +20,10 @@ venv/
 # Rust
 *.rs.bk
 
+# Zig
+.zig-cache/
+zig-out/
+
 # Universal
 .DS_Store
 Thumbs.db

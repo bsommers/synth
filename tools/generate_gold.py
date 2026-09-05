@@ -196,7 +196,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Generate gold-standard SARIF from in-source GOLD markers"
     )
-    parser.add_argument("--language", required=True, choices=["java", "go", "python", "rust"])
+    parser.add_argument(
+        "--language", required=True, choices=["java", "go", "python", "rust", "zig"]
+    )
     args = parser.parse_args()
 
     root_dir = f"corpus/{args.language}"

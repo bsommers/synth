@@ -17,10 +17,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 TAXONOMY_PATH = REPO_ROOT / "corpus" / "TAXONOMY.md"
 
 # Per corpus/TAXONOMY.md "Totals" line.
-EXPECTED_CLASS_COUNTS = {"java": 20, "go": 20, "python": 17, "rust": 23}
+EXPECTED_CLASS_COUNTS = {"java": 20, "go": 20, "python": 17, "rust": 23, "zig": 23}
 
 
-@pytest.mark.parametrize("language", ["java", "go", "python", "rust"])
+@pytest.mark.parametrize("language", ["java", "go", "python", "rust", "zig"])
 def test_corpus_self_consistency(language):
     root_dir = REPO_ROOT / "corpus" / language
     needs_3rd_variant = _load_needs_3rd_variant(TAXONOMY_PATH)

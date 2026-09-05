@@ -34,8 +34,9 @@ python tools/evaluate_scanner.py \
 
 Governance: [project constitution](.specify/memory/constitution.md) (principles every change is
 checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-java-go-python-corpus/)
-(spec, plan, research, data model, contracts, quickstart — the *why* behind everything here) and
-[`specs/002-rust-corpus/`](specs/002-rust-corpus/) for the Rust rollout.
+(spec, plan, research, data model, contracts, quickstart — the *why* behind everything here),
+[`specs/002-rust-corpus/`](specs/002-rust-corpus/) for the Rust rollout, and
+[`specs/003-zig-corpus/`](specs/003-zig-corpus/) for the Zig rollout.
 
 ## Status
 
@@ -45,6 +46,7 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 | Go | 20 | ✅ complete |
 | Python | 17 | ✅ complete |
 | Rust | 23 | ✅ complete |
+| Zig | 23 | ✅ complete |
 
 See [`corpus/STATUS.md`](corpus/STATUS.md) for the authoritative, dated record and
 [`corpus/TAXONOMY.md`](corpus/TAXONOMY.md) for exactly which CWE Top 25 classes each language
@@ -54,8 +56,9 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 29 tests: comparator + generator unit tests, self-consistency per
-                             # language, plus Rust's unsafe-boundary false-positive discipline
+python -m pytest tests/ -v  # 32 tests: comparator + generator unit tests, self-consistency per
+                             # language, plus Rust's unsafe-boundary and Zig's (narrower)
+                             # safety-boundary false-positive discipline
 ```
 
 Then see [USING](docs/USING.md) to benchmark a scanner, or
