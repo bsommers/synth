@@ -60,4 +60,4 @@ for the full runnable validation walkthrough.
 
 ## License
 
-No license file yet — treat as all-rights-reserved until one is added.
+[Apache License 2.0](LICENSE).
