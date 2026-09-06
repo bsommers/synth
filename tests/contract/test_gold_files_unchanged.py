@@ -20,9 +20,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 EXPECTED_SHA256 = {
     "java": "920ea358c87b396883470e642329ca2a15a97a11b85592fb360fa81d233fb2e6",
     "go": "2721ccdae058cec9db465d1d0c2ecf63cd73a6995c303d8ea463bec89722c82e",
-    # Updated once, deliberately, when feature 005's depth samples landed: 37 -> 50 findings.
+    # Updated deliberately when feature 005's depth samples landed (37 -> 50 findings), and
+    # again when 5 of them were re-authored so their sinks receive rather than build the
+    # dangerous value — see docs/SCANNER_COMPARISON.md.
     # This is the ONLY sanctioned hash change in that feature; the other five must not move.
-    "python": "710e830ddb9d28f44aa2d284e3eb3ad977b9f48221f79c202a4e698f97fb524c",
+    "python": "f2b94255c1d8821638fe12ac311a8f3e7c0a2e6f911e96bddfac3f4aaf3ffa70",
     "rust": "941e63613128f065612481d917289c708659da465733b038fbe796ecf597985c",
     "zig": "482e7feb2dcf692c56f68244ea6c1e8bba65b7e73649f7591f3e800cf526564f",
     "c": "c925d9d933c2385a5f5aa0c7467563f620416a6f4f25b80c36e9575128b61c0a",

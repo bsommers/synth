@@ -1,7 +1,8 @@
-"""Request handler. The tainted value enters here and leaves for another module."""
-from database import find_user_by_id
+"""Request handler. Composes the tainted query here, then hands it to another module."""
+from database import run_query
 
 
 def handle_profile_request(conn, request):
     user_id = request["query"]["id"]
-    return find_user_by_id(conn, user_id)
+    query = f"SELECT * FROM users WHERE id = {user_id}"
+    return run_query(conn, query)

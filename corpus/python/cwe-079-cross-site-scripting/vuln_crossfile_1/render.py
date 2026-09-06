@@ -1,6 +1,6 @@
-"""Template module. The sink lives here, one module away from the untrusted source."""
+"""Response module. Writes an already-composed body, so this file alone looks clean."""
 
 
-def render_profile(display_name):
+def send_response(response, body):
     # GOLD: CWE-079
-    return f"<html><body><h1>Welcome, {display_name}</h1></body></html>"
+    response.write(body)

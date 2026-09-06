@@ -1,7 +1,8 @@
-"""Request handler. The tainted display name enters here and leaves for another module."""
-from render import render_profile
+"""Request handler. Composes the unescaped markup here, then hands it to another module."""
+from render import send_response
 
 
-def handle_profile_page(request):
+def handle_profile_page(request, response):
     display_name = request["query"]["name"]
-    return render_profile(display_name)
+    body = f"<h1>Welcome, {display_name}</h1>"
+    return send_response(response, body)

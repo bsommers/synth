@@ -76,7 +76,7 @@
                   "uri": "corpus/python/cwe-022-path-traversal/vuln_crossfile_1/storage.py"
                 },
                 "region": {
-                  "startLine": 8
+                  "startLine": 6
                 }
               }
             }
@@ -148,7 +148,7 @@
                   "uri": "corpus/python/cwe-078-os-command-injection/vuln_crossfile_1/shell.py"
                 },
                 "region": {
-                  "startLine": 7
+                  "startLine": 13
                 }
               }
             }
@@ -256,7 +256,7 @@
                   "uri": "corpus/python/cwe-079-cross-site-scripting/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 15
+                  "startLine": 19
                 }
               }
             }
@@ -328,7 +328,7 @@
                   "uri": "corpus/python/cwe-089-sql-injection/vuln_crossfile_1/database.py"
                 },
                 "region": {
-                  "startLine": 7
+                  "startLine": 8
                 }
               }
             }

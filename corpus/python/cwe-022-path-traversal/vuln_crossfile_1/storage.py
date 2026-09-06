@@ -1,9 +1,7 @@
-"""Storage module. The sink lives here, one module away from the untrusted source."""
-
-DOCUMENT_ROOT = "/var/www/documents"
+"""Storage module. Opens an already-composed path, so this file alone looks clean."""
 
 
-def read_document(filename):
+def read_file(path):
     # GOLD: CWE-022
-    with open(DOCUMENT_ROOT + "/" + filename) as f:
+    with open(path) as f:
         return f.read()

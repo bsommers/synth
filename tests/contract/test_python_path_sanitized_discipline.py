@@ -171,3 +171,60 @@ def test_sink_only_scanner_is_separated_only_by_precision():
         "the sink-only scanner must score strictly worse than the flow-following one, or the two "
         "fixtures are not modelling distinguishable scanners"
     )
+
+
+# --- Depth samples must actually require depth ------------------------------------------
+# Added after measuring real scanners: the first cut of the cross-file samples composed the
+# dangerous value inside the sink function, which made the sink FILE self-sufficient to flag.
+# Bandit then scored 0.500 on cross-file against 0.189 on single-function — the samples meant to
+# be hardest were the easiest. The structural property that makes a depth sample actually deep is
+# that its sink receives an already-tainted value rather than building one.
+
+def _depth_vulnerable_samples():
+    return sorted(
+        p
+        for p in CORPUS.glob("cwe-*/**/*.py")
+        if "GOLD:" in p.read_text()
+        and ("vuln_interproc_" in p.name or "vuln_crossfile_" in str(p))
+    )
+
+
+def _composition_nodes(fn):
+    """String building from the function's own inputs: an f-string, a `+`/`%` expression, or
+    .format(). Any of these lets a purely local pattern matcher flag the sink on its own."""
+    found = []
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.JoinedStr):
+            found.append("f-string")
+        elif isinstance(sub, ast.BinOp) and isinstance(sub.op, (ast.Add, ast.Mod)):
+            found.append("concatenation")
+        elif (
+            isinstance(sub, ast.Call)
+            and isinstance(sub.func, ast.Attribute)
+            and sub.func.attr == "format"
+        ):
+            found.append(".format()")
+    return found
+
+
+def _function_containing(tree, line):
+    enclosing = None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.lineno <= line <= (node.end_lineno or node.lineno):
+            enclosing = node
+    return enclosing
+
+
+@pytest.mark.parametrize("sample", _depth_vulnerable_samples(), ids=lambda p: str(p.parent.name))
+def test_depth_sample_sink_receives_rather_than_builds(sample):
+    text = sample.read_text()
+    marker_line = next(i for i, line in enumerate(text.splitlines(), 1) if "GOLD:" in line)
+    sink_fn = _function_containing(ast.parse(text), marker_line)
+    assert sink_fn is not None, f"{sample}: marker is not inside a function"
+
+    composition = sorted(set(_composition_nodes(sink_fn)))
+    assert not composition, (
+        f"{sample}: the sink function '{sink_fn.name}' builds its own dangerous value "
+        f"({', '.join(composition)}). That makes the sink flaggable in isolation, so the sample no "
+        f"longer requires crossing a boundary to find — move the composition to the caller."
+    )

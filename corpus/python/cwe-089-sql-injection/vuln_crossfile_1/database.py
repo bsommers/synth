@@ -1,8 +1,9 @@
-"""Data-access module. The sink lives here, one module away from the untrusted source."""
+"""Data-access module. Receives an already-composed query, so this file alone looks clean —
+finding it requires following the value back across the module boundary."""
 
 
-def find_user_by_id(conn, user_id):
+def run_query(conn, query):
     cursor = conn.cursor()
     # GOLD: CWE-089
-    cursor.execute(f"SELECT * FROM users WHERE id = {user_id}")
+    cursor.execute(query)
     return cursor.fetchall()

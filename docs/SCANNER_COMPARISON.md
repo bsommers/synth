@@ -44,6 +44,8 @@ you point your own `gosec` install at this repo directly.
 |---|---|---|---|---|---|---|---|
 | Semgrep | Python | 3 | 5 | 34 | 0.375 | 0.081 | 0.133 |
 | Bandit | Python | 7 | 15 | 30 | 0.318 | 0.189 | 0.237 |
+| Semgrep | Python (50-finding gold) | 4 | 10 | 46 | 0.286 | 0.080 | 0.125 |
+| Bandit | Python (50-finding gold) | 10 | 26 | 40 | 0.278 | 0.200 | 0.233 |
 | Semgrep | Go | 2 | 0 | 41 | 1.000 | 0.047 | 0.089 |
 | gosec | Go | 5 | 12 | 38 | 0.294 | 0.116 | 0.167 |
 | Semgrep | Java | 6 | 1 | 37 | 0.857 | 0.140 | 0.240 |
@@ -64,6 +66,36 @@ vulnerability *classes* it covers at all — Semgrep's 0.081 above is mostly a c
 the class set fixed and varying only the depth shape isolates one property: whether the scanner
 follows data across boundaries.
 
+### Real scanners
+
+Measured with Semgrep 1.176.1 (`p/security-audit`) and Bandit 1.9.4 against the 50-finding Python
+gold, restricted to the **nine flow-bearing classes** that carry all three shapes. Restricting
+matters: the `single_function` partition spans all 17 Python classes, so comparing it to the depth
+partitions unrestricted would measure class coverage rather than analysis depth.
+
+| Scanner | single_function | interprocedural | cross_file |
+|---|---|---|---|
+| Semgrep 1.176.1 | 3/21 = 0.143 | 1/9 = 0.111 | **0/4 = 0.000** |
+| Bandit 1.9.4 | 7/21 = 0.333 | 2/9 = 0.222 | 1/4 = 0.250 |
+
+Recall falls as the source moves further from the sink, for both tools. Neither does interprocedural
+taint tracking, so this is the expected shape of the result — and it is the first time this corpus
+could show it at all.
+
+Bandit's single cross-file hit is **CWE-078**, whose sink is `os.system`. Bandit's B605 flags that by
+name regardless of its argument, so no flow analysis is required — the same banned-by-name property
+recorded for C's CWE-078 in [`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md). Excluding it, Bandit's
+cross-file recall is 0/3. Some classes are simply not depth discriminators for name-based tools.
+
+One result worth calling out: on the CWE-089 cross-file sample, Bandit flags `handler.py` — where the
+query string is built — while the gold finding is at the `cursor.execute()` in `database.py`. It
+therefore takes **a false positive and a false negative** on the same sample. That is the corpus
+working correctly: spotting a suspicious-looking string is not the same as knowing it reaches a sink.
+
+### Scanner archetypes (modelled fixtures)
+
+The fixtures in `tests/fixtures/` model four archetypes and are asserted by the test suite:
+
 | Scanner archetype | single_function | interprocedural | cross_file | Precision | Recall |
 |---|---|---|---|---|---|
 | Sinks within one function only | 1.00 | **0.00** | **0.00** | 1.000 | 0.740 |
@@ -71,16 +103,17 @@ follows data across boundaries.
 | Follows flows, ignores sanitizers | 1.00 | 1.00 | 1.00 | 0.847 | 1.000 |
 | **Reports every sink, follows nothing** | 1.00 | 1.00 | 1.00 | **0.735** | **1.000** |
 
-The middle two rows are the point of the feature: before it, all four archetypes scored identically
-on Python, because every sample was a single self-contained function. The corpus could not tell a
-taint engine from a grep. Now the first row loses 13 findings it cannot reach, and the second loses
-exactly the 4 cross-file ones.
+Before these samples existed, all four archetypes scored identically on Python, because every sample
+was a single self-contained function. The corpus could not tell a taint engine from a grep.
 
-> **Status of these numbers**: measured against the modelled scanner fixtures in `tests/fixtures/`,
-> which are part of the test suite and reproducible with the commands below. Equivalent per-shape
-> runs for **real** Semgrep and Bandit are **not yet measured** — neither tool was installed in the
-> environment where the depth samples were authored. Treat the archetypes as what the corpus is
-> designed to separate, and the real-scanner per-shape breakdown as outstanding work.
+> **A defect these measurements caught.** The first cut of the cross-file samples composed the
+> dangerous value *inside* the sink module — `cursor.execute(f"... {user_id}")` — which made the sink
+> file self-sufficient to flag. Bandit scored **0.500** on cross-file against 0.189 on
+> single-function: the samples meant to be hardest were the easiest, and the cross-file structure was
+> decorative. The fixtures had not caught it because they assumed the very behaviour they were meant
+> to measure. Five samples were re-authored so the sink receives an already-tainted opaque value and
+> the composition happens on the source side; a contract test now asserts that property structurally
+> so it cannot regress.
 
 ### What this corpus cannot distinguish
 
