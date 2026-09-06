@@ -24,6 +24,12 @@ venv/
 .zig-cache/
 zig-out/
 
+# C
+*.o
+*.a
+*.so
+a.out
+
 # Universal
 .DS_Store
 Thumbs.db
