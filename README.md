@@ -37,18 +37,26 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 (spec, plan, research, data model, contracts, quickstart — the *why* behind everything here),
 [`specs/002-rust-corpus/`](specs/002-rust-corpus/),
 [`specs/003-zig-corpus/`](specs/003-zig-corpus/), and
-[`specs/004-c-corpus/`](specs/004-c-corpus/) for the Rust, Zig, and C rollouts.
+[`specs/004-c-corpus/`](specs/004-c-corpus/) for the Rust, Zig, and C rollouts, and
+[`specs/005-interprocedural-depth/`](specs/005-interprocedural-depth/) for inter-procedural and
+cross-file sample depth.
 
 ## Status
 
-| Language | Classes | Status |
-|---|---|---|
-| Java | 20 | ✅ complete |
-| Go | 20 | ✅ complete |
-| Python | 17 | ✅ complete |
-| Rust | 23 | ✅ complete |
-| Zig | 23 | ✅ complete |
-| C | 23 | ✅ complete |
+| Language | Classes | Status | Depth samples |
+|---|---|---|---|
+| Java | 20 | ✅ complete | — |
+| Go | 20 | ✅ complete | — |
+| Python | 17 | ✅ complete | ✅ inter-procedural + cross-file |
+| Rust | 23 | ✅ complete | — |
+| Zig | 23 | ✅ complete | — |
+| C | 23 | ✅ complete | — |
+
+**Depth samples** separate scanners that genuinely follow data across function and file boundaries
+from those that only pattern-match a sink. Python is the pilot; the other five follow one at a time.
+`tools/recall_by_shape.py` reports recall per shape — see
+[SCANNER_COMPARISON](docs/SCANNER_COMPARISON.md#analysis-depth-recall-by-sample-shape), which also
+publishes what this design deliberately cannot distinguish.
 
 See [`corpus/STATUS.md`](corpus/STATUS.md) for the authoritative, dated record and
 [`corpus/TAXONOMY.md`](corpus/TAXONOMY.md) for exactly which CWE Top 25 classes each language
@@ -58,10 +66,11 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 37 tests: comparator + generator unit tests, self-consistency per
-                             # language, plus the three false-positive-discipline suites —
-                             # Rust's unsafe-boundary, Zig's safety-boundary, and C's
-                             # dangerous-function (banned-by-name) axis
+python -m pytest tests/ -v  # 82 tests: comparator + generator unit tests, self-consistency per
+                             # language, gold-file regression pins, and four
+                             # false-positive-discipline suites — Rust's unsafe-boundary, Zig's
+                             # safety-boundary, C's dangerous-function (banned-by-name) axis, and
+                             # Python's path-sanitized depth axis
 ```
 
 Then see [USING](docs/USING.md) to benchmark a scanner, or

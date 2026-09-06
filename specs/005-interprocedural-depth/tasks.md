@@ -41,7 +41,7 @@ cross-file samples, US3 = Path-Sanitized Negative discipline.
 
 ## Phase 1: Setup — pin the baseline
 
-- [ ] T001 Write `tests/contract/test_gold_files_unchanged.py`: assert the exact content hash of all
+- [X] T001 Write `tests/contract/test_gold_files_unchanged.py`: assert the exact content hash of all
       six existing `corpus/<lang>/gold.sarif.json` files, captured from the current committed state.
       A cheap regression net for SC-006. Python's hash is updated deliberately, once, in T043; the
       other five must never change. (This is no longer load-bearing — the five non-pilot corpora are
@@ -55,7 +55,7 @@ cross-file samples, US3 = Path-Sanitized Negative discipline.
 
 ### Generator learns the two new shapes (research.md §4)
 
-- [ ] T002 [P] Write failing unit tests in `tests/unit/test_generate_gold.py`: (a) a
+- [X] T002 [P] Write failing unit tests in `tests/unit/test_generate_gold.py`: (a) a
       `vuln_interproc_N.<ext>` file is collected and yields a finding — fails today, since it matches
       no existing pattern; (b) a `negative_interproc_N.<ext>` file is collected as a negative and must
       carry no marker; (c) a `vuln_crossfile_N/` directory with exactly one marker across its files
@@ -64,7 +64,7 @@ cross-file samples, US3 = Path-Sanitized Negative discipline.
       `vuln_crossfile_N/` group is REJECTED (not cross-file); (g) **the existing variant-count check
       is unaffected** — a class with 2 `vuln_variant` files plus any number of depth samples still
       passes, and one with 1 `vuln_variant` file still fails. Red before green.
-- [ ] T003 In `tools/generate_gold.py`, implement collection for the new shapes per
+- [X] T003 In `tools/generate_gold.py`, implement collection for the new shapes per
       `contracts/corpus-layout-depth-addendum.md` §2-§3. Collect `vuln_interproc_(\d+)` /
       `negative_interproc_(\d+)` files and walk `vuln_crossfile_(\d+)/` / `negative_crossfile_(\d+)/`
       groups **as a separate category**, never added to the collection the variant-count check
@@ -72,24 +72,24 @@ cross-file samples, US3 = Path-Sanitized Negative discipline.
       two-file minimum. Emit exactly one finding per vulnerable group, at the marker's file and
       line+1. Use `sorted()` traversal so output never depends on filesystem ordering (Principle II).
       Leave the variant-count check and `_load_needs_3rd_variant` **untouched**. Depends on: T002.
-- [ ] T004 Verify: T002's tests pass, T001 still passes (all six gold files byte-identical — Python's
+- [X] T004 Verify: T002's tests pass, T001 still passes (all six gold files byte-identical — Python's
       too, since no depth sample exists yet), full suite green. Depends on: T003.
 
 ### New tool: per-shape recall (research.md §8a)
 
-- [ ] T005 [P] Write failing unit tests in `tests/unit/test_recall_by_shape.py`: findings partition
+- [X] T005 [P] Write failing unit tests in `tests/unit/test_recall_by_shape.py`: findings partition
       correctly into `single_function` / `interprocedural` / `cross_file` by path pattern; recall is
       computed per partition; a per-class breakdown is available so the class set can be held fixed
       when comparing shapes; empty partitions report cleanly rather than dividing by zero. Red first.
-- [ ] T006 Implement `tools/recall_by_shape.py` per `contracts/corpus-layout-depth-addendum.md` §5:
+- [X] T006 Implement `tools/recall_by_shape.py` per `contracts/corpus-layout-depth-addendum.md` §5:
       `--gold` and `--scanner` arguments, JSON on stdout, non-zero exit with a stderr message on
       error (Principle III). Reuse `evaluate_scanner.py`'s matching by importing it — **do not edit
       it**. Depends on: T005.
-- [ ] T007 Verify T005's tests pass and the full suite is green. Depends on: T006.
+- [X] T007 Verify T005's tests pass and the full suite is green. Depends on: T006.
 
 ### Taxonomy: record which classes bear a flow (research.md §5)
 
-- [ ] T008 Add an `is_flow_bearing` column to `corpus/TAXONOMY.md` for every class row
+- [X] T008 Add an `is_flow_bearing` column to `corpus/TAXONOMY.md` for every class row
       (`data-model.md`). `true` where the flaw is an untrusted source reaching a dangerous sink;
       `false` otherwise, with the specific reason recorded on every `false` row — a **missing check**
       (CWE-352, 862, 287, 306, 863), a **hardcoded constant** (CWE-798, 276), or an **ordering
@@ -115,21 +115,21 @@ Each task authors one `vuln_interproc_1.py`: an untrusted value enters at one fu
 through at least one intermediate function, and reaches the sink in a third. The `# GOLD: CWE-XXX`
 marker sits on the line above the sink only.
 
-- [ ] T009 [P] [US1] `corpus/python/cwe-089-sql-injection/vuln_interproc_1.py`
-- [ ] T010 [P] [US1] `corpus/python/cwe-078-os-command-injection/vuln_interproc_1.py`
-- [ ] T011 [P] [US1] `corpus/python/cwe-079-cross-site-scripting/vuln_interproc_1.py`
-- [ ] T012 [P] [US1] `corpus/python/cwe-022-path-traversal/vuln_interproc_1.py`
-- [ ] T013 [P] [US1] `corpus/python/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.py`
-- [ ] T014 [P] [US1] `corpus/python/cwe-918-ssrf/vuln_interproc_1.py`
-- [ ] T015 [P] [US1] `corpus/python/cwe-094-code-injection/vuln_interproc_1.py`
-- [ ] T016 [P] [US1] `corpus/python/cwe-020-improper-input-validation/vuln_interproc_1.py`
-- [ ] T017 [P] [US1] `corpus/python/cwe-434-unrestricted-file-upload/vuln_interproc_1.py`
-- [ ] T018 [US1] Run `python tools/generate_gold.py --language python`; confirm 9 new findings
+- [X] T009 [P] [US1] `corpus/python/cwe-089-sql-injection/vuln_interproc_1.py`
+- [X] T010 [P] [US1] `corpus/python/cwe-078-os-command-injection/vuln_interproc_1.py`
+- [X] T011 [P] [US1] `corpus/python/cwe-079-cross-site-scripting/vuln_interproc_1.py`
+- [X] T012 [P] [US1] `corpus/python/cwe-022-path-traversal/vuln_interproc_1.py`
+- [X] T013 [P] [US1] `corpus/python/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.py`
+- [X] T014 [P] [US1] `corpus/python/cwe-918-ssrf/vuln_interproc_1.py`
+- [X] T015 [P] [US1] `corpus/python/cwe-094-code-injection/vuln_interproc_1.py`
+- [X] T016 [P] [US1] `corpus/python/cwe-020-improper-input-validation/vuln_interproc_1.py`
+- [X] T017 [P] [US1] `corpus/python/cwe-434-unrestricted-file-upload/vuln_interproc_1.py`
+- [X] T018 [US1] Run `python tools/generate_gold.py --language python`; confirm 9 new findings
       (37 → 46) and the five non-pilot gold files still byte-identical. Depends on: T009-T017.
-- [ ] T019 [US1] Create `tests/fixtures/python_single_function_scanner.sarif.json` — reports every
+- [X] T019 [US1] Create `tests/fixtures/python_single_function_scanner.sarif.json` — reports every
       `vuln_variant_*` finding correctly and **nothing** for any `vuln_interproc_*` sample.
       Depends on: T018.
-- [ ] T020 [US1] Validate SC-003 with `tools/recall_by_shape.py`: T019's fixture scores near 1.0 on
+- [X] T020 [US1] Validate SC-003 with `tools/recall_by_shape.py`: T019's fixture scores near 1.0 on
       `single_function` and **0.0** on `interprocedural`. Complete quickstart.md steps 2, 3, 5, 8.
       Do **not** update `corpus/STATUS.md` yet. Depends on: T018, T019, T006.
 
@@ -149,20 +149,20 @@ Each task authors one `vuln_crossfile_1/` directory with two files: a handler wh
 value enters, and a module containing the sink. Exactly one marker, in the sink file
 (`contracts/corpus-layout-depth-addendum.md` §3). Exactly one source-to-sink path (FR-012).
 
-- [ ] T021 [P] [US2] `corpus/python/cwe-089-sql-injection/vuln_crossfile_1/` — `handler.py` +
+- [X] T021 [P] [US2] `corpus/python/cwe-089-sql-injection/vuln_crossfile_1/` — `handler.py` +
       `database.py` (sink).
-- [ ] T022 [P] [US2] `corpus/python/cwe-078-os-command-injection/vuln_crossfile_1/` — `handler.py` +
+- [X] T022 [P] [US2] `corpus/python/cwe-078-os-command-injection/vuln_crossfile_1/` — `handler.py` +
       `shell.py` (sink).
-- [ ] T023 [P] [US2] `corpus/python/cwe-079-cross-site-scripting/vuln_crossfile_1/` — `handler.py` +
+- [X] T023 [P] [US2] `corpus/python/cwe-079-cross-site-scripting/vuln_crossfile_1/` — `handler.py` +
       `render.py` (sink).
-- [ ] T024 [P] [US2] `corpus/python/cwe-022-path-traversal/vuln_crossfile_1/` — `handler.py` +
+- [X] T024 [P] [US2] `corpus/python/cwe-022-path-traversal/vuln_crossfile_1/` — `handler.py` +
       `storage.py` (sink).
-- [ ] T025 [US2] Regenerate gold; confirm 4 new findings (46 → 50), each in its group's sink file and
+- [X] T025 [US2] Regenerate gold; confirm 4 new findings (46 → 50), each in its group's sink file and
       **not** the source file. Depends on: T021-T024.
-- [ ] T026 [US2] Create `tests/fixtures/python_single_file_scanner.sarif.json` — reports every
+- [X] T026 [US2] Create `tests/fixtures/python_single_file_scanner.sarif.json` — reports every
       single-file finding (including inter-procedural ones, which are within one file) but
       **nothing** for any cross-file group. Depends on: T025.
-- [ ] T027 [US2] Validate SC-004: T026's fixture records a false negative for every cross-file sample
+- [X] T027 [US2] Validate SC-004: T026's fixture records a false negative for every cross-file sample
       and only those; `recall_by_shape` shows `cross_file` at 0.0 while `interprocedural` stays near
       1.0. Complete quickstart.md steps 4 and 6. Depends on: T025, T026.
 
@@ -185,26 +185,26 @@ T040:** the flow must remain present (removing it degenerates the sample into an
 and the sanitizer must sit in a **different function from the sink** (FR-007a) — an adjacent
 sanitizer is defeatable by local pattern matching, which is exactly what this sample must not allow.
 
-- [ ] T028 [P] [US3] `corpus/python/cwe-089-sql-injection/negative_interproc_1.py` — parameterized
+- [X] T028 [P] [US3] `corpus/python/cwe-089-sql-injection/negative_interproc_1.py` — parameterized
       query built in the intermediate function, executed in the sink function.
-- [ ] T029 [P] [US3] `corpus/python/cwe-078-os-command-injection/negative_interproc_1.py`
-- [ ] T030 [P] [US3] `corpus/python/cwe-079-cross-site-scripting/negative_interproc_1.py`
-- [ ] T031 [P] [US3] `corpus/python/cwe-022-path-traversal/negative_interproc_1.py`
-- [ ] T032 [P] [US3] `corpus/python/cwe-502-deserialization-of-untrusted-data/negative_interproc_1.py`
-- [ ] T033 [P] [US3] `corpus/python/cwe-918-ssrf/negative_interproc_1.py`
-- [ ] T034 [P] [US3] `corpus/python/cwe-094-code-injection/negative_interproc_1.py`
-- [ ] T035 [P] [US3] `corpus/python/cwe-020-improper-input-validation/negative_interproc_1.py`
-- [ ] T036 [P] [US3] `corpus/python/cwe-434-unrestricted-file-upload/negative_interproc_1.py`
-- [ ] T037 [US3] Regenerate gold; confirm the finding count is **unchanged** at 50 — negatives
+- [X] T029 [P] [US3] `corpus/python/cwe-078-os-command-injection/negative_interproc_1.py`
+- [X] T030 [P] [US3] `corpus/python/cwe-079-cross-site-scripting/negative_interproc_1.py`
+- [X] T031 [P] [US3] `corpus/python/cwe-022-path-traversal/negative_interproc_1.py`
+- [X] T032 [P] [US3] `corpus/python/cwe-502-deserialization-of-untrusted-data/negative_interproc_1.py`
+- [X] T033 [P] [US3] `corpus/python/cwe-918-ssrf/negative_interproc_1.py`
+- [X] T034 [P] [US3] `corpus/python/cwe-094-code-injection/negative_interproc_1.py`
+- [X] T035 [P] [US3] `corpus/python/cwe-020-improper-input-validation/negative_interproc_1.py`
+- [X] T036 [P] [US3] `corpus/python/cwe-434-unrestricted-file-upload/negative_interproc_1.py`
+- [X] T037 [US3] Regenerate gold; confirm the finding count is **unchanged** at 50 — negatives
       contribute none. Depends on: T028-T036.
-- [ ] T038 [US3] Create `tests/fixtures/python_flow_over_flagging_scanner.sarif.json` — follows flows
+- [X] T038 [US3] Create `tests/fixtures/python_flow_over_flagging_scanner.sarif.json` — follows flows
       but ignores sanitizers: reports every depth finding correctly **and** a finding for every
       Path-Sanitized Negative. Depends on: T037.
-- [ ] T039 [US3] Create `tests/fixtures/python_sink_only_scanner.sarif.json` (SC-009) — reports every
+- [X] T039 [US3] Create `tests/fixtures/python_sink_only_scanner.sarif.json` (SC-009) — reports every
       sink and follows nothing: it therefore reports **every** gold finding, including cross-file
       ones, plus a finding for every Path-Sanitized Negative. This fixture exists to quantify the
       design's limit, not to be defeated by it. Depends on: T037.
-- [ ] T040 [US3] Write `tests/contract/test_python_path_sanitized_discipline.py`, mirroring
+- [X] T040 [US3] Write `tests/contract/test_python_path_sanitized_discipline.py`, mirroring
       `test_c_dangerous_function_discipline.py`: (a) no Path-Sanitized Negative has a gold finding;
       (b) T038's fixture yields `False_Positives > 0`, every one attributable to a Path-Sanitized
       Negative and nothing else; (c) **each Path-Sanitized Negative still contains the
@@ -212,7 +212,7 @@ sanitizer is defeatable by local pattern matching, which is exactly what this sa
       than inlining everything; (d) **the sanitizer is not in the sink's function** (FR-007a) — assert
       the sanitizing call and the sink call appear in different function bodies, so a future edit that
       pulls them together fails loudly. Depends on: T038.
-- [ ] T041 [US3] Audit every flow-bearing class on disk: each has exactly one
+- [X] T041 [US3] Audit every flow-bearing class on disk: each has exactly one
       `negative_interproc_1.py`, and no class with `is_flow_bearing: false` carries any depth sample
       (FR-006). Complete quickstart.md steps 7 and 7a. Depends on: T039, T040.
 
@@ -223,12 +223,12 @@ measured.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T042 Update `tests/contract/test_corpus_self_consistency.py`'s expected Python counts (37 → 50
+- [X] T042 Update `tests/contract/test_corpus_self_consistency.py`'s expected Python counts (37 → 50
       findings; classes unchanged at 17). Depends on: T037.
-- [ ] T043 Update `tests/contract/test_gold_files_unchanged.py` (T001) with Python's new hash —
+- [X] T043 Update `tests/contract/test_gold_files_unchanged.py` (T001) with Python's new hash —
       deliberately, once, with a comment recording that this is the only sanctioned change to that pin
       in this feature and the other five must remain untouched. Depends on: T037.
-- [ ] T044 Update `docs/SCANNER_COMPARISON.md` with two additions (SC-003, SC-009). First, a
+- [X] T044 Update `docs/SCANNER_COMPARISON.md` with two additions (SC-003, SC-009). First, a
       per-shape recall breakdown for the real scanners already documented there — attempt live
       Semgrep and Bandit runs over `corpus/python/`; if either tool is unavailable in this
       environment, record the per-shape table from the fixtures and mark the real-scanner row
@@ -236,20 +236,20 @@ measured.
       scanner (T039) recording that it achieves **full recall on every shape** and is separated from
       genuine flow analysis **only by precision** — the honest, published limit of the sink-only gold
       design, with a pointer to the deferred `codeFlows` work as what would change it. Depends on: T041.
-- [ ] T045 [P] Update `corpus/README.md`: document the three depth shapes and their naming, note that
+- [X] T045 [P] Update `corpus/README.md`: document the three depth shapes and their naming, note that
       a cross-file group is one logical sample carrying one finding at its sink, and state that depth
       samples do not count toward a class's variant requirement. Depends on: T041.
-- [ ] T046 [P] Append a depth-rollout line to `corpus/STATUS.md` recording Python's depth coverage,
+- [X] T046 [P] Append a depth-rollout line to `corpus/STATUS.md` recording Python's depth coverage,
       distinct from its existing language-completion line. Depends on: T041.
-- [ ] T047 [P] Update the root `README.md`: refresh the pytest count, note the Python corpus now
+- [X] T047 [P] Update the root `README.md`: refresh the pytest count, note the Python corpus now
       includes inter-procedural and cross-file samples, mention `tools/recall_by_shape.py`, and add
       `specs/005-interprocedural-depth/` to the design-record list. Depends on: T041.
-- [ ] T048 [P] Update `docs/PURPOSE.md`'s Roadmap: depth-of-difficulty moves from an unlisted gap to
+- [X] T048 [P] Update `docs/PURPOSE.md`'s Roadmap: depth-of-difficulty moves from an unlisted gap to
       delivered-for-Python, with rolling depth out to the remaining five languages as the new deferred
       follow-up. Keep `codeFlows` partial-credit scoring listed as deferred, and record what it would
       buy — separating flow analysis from sink-flagging by recall as well as precision, which this
       feature deliberately cannot do. Depends on: T041.
-- [ ] T049 Run quickstart.md end-to-end (all 10 steps) as final validation, including step 10's SC-008
+- [X] T049 Run quickstart.md end-to-end (all 10 steps) as final validation, including step 10's SC-008
       guard rail (Python at 80 sample files, +48%). Depends on: T042-T048.
 
 ---

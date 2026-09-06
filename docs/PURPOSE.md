@@ -74,13 +74,42 @@ possibly-NULL dereference and a function-pointer cast need no keyword, no toggle
 call). See [`specs/004-c-corpus/research.md`](../specs/004-c-corpus/research.md) for the full
 derivation, including why CWE-119 was reconsidered on a real counter-argument and still omitted.
 
+### Depth: telling a taint engine from a grep
+
+Breadth across languages was only half the problem. Until recently *every* sample in the corpus was
+a single self-contained function, which meant a scanner needed no dataflow analysis at all to score
+perfectly — the corpus could not distinguish a serious taint engine from a well-tuned grep.
+
+[`specs/005-interprocedural-depth/`](../specs/005-interprocedural-depth/) closes that for Python
+(the pilot; other languages follow one at a time) by adding samples where the untrusted source and
+the dangerous sink are separated by a function boundary, or by a file boundary. The ground truth
+stays a single location at the sink: a scanner that cannot follow the flow simply fails to report
+the sink and takes a false negative, so the discriminating signal is the miss, not the path — and
+the baseline scoring path needs no changes at all.
+
+Two design choices keep that honest. Samples are added only to classes whose flaw is *actually a
+flow* — lengthening a call chain around a missing authorization check tests nothing. And each such
+class gains a negative sample where the flow genuinely crosses the boundary but a sanitizer
+neutralizes it, placed in a different function from the sink, so a scanner cannot clear it by local
+pattern matching.
+
+The limit of this design is published rather than hidden: a scanner that reports every sink and
+follows nothing still achieves full recall, and is separated from real flow analysis *only* by
+precision. That number is in
+[SCANNER_COMPARISON](./SCANNER_COMPARISON.md#analysis-depth-recall-by-sample-shape), and closing the
+gap is exactly what the deferred partial-credit work below would buy.
+
 Two further follow-ups remain explicitly deferred, not forgotten:
 
 - Mapping the corpus's CWE classes onto MITRE ATT&CK and MITRE ATLAS technique IDs, and extending
-  the harness to score inter-procedural taint-flow partial credit (see
+  the harness to score inter-procedural taint-flow partial credit via SARIF `codeFlows` (see
   [research.md #5](../specs/001-java-go-python-corpus/research.md) for what's in vs. out of scope
   today) — newly more motivated now that flowscope has real cross-file taint tracking capable of
-  producing the multi-hop `codeFlows` this scoring extension would need to evaluate.
+  producing the multi-hop `codeFlows` this scoring extension would need to evaluate, and now that
+  the depth samples above give it something to be scored against. It would let *recall* separate a
+  real taint engine from a sink-flagger, which today only precision can do.
+- Rolling depth samples out to the remaining five languages, one at a time, following the same
+  discipline the language rollout used.
 - Additional languages beyond C, added one at a time following the same rollout discipline — C++
   is the natural next candidate, and the interesting question there is whether RAII and smart
   pointers reintroduce a *partial* safe subset, giving it a fourth distinct discipline axis rather

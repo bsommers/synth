@@ -48,8 +48,59 @@ you point your own `gosec` install at this repo directly.
 | gosec | Go | 5 | 12 | 38 | 0.294 | 0.116 | 0.167 |
 | Semgrep | Java | 6 | 1 | 37 | 0.857 | 0.140 | 0.240 |
 
-(Ground truth: 37 findings for Python, 43 for Go, 43 for Java — see
-[`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md).)
+(Ground truth at the time of these runs: 37 findings for Python, 43 for Go, 43 for Java — see
+[`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md). **Python's ground truth is now 50**, following the
+depth samples added in [`specs/005-interprocedural-depth/`](../specs/005-interprocedural-depth/);
+the Python rows above predate them and are not directly comparable to a fresh run.)
+
+## Analysis depth: recall by sample shape
+
+The Python corpus now contains three sample shapes: `single_function` (source and sink in one
+function — every sample before feature `005`), `interprocedural` (separated by a function boundary),
+and `cross_file` (separated by a file boundary). `tools/recall_by_shape.py` reports recall for each.
+
+**Read this per shape, not in aggregate.** A scanner's aggregate recall is dominated by which
+vulnerability *classes* it covers at all — Semgrep's 0.081 above is mostly a coverage story. Holding
+the class set fixed and varying only the depth shape isolates one property: whether the scanner
+follows data across boundaries.
+
+| Scanner archetype | single_function | interprocedural | cross_file | Precision | Recall |
+|---|---|---|---|---|---|
+| Sinks within one function only | 1.00 | **0.00** | **0.00** | 1.000 | 0.740 |
+| Single-file analysis | 1.00 | 1.00 | **0.00** | 1.000 | 0.920 |
+| Follows flows, ignores sanitizers | 1.00 | 1.00 | 1.00 | 0.847 | 1.000 |
+| **Reports every sink, follows nothing** | 1.00 | 1.00 | 1.00 | **0.735** | **1.000** |
+
+The middle two rows are the point of the feature: before it, all four archetypes scored identically
+on Python, because every sample was a single self-contained function. The corpus could not tell a
+taint engine from a grep. Now the first row loses 13 findings it cannot reach, and the second loses
+exactly the 4 cross-file ones.
+
+> **Status of these numbers**: measured against the modelled scanner fixtures in `tests/fixtures/`,
+> which are part of the test suite and reproducible with the commands below. Equivalent per-shape
+> runs for **real** Semgrep and Bandit are **not yet measured** — neither tool was installed in the
+> environment where the depth samples were authored. Treat the archetypes as what the corpus is
+> designed to separate, and the real-scanner per-shape breakdown as outstanding work.
+
+### What this corpus cannot distinguish
+
+The last row is published deliberately. A gold finding for a depth sample is recorded as a **single
+location at the sink**, with no taint path in the ground truth — so a scanner that reports every sink
+and follows nothing at all still achieves **full recall**, including on cross-file samples it did no
+work to reach. It is separated from genuine flow analysis *only* by precision, through the false
+positives it takes on samples where a sanitizer neutralizes the flow before the sink.
+
+That is the honest limit of the current design, and it is asserted as a test
+(`tests/contract/test_python_path_sanitized_discipline.py`) so it cannot quietly stop being true.
+Closing it is exactly what the deferred `codeFlows` partial-credit work would buy: crediting a
+scanner for reconstructing the path rather than only for landing on its endpoint, which would let
+recall separate these archetypes too.
+
+```bash
+python tools/recall_by_shape.py \
+  --gold corpus/python/gold.sarif.json \
+  --scanner /path/to/your_scanner_output.sarif.json
+```
 
 ## How to read this table
 

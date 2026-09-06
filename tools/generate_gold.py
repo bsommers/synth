@@ -12,6 +12,16 @@ VULN_FILE_RE = re.compile(r"^vuln_variant_(\d+)\.\w+$")
 NEG_FILE_RE = re.compile(r"^negative_(\d+)\.\w+$")
 CLASS_DIR_RE = re.compile(r"^cwe-(\d{3})-")
 
+# Depth samples (specs/005-interprocedural-depth). These are a SEPARATE category from vulnerable
+# variants: they produce findings, but are never counted against a class's variant requirement, which
+# is why feature 005 needed no change to that check (005/research.md §3). `negative_(\d+)` cannot
+# match `negative_interproc_1.py` — the `\d+` requires digits immediately after the underscore — so
+# the existing collectors are unaffected by these names.
+INTERPROC_FILE_RE = re.compile(r"^vuln_interproc_(\d+)\.\w+$")
+NEG_INTERPROC_FILE_RE = re.compile(r"^negative_interproc_(\d+)\.\w+$")
+CROSSFILE_DIR_RE = re.compile(r"^vuln_crossfile_(\d+)$")
+NEG_CROSSFILE_DIR_RE = re.compile(r"^negative_crossfile_(\d+)$")
+
 SARIF_SCHEMA_URL = (
     "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
 )
@@ -36,6 +46,83 @@ def _collect_indexed_files(class_dir: Path, pattern: re.Pattern):
         if m:
             files[int(m.group(1))] = f
     return files
+
+
+def _collect_indexed_dirs(class_dir: Path, pattern: re.Pattern):
+    """Depth-sample groups: a subdirectory holding one logical cross-file sample."""
+    dirs = {}
+    for d in sorted(class_dir.iterdir()):
+        if not d.is_dir():
+            continue
+        m = pattern.match(d.name)
+        if m:
+            dirs[int(m.group(1))] = d
+    return dirs
+
+
+def _group_files(group: Path):
+    """Sample source files in a cross-file group.
+
+    Skips hidden files and build artifacts (`__pycache__`, `.DS_Store`, editor swap files). Without
+    this, a stray `.pyc` left in a class directory makes generation die with a UnicodeDecodeError
+    rather than a useful message — a real failure hit during development. `.gitignore` keeps these
+    out of the repository, but generation runs against the working tree, not the index."""
+    return sorted(
+        p
+        for p in group.rglob("*")
+        if p.is_file()
+        and not any(part.startswith(".") or part == "__pycache__" for part in p.relative_to(group).parts)
+    )
+
+
+def _markers_in(path: Path):
+    """All GOLD markers in one file, as (line_no, cwe_id) pairs."""
+    markers = []
+    for line_no, line in enumerate(path.read_text().splitlines(), start=1):
+        for cwe in MARKER_RE.findall(line):
+            markers.append((line_no, cwe))
+    return markers
+
+
+def _finding_from_vulnerable_file(f: Path, expected_cwe: str):
+    """Validates a single-file vulnerable sample and returns its (cwe, uri, line) finding."""
+    markers = _markers_in(f)
+    if len(markers) != 1:
+        raise GeneratorError(f"{f}: expected exactly 1 GOLD marker, found {len(markers)}")
+    marker_line, marker_cwe = markers[0]
+    if marker_cwe != expected_cwe:
+        raise GeneratorError(
+            f"{f}: marker {marker_cwe} does not match directory class {expected_cwe}"
+        )
+    return (expected_cwe, _uri_for(f), marker_line + 1)
+
+
+def _finding_from_crossfile_group(group: Path, expected_cwe: str):
+    """A cross-file group is ONE logical sample: exactly one marker across all its files
+    combined, yielding exactly one finding located at the sink (005/research.md §1, §4)."""
+    files = _group_files(group)
+    if len(files) < 2:
+        raise GeneratorError(
+            f"{group}: a cross-file sample requires at least 2 files, found {len(files)}"
+        )
+
+    located = [(f, line_no, cwe) for f in files for line_no, cwe in _markers_in(f)]
+    if len(located) != 1:
+        raise GeneratorError(
+            f"{group}: expected exactly 1 GOLD marker across the group, found {len(located)}"
+        )
+    sink_file, marker_line, marker_cwe = located[0]
+    if marker_cwe != expected_cwe:
+        raise GeneratorError(
+            f"{sink_file}: marker {marker_cwe} does not match directory class {expected_cwe}"
+        )
+    return (expected_cwe, _uri_for(sink_file), marker_line + 1)
+
+
+def _reject_markers_in_group(group: Path):
+    for f in _group_files(group):
+        if MARKER_RE.findall(f.read_text()):
+            raise GeneratorError(f"{f}: negative sample MUST NOT contain a GOLD marker")
 
 
 def _uri_for(path: Path) -> str:
@@ -91,8 +178,19 @@ def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -
         vuln_files = _collect_indexed_files(class_dir, VULN_FILE_RE)
         neg_files = _collect_indexed_files(class_dir, NEG_FILE_RE)
 
+        # Depth samples: collected separately and deliberately NOT added to `vuln_files`, so the
+        # variant requirement below counts only single-function variants (005/research.md §3).
+        interproc_files = _collect_indexed_files(class_dir, INTERPROC_FILE_RE)
+        neg_interproc_files = _collect_indexed_files(class_dir, NEG_INTERPROC_FILE_RE)
+        crossfile_groups = _collect_indexed_dirs(class_dir, CROSSFILE_DIR_RE)
+        neg_crossfile_groups = _collect_indexed_dirs(class_dir, NEG_CROSSFILE_DIR_RE)
+
         _check_contiguous(list(vuln_files.keys()), "vulnerable", class_dir)
         _check_contiguous(list(neg_files.keys()), "negative", class_dir)
+        _check_contiguous(list(interproc_files.keys()), "inter-procedural", class_dir)
+        _check_contiguous(list(neg_interproc_files.keys()), "inter-procedural negative", class_dir)
+        _check_contiguous(list(crossfile_groups.keys()), "cross-file", class_dir)
+        _check_contiguous(list(neg_crossfile_groups.keys()), "cross-file negative", class_dir)
 
         if len(vuln_files) != required_count:
             raise GeneratorError(
@@ -103,27 +201,26 @@ def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -
             raise GeneratorError(f"{class_dir}: at least 1 negative sample is required")
 
         for idx in sorted(vuln_files):
-            f = vuln_files[idx]
-            lines = f.read_text().splitlines()
-            markers = []
-            for line_no, line in enumerate(lines, start=1):
-                for cwe in MARKER_RE.findall(line):
-                    markers.append((line_no, cwe))
-            if len(markers) != 1:
-                raise GeneratorError(
-                    f"{f}: expected exactly 1 GOLD marker, found {len(markers)}"
-                )
-            marker_line, marker_cwe = markers[0]
-            if marker_cwe != expected_cwe:
-                raise GeneratorError(
-                    f"{f}: marker {marker_cwe} does not match directory class {expected_cwe}"
-                )
-            findings.append((expected_cwe, _uri_for(f), marker_line + 1))
+            findings.append(_finding_from_vulnerable_file(vuln_files[idx], expected_cwe))
+
+        for idx in sorted(interproc_files):
+            findings.append(_finding_from_vulnerable_file(interproc_files[idx], expected_cwe))
+
+        for idx in sorted(crossfile_groups):
+            findings.append(_finding_from_crossfile_group(crossfile_groups[idx], expected_cwe))
 
         for idx in sorted(neg_files):
             f = neg_files[idx]
             if MARKER_RE.findall(f.read_text()):
                 raise GeneratorError(f"{f}: negative sample MUST NOT contain a GOLD marker")
+
+        for idx in sorted(neg_interproc_files):
+            f = neg_interproc_files[idx]
+            if MARKER_RE.findall(f.read_text()):
+                raise GeneratorError(f"{f}: negative sample MUST NOT contain a GOLD marker")
+
+        for idx in sorted(neg_crossfile_groups):
+            _reject_markers_in_group(neg_crossfile_groups[idx])
 
     findings.sort(key=lambda t: (t[1], t[2], t[0]))
 

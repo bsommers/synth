@@ -13,3 +13,9 @@ python: complete (2026-09-03)
 rust: complete (2026-09-05)
 zig: complete (2026-09-05)
 c: complete (2026-09-06)
+
+<!-- depth-sample rollout (specs/005-interprocedural-depth), tracked separately from language
+     completion above: a language is "complete" once its classes are covered, and gains depth
+     coverage later, one language at a time. -->
+
+python: depth complete (2026-09-06)
