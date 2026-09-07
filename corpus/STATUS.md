@@ -19,3 +19,8 @@ c: complete (2026-09-06)
      coverage later, one language at a time. -->
 
 python: depth complete (2026-09-06)
+java: depth complete (2026-09-07)
+go: depth complete (2026-09-07)
+rust: depth complete (2026-09-07)
+zig: depth complete (2026-09-07)
+c: depth complete (2026-09-07)

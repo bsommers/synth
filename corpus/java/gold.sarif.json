@@ -73,6 +73,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/java/cwe-022-path-traversal/vuln_crossfile_1/sink.java"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/java/cwe-022-path-traversal/vuln_interproc_1.java"
                 },
                 "region": {
@@ -113,6 +131,24 @@
                 },
                 "region": {
                   "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/java/cwe-078-os-command-injection/vuln_crossfile_1/sink.java"
+                },
+                "region": {
+                  "startLine": 6
                 }
               }
             }
@@ -199,6 +235,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/java/cwe-079-cross-site-scripting/vuln_crossfile_1/sink.java"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-079",
+          "message": {
+            "text": "Gold-standard CWE-079 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/java/cwe-079-cross-site-scripting/vuln_interproc_1.java"
                 },
                 "region": {
@@ -257,6 +311,24 @@
                 },
                 "region": {
                   "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/java/cwe-089-sql-injection/vuln_crossfile_1/sink.java"
+                },
+                "region": {
+                  "startLine": 10
                 }
               }
             }
@@ -383,6 +455,24 @@
                 },
                 "region": {
                   "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-190",
+          "message": {
+            "text": "Gold-standard CWE-190 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/java/cwe-190-integer-overflow/vuln_interproc_1.java"
+                },
+                "region": {
+                  "startLine": 12
                 }
               }
             }

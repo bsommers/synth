@@ -68,15 +68,50 @@ follows data across boundaries.
 
 ### Real scanners
 
-Measured with Semgrep 1.176.1 (`p/security-audit`) and Bandit 1.9.4 against the 50-finding Python
-gold, restricted to the **nine flow-bearing classes** that carry all three shapes. Restricting
-matters: the `single_function` partition spans all 17 Python classes, so comparing it to the depth
+Measured with Semgrep 1.176.1 (`p/security-audit`) and Bandit 1.9.4, restricted to each language's
+**flow-bearing classes** — the ones that carry all three shapes. Restricting matters: the
+`single_function` partition spans every class in the language, so comparing it to the depth
 partitions unrestricted would measure class coverage rather than analysis depth.
 
-| Scanner | single_function | interprocedural | cross_file |
-|---|---|---|---|
-| Semgrep 1.176.1 | 3/21 = 0.143 | 1/9 = 0.111 | **0/4 = 0.000** |
-| Bandit 1.9.4 | 7/21 = 0.333 | 2/9 = 0.222 | 1/4 = 0.250 |
+| Scanner | Language | single_function | interprocedural | cross_file |
+|---|---|---|---|---|
+| Semgrep 1.176.1 | Python | 3/21 = 0.143 | 1/9 = 0.111 | **0/4 = 0.000** |
+| Bandit 1.9.4 | Python | 7/21 = 0.333 | 2/9 = 0.222 | 1/4 = 0.250 |
+| Semgrep 1.176.1 | Go | 2/23 = 0.087 | **0/10 = 0.000** | **0/4 = 0.000** |
+| Semgrep 1.176.1 | Java | 4/23 = 0.174 | 2/10 = 0.200 | **0/4 = 0.000** |
+
+**Cross-file recall is 0.000 for every scanner in every language measured.** That is the clearest
+result the corpus produces: none of these tools resolves a reference across a file boundary, and
+before these samples existed there was no way to show it.
+
+Java's inter-procedural figure sitting slightly *above* its single-function one is worth explaining
+rather than smoothing over. Semgrep found exactly two Java depth samples — CWE-094
+(`ScriptEngine.eval`) and CWE-502 (`ObjectInputStream.readObject`) — both **banned-by-name sinks**
+that it flags unconditionally, regardless of where the argument came from. No amount of distance
+between source and sink hides a sink a scanner matches by name.
+
+`specs/006-depth-all-languages/research.md` §6 predicted this effect in advance but named the wrong
+class: it expected CWE-078 to be the one that stayed detectable. In practice Semgrep missed CWE-078
+in both languages and caught CWE-094 and CWE-502 instead. The mechanism was predicted correctly; the
+specific classes were not.
+
+The same run also shows the corpus penalising that behaviour. Semgrep takes **2 false positives on
+Java**, one of them on `cwe-502-.../negative_interproc_1.java` — a path-sanitized negative whose HMAC
+verification sits in a different function from the sink. Semgrep flags `readObject` without seeing
+the guard, which is exactly what the non-local sanitizer rule exists to catch.
+
+**Rust, Zig, and C have no scanner benchmarked in this repository**, so no per-shape figures are
+recorded for them. Their samples are validated structurally by the test suite, and the numbers are
+outstanding work rather than implied.
+
+### The sharpest samples: operator sinks
+
+CWE-787, CWE-125 (Rust, Zig, C) and CWE-190 (all but Python) put the dangerous operation in a
+language *operator* rather than a library call — an unchecked indexed access, or an overflowing
+multiplication. There is no name to match: `readings[index] = value` is textually identical to every
+safe array write in the program, so a scanner either follows the flow or scores zero. Every other
+class offers a name-based fallback, which is precisely why Semgrep still finds `eval` and
+`readObject` at depth. These do not offer one.
 
 Recall falls as the source moves further from the sink, for both tools. Neither does interprocedural
 taint tracking, so this is the expected shape of the result — and it is the first time this corpus

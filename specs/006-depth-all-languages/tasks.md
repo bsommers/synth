@@ -104,22 +104,22 @@ it at any depth.
 
 **Independent Test**: quickstart.md steps 2 and 5, scoped to these classes.
 
-- [ ] T014 [P] [US2] CWE-190 inter-procedural + Path-Sanitized Negative for **Go** and **Java**. The
+- [X] T014 [P] [US2] CWE-190 inter-procedural + Path-Sanitized Negative for **Go** and **Java**. The
       untrusted operand arrives from another function; the overflowing arithmetic is the sink. The
       vulnerable and safe sinks MUST be byte-identical — the whole discrimination is that one caller
       bounds the operand and the other does not (research.md §3).
-- [ ] T015 [P] [US2] CWE-190 for **Rust**, **Zig**, and **C**, same shape. Each language keeps its
+- [X] T015 [P] [US2] CWE-190 for **Rust**, **Zig**, and **C**, same shape. Each language keeps its
       existing overflow mechanism (Rust release-mode wraparound, Zig wrapping operators, C unsigned
       arithmetic) — only the operand's origin moves.
-- [ ] T016 [P] [US2] CWE-787 and CWE-125 inter-procedural + Path-Sanitized Negatives for **C**. The
+- [X] T016 [P] [US2] CWE-787 and CWE-125 inter-procedural + Path-Sanitized Negatives for **C**. The
       attacker-controlled index arrives from another function; the sink is a bare indexed access with
       no bounds check. These are the sharpest samples in the corpus: `readings[index] = value` has no
       name to match, so a scanner either follows the flow or scores zero (research.md §2). Writes MUST
       target an obviously-synthetic buffer — never a return address, saved frame pointer, GOT entry, or
       function pointer (`004` research §10).
-- [ ] T017 [P] [US2] CWE-787 and CWE-125 for **Rust** (`unsafe` raw-pointer access) and **Zig**
+- [X] T017 [P] [US2] CWE-787 and CWE-125 for **Rust** (`unsafe` raw-pointer access) and **Zig**
       (`@setRuntimeSafety(false)` scope), same shape and the same exploit-primitive constraint.
-- [ ] T018 [US2] Regenerate all five golds; verify each language changed only its own; update the five
+- [X] T018 [US2] Regenerate all five golds; verify each language changed only its own; update the five
       hash pins. Depends on: T014-T017.
 
 **Checkpoint**: the operator-sink classes are covered wherever they apply.
@@ -138,21 +138,21 @@ must actually resolve.
 Four groups per language. Java/Go use CWE-089, 078, 079, 022; Rust/Zig/C swap CWE-079 for **CWE-787**
 so the operator sink is exercised across a file boundary in every language that has one.
 
-- [ ] T019 [US3] **Go** groups — both files in each group declare the **same** package. A group whose
+- [X] T019 [US3] **Go** groups — both files in each group declare the **same** package. A group whose
       files disagree is unreadable by gosec and `go build`, which is how `corpus/go/` once returned
       zero gosec results (`docs/SCANNER_COMPARISON.md`). Depends on: T018.
-- [ ] T020 [US3] **Java** groups — two classes per group, same directory, default package, matching
+- [X] T020 [US3] **Java** groups — two classes per group, same directory, default package, matching
       the existing corpus. Depends on: T019.
-- [ ] T021 [US3] **C** groups — `handler.c` + `sink.c` + `sink.h`, where the header carries a
+- [X] T021 [US3] **C** groups — `handler.c` + `sink.c` + `sink.h`, where the header carries a
       **prototype only**. A header containing a body is textually pasted into the includer, leaving one
       translation unit and no boundary at all: the sample would look cross-file while requiring no
       cross-file analysis. This is the resolution of the ambiguity `005` flagged when it rejected C as
       pilot (research.md §4). Depends on: T020.
-- [ ] T022 [US3] **Rust** groups — `handler.rs` + `sink.rs`, linked by `mod sink;` / `use sink::…`.
+- [X] T022 [US3] **Rust** groups — `handler.rs` + `sink.rs`, linked by `mod sink;` / `use sink::…`.
       Depends on: T021.
-- [ ] T023 [US3] **Zig** groups — `handler.zig` + `sink.zig`, linked by `@import("sink.zig")`.
+- [X] T023 [US3] **Zig** groups — `handler.zig` + `sink.zig`, linked by `@import("sink.zig")`.
       Depends on: T022.
-- [ ] T024 [US3] Regenerate all golds; verify every group yields exactly one finding located at the
+- [X] T024 [US3] Regenerate all golds; verify every group yields exactly one finding located at the
       sink and none at the source; update the five hash pins. Depends on: T019-T023.
 
 **Checkpoint**: all six languages have full depth coverage in both shapes.
@@ -161,30 +161,30 @@ so the operator sink is exercised across a file boundary in every language that 
 
 ## Phase 5: Measurement & Polish
 
-- [ ] T025 Create per-language modelled scanner fixtures under `tests/fixtures/` for the languages
+- [X] T025 Create per-language modelled scanner fixtures under `tests/fixtures/` for the languages
       with no real scanner benchmarked here (Rust, Zig, C), mirroring the Python set, so per-shape
       recall is reproducible everywhere. Depends on: T024.
-- [ ] T026 Run the real scanners that do exist — gosec and Semgrep for Go, Semgrep for Java — over
+- [X] T026 Run the real scanners that do exist — gosec and Semgrep for Go, Semgrep for Java — over
       their corpora, remap rule IDs to `CWE-NNN`, and record per-shape recall per class.
       **Do not ship a remapping script in `tools/`**: `docs/SCANNER_COMPARISON.md` explains why that
       would violate Principle V. If a scanner cannot be installed here, record the row as pending
       rather than implying it was measured — the same discipline applied when Semgrep and Bandit were
       unavailable during `005`. Depends on: T024.
-- [ ] T027 Update `docs/SCANNER_COMPARISON.md` with the per-shape results, and check the two
+- [X] T027 Update `docs/SCANNER_COMPARISON.md` with the per-shape results, and check the two
       predictions research.md §6 made in advance: that CWE-078 stays detectable at any depth wherever
       a scanner flags its sink by name, and that CWE-787/CWE-125 score zero for name-based scanners.
       **Record where the prediction was wrong**, if it was. Depends on: T026.
-- [ ] T028 [P] Audit every CWE-787/CWE-125 sample against the exploit-primitive prohibition — no
+- [X] T028 [P] Audit every CWE-787/CWE-125 sample against the exploit-primitive prohibition — no
       shellcode, no overwrite aimed at control-flow data, no offsets tuned to a real layout
       (`004` research §10). Depends on: T024.
-- [ ] T029 [P] Append a `depth complete` line per language to `corpus/STATUS.md`. Depends on: T024.
-- [ ] T030 [P] Update `corpus/README.md` and the root `README.md`: depth coverage now spans all six
+- [X] T029 [P] Append a `depth complete` line per language to `corpus/STATUS.md`. Depends on: T024.
+- [X] T030 [P] Update `corpus/README.md` and the root `README.md`: depth coverage now spans all six
       languages; refresh the Status table's depth column and the pytest count. Depends on: T024.
-- [ ] T031 [P] Update `docs/PURPOSE.md`: rolling depth out to the remaining languages moves from
+- [X] T031 [P] Update `docs/PURPOSE.md`: rolling depth out to the remaining languages moves from
       deferred to complete; `codeFlows` partial-credit scoring remains the outstanding item, and is
       now the *only* thing that would let recall — rather than precision alone — separate a real taint
       engine from a sink-flagger. Depends on: T024.
-- [ ] T032 Run quickstart.md end-to-end (all 7 steps) as final validation, including the size guard
+- [X] T032 Run quickstart.md end-to-end (all 7 steps) as final validation, including the size guard
       rail. Depends on: T025-T031.
 
 ---

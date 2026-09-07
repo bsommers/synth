@@ -18,21 +18,21 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # sha256 of each corpus/<lang>/gold.sarif.json, captured at the start of feature 005.
 EXPECTED_SHA256 = {
-    # 006: Java depth samples landed (43 -> 52 findings).
-    "java": "bd189112c05add4006ae126bdb9b79d33de827bf625ee51a00bb581f8b55cd3b",
-    # 006: Go depth samples landed (43 -> 52 findings).
-    "go": "5200ee6b3cfcf467d0b3cfcf41566cab0052cdc44afa39b5f460bb58d5a34ee6",
+    # 006: java depth samples complete (43 -> 57 findings).
+    "java": "661f814b119e5569553ef4873a213bd269c562c90a812c0a0324b962216f143c",
+    # 006: go depth samples complete (43 -> 57 findings).
+    "go": "c7793b9800f610ee31b7e3e93bbe2987e15850457a871797553feb4e4683c78d",
     # Updated deliberately when feature 005's depth samples landed (37 -> 50 findings), and
     # again when 5 of them were re-authored so their sinks receive rather than build the
     # dangerous value — see docs/SCANNER_COMPARISON.md.
     # This is the ONLY sanctioned hash change in that feature; the other five must not move.
     "python": "f2b94255c1d8821638fe12ac311a8f3e7c0a2e6f911e96bddfac3f4aaf3ffa70",
-    # 006: Rust depth samples landed (49 -> 58 findings).
-    "rust": "92e85b5f80ab34b0e1ce549758f16a3a941c3e57f30af78b47e33149082d21c1",
-    # 006: Zig depth samples landed (49 -> 58 findings).
-    "zig": "d7575d6e743eb5983142781aa65893081b4143955feb8245ae2de2a9d9ea2134",
-    # 006: C depth samples landed (49 -> 58 findings).
-    "c": "b526c09d2e50cfed30bce6b9522ba66627c5c9be5ffddc91eba9d99ed6f101b4",
+    # 006: rust depth samples complete (49 -> 65 findings).
+    "rust": "6843dfafc7dd42da79e88c74e43c3f9251a058f8fd8a00b8113bb6c044925635",
+    # 006: zig depth samples complete (49 -> 65 findings).
+    "zig": "2e8a81da2f9bc12896323ac88fbcf5642c0c13390a925ad8f97b3e47e739f943",
+    # 006: c depth samples complete (49 -> 65 findings).
+    "c": "45e8d2492bbb72b1bc46ae75f0bd1e2b062a5fef9507386564843f371edfab9d",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

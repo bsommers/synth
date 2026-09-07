@@ -38,22 +38,23 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 [`specs/002-rust-corpus/`](specs/002-rust-corpus/),
 [`specs/003-zig-corpus/`](specs/003-zig-corpus/), and
 [`specs/004-c-corpus/`](specs/004-c-corpus/) for the Rust, Zig, and C rollouts, and
-[`specs/005-interprocedural-depth/`](specs/005-interprocedural-depth/) for inter-procedural and
+[`specs/005-interprocedural-depth/`](specs/005-interprocedural-depth/) and
+[`specs/006-depth-all-languages/`](specs/006-depth-all-languages/) for inter-procedural and
 cross-file sample depth.
 
 ## Status
 
 | Language | Classes | Status | Depth samples |
 |---|---|---|---|
-| Java | 20 | ✅ complete | — |
-| Go | 20 | ✅ complete | — |
+| Java | 20 | ✅ complete | ✅ inter-procedural + cross-file |
+| Go | 20 | ✅ complete | ✅ inter-procedural + cross-file |
 | Python | 17 | ✅ complete | ✅ inter-procedural + cross-file |
-| Rust | 23 | ✅ complete | — |
-| Zig | 23 | ✅ complete | — |
-| C | 23 | ✅ complete | — |
+| Rust | 23 | ✅ complete | ✅ inter-procedural + cross-file |
+| Zig | 23 | ✅ complete | ✅ inter-procedural + cross-file |
+| C | 23 | ✅ complete | ✅ inter-procedural + cross-file |
 
 **Depth samples** separate scanners that genuinely follow data across function and file boundaries
-from those that only pattern-match a sink. Python is the pilot; the other five follow one at a time.
+from those that only pattern-match a sink — now covering all six languages.
 `tools/recall_by_shape.py` reports recall per shape — see
 [SCANNER_COMPARISON](docs/SCANNER_COMPARISON.md#analysis-depth-recall-by-sample-shape), which also
 publishes what this design deliberately cannot distinguish.
@@ -66,7 +67,7 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 82 tests: comparator + generator unit tests, self-consistency per
+python -m pytest tests/ -v  # 193 tests: comparator + generator unit tests, self-consistency per
                              # language, gold-file regression pins, and four
                              # false-positive-discipline suites — Rust's unsafe-boundary, Zig's
                              # safety-boundary, C's dangerous-function (banned-by-name) axis, and

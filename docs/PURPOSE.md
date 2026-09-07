@@ -80,9 +80,10 @@ Breadth across languages was only half the problem. Until recently *every* sampl
 a single self-contained function, which meant a scanner needed no dataflow analysis at all to score
 perfectly — the corpus could not distinguish a serious taint engine from a well-tuned grep.
 
-[`specs/005-interprocedural-depth/`](../specs/005-interprocedural-depth/) closes that for Python
-(the pilot; other languages follow one at a time) by adding samples where the untrusted source and
-the dangerous sink are separated by a function boundary, or by a file boundary. The ground truth
+[`specs/005-interprocedural-depth/`](../specs/005-interprocedural-depth/) closes that for Python, and
+[`specs/006-depth-all-languages/`](../specs/006-depth-all-languages/) completes it for the other
+five, by adding samples where the untrusted source and the dangerous sink are separated by a
+function boundary, or by a file boundary. The ground truth
 stays a single location at the sink: a scanner that cannot follow the flow simply fails to report
 the sink and takes a false negative, so the discriminating signal is the miss, not the path — and
 the baseline scoring path needs no changes at all.
@@ -99,6 +100,13 @@ precision. That number is in
 [SCANNER_COMPARISON](./SCANNER_COMPARISON.md#analysis-depth-recall-by-sample-shape), and closing the
 gap is exactly what the deferred partial-credit work below would buy.
 
+Measured against real scanners, **cross-file recall is 0.000 for every tool in every language
+tested** — none resolves a reference across a file boundary. Sharper still are the *operator-sink*
+classes (out-of-bounds access, integer overflow), where the dangerous operation is an operator rather
+than a library call: there is no name to match, so a scanner either follows the flow or scores zero.
+Every other class leaves a name-based fallback, which is why Semgrep still finds `eval` and
+`readObject` however far the source is moved.
+
 Two further follow-ups remain explicitly deferred, not forgotten:
 
 - Mapping the corpus's CWE classes onto MITRE ATT&CK and MITRE ATLAS technique IDs, and extending
@@ -108,8 +116,6 @@ Two further follow-ups remain explicitly deferred, not forgotten:
   producing the multi-hop `codeFlows` this scoring extension would need to evaluate, and now that
   the depth samples above give it something to be scored against. It would let *recall* separate a
   real taint engine from a sink-flagger, which today only precision can do.
-- Rolling depth samples out to the remaining five languages, one at a time, following the same
-  discipline the language rollout used.
 - Additional languages beyond C, added one at a time following the same rollout discipline — C++
   is the natural next candidate, and the interesting question there is whether RAII and smart
   pointers reintroduce a *partial* safe subset, giving it a fourth distinct discipline axis rather

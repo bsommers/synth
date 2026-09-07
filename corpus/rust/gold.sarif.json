@@ -73,6 +73,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/rust/cwe-022-path-traversal/vuln_crossfile_1/sink.rs"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/rust/cwe-022-path-traversal/vuln_interproc_1.rs"
                 },
                 "region": {
@@ -113,6 +131,24 @@
                 },
                 "region": {
                   "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/rust/cwe-078-os-command-injection/vuln_crossfile_1/sink.rs"
+                },
+                "region": {
+                  "startLine": 5
                 }
               }
             }
@@ -271,6 +307,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/rust/cwe-089-sql-injection/vuln_crossfile_1/sink.rs"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/rust/cwe-089-sql-injection/vuln_interproc_1.rs"
                 },
                 "region": {
@@ -397,6 +451,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/rust/cwe-125-out-of-bounds-read/vuln_interproc_1.rs"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-125",
+          "message": {
+            "text": "Gold-standard CWE-125 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/rust/cwe-125-out-of-bounds-read/vuln_variant_1.rs"
                 },
                 "region": {
@@ -419,6 +491,24 @@
                 },
                 "region": {
                   "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-190",
+          "message": {
+            "text": "Gold-standard CWE-190 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/rust/cwe-190-integer-overflow/vuln_interproc_1.rs"
+                },
+                "region": {
+                  "startLine": 3
                 }
               }
             }
@@ -851,6 +941,42 @@
                 },
                 "region": {
                   "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-787",
+          "message": {
+            "text": "Gold-standard CWE-787 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/rust/cwe-787-out-of-bounds-write/vuln_crossfile_1/sink.rs"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-787",
+          "message": {
+            "text": "Gold-standard CWE-787 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/rust/cwe-787-out-of-bounds-write/vuln_interproc_1.rs"
+                },
+                "region": {
+                  "startLine": 3
                 }
               }
             }

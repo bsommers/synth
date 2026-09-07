@@ -36,6 +36,7 @@ anything. A `vuln_crossfile_N/` group is **one** logical sample carrying **one**
 the sink — not one finding per file. Depth samples are a separate category from vulnerable variants
 and do **not** count toward a class's `needs_3rd_variant` requirement. Only classes whose flaw is a
 data flow get them; a missing check or a hardcoded constant has no source-to-sink path to lengthen.
+All six languages now carry depth samples.
 
 - [`TAXONOMY.md`](./TAXONOMY.md) — the pinned CWE Top 25 edition, per-language applicability,
   which classes require a 3rd variant, and which classes require an additional negative sample at
