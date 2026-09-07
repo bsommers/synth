@@ -6,7 +6,13 @@ fixtures. See [GLOSSARY](./GLOSSARY.md) for any unfamiliar terms.
 
 ## Setup
 
-Four scanners, installed fresh (none are a dependency of this project):
+Four scanners, installed fresh (none are a dependency of this project). To reproduce everything in
+this document:
+
+```bash
+./scripts/setup_scanners.sh   # installs pinned versions into .scanners/ (gitignored)
+./scripts/run_scanners.sh     # runs all six scanner/language pairs and prints these tables
+```
 
 | Scanner | Version | Language(s) | Native SARIF? |
 |---|---|---|---|
@@ -27,8 +33,15 @@ taxonomy normalization must be explicit, never hardcoded into the matching loop"
 alongside its own rule ID (Semgrep: a `CWE-NNN` tag; gosec: a SARIF rule
 `relationships[].target` pointing at the CWE taxonomy, as does flawfinder; Bandit: a native
 `issue_cwe.id` field), so
-a short explicit script rewrote each result's `ruleId` to the matching `CWE-NNN` before scoring.
-Every rule ID mapped cleanly — zero results were dropped for lacking CWE metadata.
+`scripts/remap_scanner_output.py` rewrites each result's `ruleId` to the matching `CWE-NNN` before
+scoring. It is a script rather than part of `tools/` on purpose: the harness scores whatever it is
+handed, and the mapping stays explicit, per-scanner and editable.
+
+An earlier version of this document said no such script would ship, on the grounds that the mapping
+depends on how each specific scanner exposes CWE metadata. That was right about the dependency and
+wrong about the conclusion — four scanners have now been measured, each needing its own rule, and
+leaving those rules unwritten meant re-deriving them from scratch every time. The script covers
+exactly these four and says so.
 
 ## A real, unrelated finding: gosec requires one package per directory
 
@@ -56,8 +69,8 @@ you point your own `gosec` install at this repo directly.
 
 | Scanner | Language | TP | FP | FN | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|---|
-| Semgrep | Python | 4 | 10 | 46 | 0.286 | 0.080 | 0.125 |
-| Bandit | Python | 10 | 26 | 40 | 0.278 | 0.200 | 0.233 |
+| Semgrep | Python | 4 | 1 | 46 | 0.800 | 0.080 | 0.146 |
+| Bandit | Python | 10 | 23 | 40 | 0.303 | 0.200 | 0.241 |
 | Semgrep | Go | 2 | 0 | 55 | 1.000 | 0.035 | 0.068 |
 | gosec | Go | 9 | 11 | 48 | 0.450 | 0.158 | 0.234 |
 | Semgrep | Java | 8 | 2 | 49 | 0.800 | 0.140 | 0.239 |
@@ -65,6 +78,15 @@ you point your own `gosec` install at this repo directly.
 
 Aggregate recall falls for most tools simply because the ground truth grew by samples they cannot
 reach. The per-shape breakdown below is what actually says why.
+
+**Methodology, applied uniformly:** a result is dropped if its rule maps to no CWE this corpus
+covers, so a scanner is not charged a false positive for correctly finding a class the ground truth
+does not contain. An earlier version of the two Python rows was computed *without* that filter,
+inflating their false positives (Semgrep 10 rather than 1, Bandit 26 rather than 23) and
+understating precision. True positives, false negatives and recall are unaffected — filtering can
+only remove results that never matched gold — so every per-shape figure below stands unchanged.
+`scripts/run_scanners.sh` now runs all six pairs through one code path, which is how the
+inconsistency surfaced.
 
 (See [`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md) for what each language covers. The two tables are
 not directly comparable: the ground truth grew when depth samples landed in
@@ -106,6 +128,8 @@ That is the sharpest form of the measurement, and it changes the conclusion:
 | Scanner | Language | Classes it detects at all | single_function | interprocedural | cross_file |
 |---|---|---|---|---|---|
 | gosec 2.x | Go | CWE-022, 078, 276 | 5/7 = 0.714 | **2/2 = 1.000** | **2/2 = 1.000** |
+| Bandit 1.9.4 | Python | CWE-078, 089, 502 | 7/8 = 0.875 | 2/3 = 0.667 | 1/2 = 0.500 |
+| Semgrep 1.176.1 | Python | CWE-078, 502 | 3/5 = 0.600 | 1/2 = 0.500 | **0/1 = 0.000** |
 | flawfinder 2.0.20 | C | CWE-078 | 3/3 = 1.000 | **1/1 = 1.000** | **1/1 = 1.000** |
 | Semgrep 1.176.1 | Java | CWE-089, 094, 276, 502 | 6/9 = 0.667 | 2/3 = 0.667 | **0/1 = 0.000** |
 | Semgrep 1.176.1 | Go | CWE-089 | 2/3 = 0.667 | **0/1 = 0.000** | **0/1 = 0.000** |
@@ -144,6 +168,10 @@ The same run also shows the corpus penalising that behaviour. Semgrep takes **2 
 Java**, one of them on `cwe-502-.../negative_interproc_1.java` — a path-sanitized negative whose HMAC
 verification sits in a different function from the sink. Semgrep flags `readObject` without seeing
 the guard, which is exactly what the non-local sanitizer rule exists to catch.
+
+Bandit is the one tool that scores non-zero on cross-file (1/2), which is worth not over-reading:
+its hits are name-matched sinks (`os.system`, `pickle.loads`), the same depth-invariant behaviour
+gosec and flawfinder show, not evidence of cross-file analysis.
 
 **Rust and Zig have no scanner benchmarked in this repository**, so no per-shape figures are recorded
 for them. Their samples are validated structurally by the test suite, and the numbers are outstanding
