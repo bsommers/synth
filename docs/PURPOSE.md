@@ -100,12 +100,17 @@ precision. That number is in
 [SCANNER_COMPARISON](./SCANNER_COMPARISON.md#analysis-depth-recall-by-sample-shape), and closing the
 gap is exactly what the deferred partial-credit work below would buy.
 
-Measured against real scanners, **cross-file recall is 0.000 for every tool in every language
-tested** — none resolves a reference across a file boundary. Sharper still are the *operator-sink*
-classes (out-of-bounds access, integer overflow), where the dangerous operation is an operator rather
-than a library call: there is no name to match, so a scanner either follows the flow or scores zero.
-Every other class leaves a name-based fallback, which is why Semgrep still finds `eval` and
-`readObject` however far the source is moved.
+Measured against four real scanners, the samples separate two behaviours that aggregate scores had
+been blurring together. **Taint-style rules break at depth**: Semgrep's SQL-injection recall drops
+from 0.667 to 0.000 the moment the string formatting moves one function away. **Name-matching tools
+are depth-invariant**: gosec and flawfinder score identically at every depth on the classes they
+cover, because they match the sink call itself and never look at where the argument came from — not
+a corpus failure, but the corpus showing plainly that those tools do no dataflow analysis at all.
+
+Sharpest of all are the *operator-sink* classes (out-of-bounds access, integer overflow), where the
+dangerous operation is an operator rather than a library call. There is no name to match, so they are
+the only classes with no fallback: flawfinder, with 118 raw findings on the C corpus, scores **zero
+on every one of them at every depth**.
 
 Two further follow-ups remain explicitly deferred, not forgotten:
 

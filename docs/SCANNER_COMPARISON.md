@@ -6,25 +6,27 @@ fixtures. See [GLOSSARY](./GLOSSARY.md) for any unfamiliar terms.
 
 ## Setup
 
-Three scanners, installed fresh (none are a dependency of this project):
+Four scanners, installed fresh (none are a dependency of this project):
 
 | Scanner | Version | Language(s) | Native SARIF? |
 |---|---|---|---|
 | [Semgrep](https://semgrep.dev/) (`p/security-audit` ruleset) | 1.176.0 | Java, Go, Python | Yes |
 | [Bandit](https://bandit.readthedocs.io/) | 1.9.4 | Python | No — this version's `-f` flag has no `sarif` choice; converted from its native JSON using `issue_cwe.id` |
 | [gosec](https://github.com/securego/gosec) | latest | Go | Yes |
+| [flawfinder](https://dwheeler.com/flawfinder/) | 2.0.20 | C | Yes (`--sarif`) |
 
 ## Required step: explicit rule-ID → CWE remapping
 
 None of these scanners use our gold files' `CWE-###` convention as their SARIF `ruleId` — Semgrep
 uses names like `python.lang.security.audit.eval-detected.eval-detected`, gosec uses `G204`,
-Bandit uses `B603`. Per
+Bandit uses `B603`, flawfinder uses `FF1013`. Per
 [Principle V](../.specify/memory/constitution.md#v-standards-compliant-explicit-extension) ("any
 taxonomy normalization must be explicit, never hardcoded into the matching loop") and
 [USING.md's Rule ID alignment note](./USING.md#rule-id-alignment), `evaluate_scanner.py` does
 **not** do this remapping for you. Each of these scanners happens to publish CWE metadata
 alongside its own rule ID (Semgrep: a `CWE-NNN` tag; gosec: a SARIF rule
-`relationships[].target` pointing at the CWE taxonomy; Bandit: a native `issue_cwe.id` field), so
+`relationships[].target` pointing at the CWE taxonomy, as does flawfinder; Bandit: a native
+`issue_cwe.id` field), so
 a short explicit script rewrote each result's `ruleId` to the matching `CWE-NNN` before scoring.
 Every rule ID mapped cleanly — zero results were dropped for lacking CWE metadata.
 
@@ -40,20 +42,33 @@ you point your own `gosec` install at this repo directly.
 
 ## Results
 
+**Original run** (before depth samples existed; ground truth 37 Python / 43 Go / 43 Java):
+
 | Scanner | Language | TP | FP | FN | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|---|
 | Semgrep | Python | 3 | 5 | 34 | 0.375 | 0.081 | 0.133 |
 | Bandit | Python | 7 | 15 | 30 | 0.318 | 0.189 | 0.237 |
-| Semgrep | Python (50-finding gold) | 4 | 10 | 46 | 0.286 | 0.080 | 0.125 |
-| Bandit | Python (50-finding gold) | 10 | 26 | 40 | 0.278 | 0.200 | 0.233 |
 | Semgrep | Go | 2 | 0 | 41 | 1.000 | 0.047 | 0.089 |
 | gosec | Go | 5 | 12 | 38 | 0.294 | 0.116 | 0.167 |
 | Semgrep | Java | 6 | 1 | 37 | 0.857 | 0.140 | 0.240 |
 
-(Ground truth at the time of these runs: 37 findings for Python, 43 for Go, 43 for Java — see
-[`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md). **Python's ground truth is now 50**, following the
-depth samples added in [`specs/005-interprocedural-depth/`](../specs/005-interprocedural-depth/);
-the Python rows above predate them and are not directly comparable to a fresh run.)
+**Current run** (with depth samples; ground truth 50 Python / 57 Go / 57 Java / 65 C):
+
+| Scanner | Language | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|
+| Semgrep | Python | 4 | 10 | 46 | 0.286 | 0.080 | 0.125 |
+| Bandit | Python | 10 | 26 | 40 | 0.278 | 0.200 | 0.233 |
+| Semgrep | Go | 2 | 0 | 55 | 1.000 | 0.035 | 0.068 |
+| gosec | Go | 9 | 11 | 48 | 0.450 | 0.158 | 0.234 |
+| Semgrep | Java | 8 | 2 | 49 | 0.800 | 0.140 | 0.239 |
+| flawfinder | C | 5 | 21 | 60 | 0.192 | 0.077 | 0.110 |
+
+Aggregate recall falls for most tools simply because the ground truth grew by samples they cannot
+reach. The per-shape breakdown below is what actually says why.
+
+(See [`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md) for what each language covers. The two tables are
+not directly comparable: the ground truth grew when depth samples landed in
+[`005`](../specs/005-interprocedural-depth/) and [`006`](../specs/006-depth-all-languages/).)
 
 ## Analysis depth: recall by sample shape
 
@@ -77,12 +92,42 @@ partitions unrestricted would measure class coverage rather than analysis depth.
 |---|---|---|---|---|
 | Semgrep 1.176.1 | Python | 3/21 = 0.143 | 1/9 = 0.111 | **0/4 = 0.000** |
 | Bandit 1.9.4 | Python | 7/21 = 0.333 | 2/9 = 0.222 | 1/4 = 0.250 |
-| Semgrep 1.176.1 | Go | 2/23 = 0.087 | **0/10 = 0.000** | **0/4 = 0.000** |
-| Semgrep 1.176.1 | Java | 4/23 = 0.174 | 2/10 = 0.200 | **0/4 = 0.000** |
+| Semgrep 1.176.1 | Go | 2/23 = 0.087 | 0/10 = 0.000 | 0/4 = 0.000 |
+| Semgrep 1.176.1 | Java | 4/23 = 0.174 | 2/10 = 0.200 | 0/4 = 0.000 |
+| gosec 2.x | Go | 3/23 = 0.130 | 2/10 = 0.200 | 2/4 = 0.500 |
+| flawfinder 2.0.20 | C | 3/27 = 0.111 | 1/12 = 0.083 | 1/4 = 0.250 |
 
-**Cross-file recall is 0.000 for every scanner in every language measured.** That is the clearest
-result the corpus produces: none of these tools resolves a reference across a file boundary, and
-before these samples existed there was no way to show it.
+Those aggregates are still confounded, though — `single_function` carries 2-3 variants per class
+using different idioms, so a scanner with no rule for one idiom looks worse there for reasons
+unrelated to depth. The comparison below holds the class set fixed *and* restricts to the classes
+each tool demonstrably has a rule for (it found at least one single-function sample of that class).
+That is the sharpest form of the measurement, and it changes the conclusion:
+
+| Scanner | Language | Classes it detects at all | single_function | interprocedural | cross_file |
+|---|---|---|---|---|---|
+| gosec 2.x | Go | CWE-022, 078, 276 | 5/7 = 0.714 | **2/2 = 1.000** | **2/2 = 1.000** |
+| flawfinder 2.0.20 | C | CWE-078 | 3/3 = 1.000 | **1/1 = 1.000** | **1/1 = 1.000** |
+| Semgrep 1.176.1 | Java | CWE-089, 094, 276, 502 | 6/9 = 0.667 | 2/3 = 0.667 | **0/1 = 0.000** |
+| Semgrep 1.176.1 | Go | CWE-089 | 2/3 = 0.667 | **0/1 = 0.000** | **0/1 = 0.000** |
+
+**There are two distinct behaviours here, and separating them is what the depth samples are for.**
+
+*Name-matching tools are depth-invariant.* gosec and flawfinder score the **same at every depth** on
+the classes they cover, because their rules match the sink call itself — `exec.Command`, `system`,
+`os.ReadFile`, `chmod` — and never look at where the argument came from. Moving the source a function
+or a file away changes nothing for them. That is not a corpus failure; it is the corpus showing
+plainly that these tools perform no dataflow analysis at all.
+
+*Taint-style rules break at depth.* Semgrep's SQL-injection rule wants to see a formatted string
+reaching a query call. Move the formatting one function away and it drops from 0.667 to 0.000 (Go);
+move it one file away and Java's drops to 0.000 too. Same tool, same classes, only the distance
+changed.
+
+> **Correction.** An earlier version of this section claimed cross-file recall was "0.000 for every
+> scanner in every language measured." That held for the two Semgrep runs available at the time, but
+> gosec and flawfinder refute it: both score 1.000 on cross-file for their detectable classes. The
+> accurate statement is the one above — depth defeats *taint-style* rules and leaves *name-matching*
+> rules untouched.
 
 Java's inter-procedural figure sitting slightly *above* its single-function one is worth explaining
 rather than smoothing over. Semgrep found exactly two Java depth samples — CWE-094
@@ -100,18 +145,43 @@ Java**, one of them on `cwe-502-.../negative_interproc_1.java` — a path-saniti
 verification sits in a different function from the sink. Semgrep flags `readObject` without seeing
 the guard, which is exactly what the non-local sanitizer rule exists to catch.
 
-**Rust, Zig, and C have no scanner benchmarked in this repository**, so no per-shape figures are
-recorded for them. Their samples are validated structurally by the test suite, and the numbers are
-outstanding work rather than implied.
+**Rust and Zig have no scanner benchmarked in this repository**, so no per-shape figures are recorded
+for them. Their samples are validated structurally by the test suite, and the numbers are outstanding
+work rather than implied.
 
 ### The sharpest samples: operator sinks
 
 CWE-787, CWE-125 (Rust, Zig, C) and CWE-190 (all but Python) put the dangerous operation in a
 language *operator* rather than a library call — an unchecked indexed access, or an overflowing
 multiplication. There is no name to match: `readings[index] = value` is textually identical to every
-safe array write in the program, so a scanner either follows the flow or scores zero. Every other
-class offers a name-based fallback, which is precisely why Semgrep still finds `eval` and
-`readObject` at depth. These do not offer one.
+safe array write in the program. Every other class offers a name-based fallback, which is exactly why
+gosec and flawfinder stay depth-invariant above, and why Semgrep still finds `eval` and `readObject`
+at depth. These classes offer none.
+
+`specs/006-depth-all-languages/research.md` §6 predicted that they would therefore score **zero for
+any name-based scanner at any depth**. flawfinder — a purely name-based tool with a 118-finding raw
+output on this corpus — confirms it exactly:
+
+| Class | single_function | interprocedural | cross_file |
+|---|---|---|---|
+| CWE-787 | 0/2 | 0/1 | 0/1 |
+| CWE-125 | 0/2 | 0/1 | — |
+| CWE-190 | 0/2 | 0/1 | — |
+
+Zero everywhere, including at single-function depth. An operator sink is invisible to name-based
+scanning *regardless of distance*, which makes these the only classes in the corpus with no fallback
+path to a passing score.
+
+### Methodology note: gosec needs the files re-laid-out
+
+Running `gosec ./corpus/go/...` in place finds only **3** results, all inside `vuln_crossfile_*/`
+directories. That is not a finding about gosec's cross-file ability — those groups are simply the
+only directories in `corpus/go/` whose files share one package, which is what `go build` and gosec
+require (see the section above). Every single-file class directory is unparseable to it.
+
+The figures in this document therefore use the documented workaround: each Go sample is copied into
+its own subdirectory before scanning, and result paths are mapped back to the corpus afterwards. Any
+`gosec` run against this repository in place will silently under-report for the same reason.
 
 Recall falls as the source moves further from the sink, for both tools. Neither does interprocedural
 taint tracking, so this is the expected shape of the result — and it is the first time this corpus
