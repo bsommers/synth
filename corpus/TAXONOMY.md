@@ -72,6 +72,16 @@ so one column is recorded rather than six that would always agree.
 CWE-434 is the borderline call and is flagged `true`: the uploaded filename genuinely flows from an
 untrusted source to a filesystem sink, and the missing extension check sits on that path.
 
+**Depth-sample coverage** (`specs/005-interprocedural-depth/`, `specs/006-depth-all-languages/`): a
+class is eligible for depth samples in a given language when it is both applicable to that language
+and `is_flow_bearing`. Eligibility is therefore *derived* from the columns above, never recorded
+separately — Java 10 classes, Go 10, Python 9 (no CWE-190), Rust 12, Zig 12, C 12 (Rust/Zig/C add
+CWE-787 and CWE-125). Three of these are **operator sinks**, where the dangerous operation is a
+language operator rather than a library call: CWE-787 and CWE-125 (an unchecked indexed access) and
+CWE-190 (an overflowing arithmetic expression). They are the corpus's sharpest depth samples, because
+a name-based scanner has nothing to match on — `readings[index] = value` is textually identical to
+every safe array write in the program, so a scanner either follows the flow or scores zero.
+
 | CWE | Slug | Name | Java | Go | Python | Rust | Zig | C | needs_3rd_variant | is_flow_bearing | requires_unsafe_boundary_negative (Rust) | requires_safety_boundary_negative (Zig) | requires_dangerous_function_negative (C) | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | CWE-787 | out-of-bounds-write | Out-of-bounds Write | omitted | omitted | omitted | yes | yes | yes | no | true | yes | yes | yes | Java/Go/Python: no idiomatic equivalent in memory-managed runtimes. Rust: included via `unsafe` raw-pointer writes past bounds. Zig: included via `@setRuntimeSafety(false)` disabling bounds checking around a slice/pointer write. C: included as the canonical setting for this class, with the two shapes deliberately split across variants — an unchecked indexed write (no flaggable call) and an unbounded `strcpy` into an undersized destination (flaggable by name), which is what keeps CWE-119 subsumed rather than separate. |

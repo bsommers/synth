@@ -19,6 +19,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/c/cwe-020-improper-input-validation/vuln_interproc_1.c"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-020",
+          "message": {
+            "text": "Gold-standard CWE-020 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/c/cwe-020-improper-input-validation/vuln_variant_1.c"
                 },
                 "region": {
@@ -55,6 +73,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/c/cwe-022-path-traversal/vuln_interproc_1.c"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/c/cwe-022-path-traversal/vuln_variant_1.c"
                 },
                 "region": {
@@ -77,6 +113,24 @@
                 },
                 "region": {
                   "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/c/cwe-078-os-command-injection/vuln_interproc_1.c"
+                },
+                "region": {
+                  "startLine": 6
                 }
               }
             }
@@ -128,6 +182,24 @@
               "physicalLocation": {
                 "artifactLocation": {
                   "uri": "corpus/c/cwe-078-os-command-injection/vuln_variant_3.c"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-079",
+          "message": {
+            "text": "Gold-standard CWE-079 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/c/cwe-079-cross-site-scripting/vuln_interproc_1.c"
                 },
                 "region": {
                   "startLine": 5
@@ -199,6 +271,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/c/cwe-089-sql-injection/vuln_interproc_1.c"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/c/cwe-089-sql-injection/vuln_variant_1.c"
                 },
                 "region": {
@@ -239,6 +329,24 @@
                 },
                 "region": {
                   "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-094",
+          "message": {
+            "text": "Gold-standard CWE-094 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/c/cwe-094-code-injection/vuln_interproc_1.c"
+                },
+                "region": {
+                  "startLine": 5
                 }
               }
             }
@@ -613,6 +721,24 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/c/cwe-434-unrestricted-file-upload/vuln_interproc_1.c"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-434",
+          "message": {
+            "text": "Gold-standard CWE-434 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/c/cwe-434-unrestricted-file-upload/vuln_variant_1.c"
                 },
                 "region": {
@@ -671,6 +797,24 @@
                 },
                 "region": {
                   "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-502",
+          "message": {
+            "text": "Gold-standard CWE-502 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/c/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.c"
+                },
+                "region": {
+                  "startLine": 11
                 }
               }
             }
@@ -851,6 +995,24 @@
                 },
                 "region": {
                   "startLine": 18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-918",
+          "message": {
+            "text": "Gold-standard CWE-918 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/c/cwe-918-ssrf/vuln_interproc_1.c"
+                },
+                "region": {
+                  "startLine": 8
                 }
               }
             }

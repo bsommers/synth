@@ -18,20 +18,27 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # sha256 of each corpus/<lang>/gold.sarif.json, captured at the start of feature 005.
 EXPECTED_SHA256 = {
-    "java": "920ea358c87b396883470e642329ca2a15a97a11b85592fb360fa81d233fb2e6",
-    "go": "2721ccdae058cec9db465d1d0c2ecf63cd73a6995c303d8ea463bec89722c82e",
+    # 006: Java depth samples landed (43 -> 52 findings).
+    "java": "bd189112c05add4006ae126bdb9b79d33de827bf625ee51a00bb581f8b55cd3b",
+    # 006: Go depth samples landed (43 -> 52 findings).
+    "go": "5200ee6b3cfcf467d0b3cfcf41566cab0052cdc44afa39b5f460bb58d5a34ee6",
     # Updated deliberately when feature 005's depth samples landed (37 -> 50 findings), and
     # again when 5 of them were re-authored so their sinks receive rather than build the
     # dangerous value — see docs/SCANNER_COMPARISON.md.
     # This is the ONLY sanctioned hash change in that feature; the other five must not move.
     "python": "f2b94255c1d8821638fe12ac311a8f3e7c0a2e6f911e96bddfac3f4aaf3ffa70",
-    "rust": "941e63613128f065612481d917289c708659da465733b038fbe796ecf597985c",
-    "zig": "482e7feb2dcf692c56f68244ea6c1e8bba65b7e73649f7591f3e800cf526564f",
-    "c": "c925d9d933c2385a5f5aa0c7467563f620416a6f4f25b80c36e9575128b61c0a",
+    # 006: Rust depth samples landed (49 -> 58 findings).
+    "rust": "92e85b5f80ab34b0e1ce549758f16a3a941c3e57f30af78b47e33149082d21c1",
+    # 006: Zig depth samples landed (49 -> 58 findings).
+    "zig": "d7575d6e743eb5983142781aa65893081b4143955feb8245ae2de2a9d9ea2134",
+    # 006: C depth samples landed (49 -> 58 findings).
+    "c": "b526c09d2e50cfed30bce6b9522ba66627c5c9be5ffddc91eba9d99ed6f101b4",
 }
 
-# The pilot language for feature 005's depth samples. Its hash is expected to change exactly once,
-# when those samples land; every other language's must not change at all.
+# Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each
+# language's hash is updated exactly once, as that language completes; while a language is being
+# worked on, every OTHER language's hash must stay put, so a regression is always attributable to the
+# language that caused it rather than to a shared code path.
 PILOT_LANGUAGE = "python"
 
 
