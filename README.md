@@ -29,6 +29,7 @@ python tools/evaluate_scanner.py \
 | [**CORPUS**](docs/CORPUS.md) | Adding or editing vulnerability samples |
 | [**DEVELOPMENT**](docs/DEVELOPMENT.md) | Working on the tooling, running tests, the Spec Kit workflow |
 | [**SCANNER_COMPARISON**](docs/SCANNER_COMPARISON.md) | A worked example benchmarking real scanners (Semgrep, Bandit, gosec) against the corpus |
+| [**BENCHMARK_REPORT**](docs/BENCHMARK_REPORT.md) | Comprehensive real-scanner report covering baseline metrics, depth degradation, flow fidelity, and ATT&CK/ATLAS mappings |
 | [**GLOSSARY**](docs/GLOSSARY.md) | Definitions of terms and acronyms used throughout (SARIF, CWE, TP/FP/FN, etc.) |
 | [**EXPLAINER_SCRIPT**](docs/EXPLAINER_SCRIPT.md) | Outline script for an explainer video introducing the project |
 
@@ -67,9 +68,9 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 193 tests: comparator + generator unit tests, self-consistency per
-                             # language, gold-file regression pins, and four
-                             # false-positive-discipline suites — Rust's unsafe-boundary, Zig's
+python -m pytest tests/ -v  # 213 tests: comparator + generator unit tests, self-consistency per
+                             # language, gold-file regression pins, flow-fidelity & technique mapping tests,
+                             # and four false-positive-discipline suites — Rust's unsafe-boundary, Zig's
                              # safety-boundary, C's dangerous-function (banned-by-name) axis, and
                              # Python's path-sanitized depth axis
 ```
