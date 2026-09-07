@@ -1,5 +1,6 @@
 public class vuln_interproc_1 {
     public byte[] handleAllocationRequest(int requestedSize) {
+        // SOURCE: CWE-020
         return prepareBuffer(requestedSize);
     }
 

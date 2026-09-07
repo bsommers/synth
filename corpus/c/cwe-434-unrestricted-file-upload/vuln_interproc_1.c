@@ -18,5 +18,6 @@ static int store(const char *filename, const char *content, size_t len) {
 }
 
 int handle_upload_request(const char *filename, const char *content, size_t len) {
+    // SOURCE: CWE-434
     return store(filename, content, len);
 }

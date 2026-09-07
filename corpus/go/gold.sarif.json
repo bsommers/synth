@@ -22,9 +22,43 @@
                   "uri": "corpus/go/cwe-020-improper-input-validation/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 13
+                  "startLine": 14
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-020-improper-input-validation/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-020-improper-input-validation/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 14
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -80,6 +114,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-022-path-traversal/vuln_crossfile_1/handler.go"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-022-path-traversal/vuln_crossfile_1/sink.go"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -94,9 +162,43 @@
                   "uri": "corpus/go/cwe-022-path-traversal/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 15
+                  "startLine": 16
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-022-path-traversal/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-022-path-traversal/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 16
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -152,6 +254,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-078-os-command-injection/vuln_crossfile_1/handler.go"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-078-os-command-injection/vuln_crossfile_1/sink.go"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -166,9 +302,43 @@
                   "uri": "corpus/go/cwe-078-os-command-injection/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 15
+                  "startLine": 16
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-078-os-command-injection/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-078-os-command-injection/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 16
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -242,6 +412,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-079-cross-site-scripting/vuln_crossfile_1/handler.go"
+                          },
+                          "region": {
+                            "startLine": 10
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-079-cross-site-scripting/vuln_crossfile_1/sink.go"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -256,9 +460,43 @@
                   "uri": "corpus/go/cwe-079-cross-site-scripting/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 18
+                  "startLine": 19
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-079-cross-site-scripting/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 10
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-079-cross-site-scripting/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 19
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -332,6 +570,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-089-sql-injection/vuln_crossfile_1/handler.go"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-089-sql-injection/vuln_crossfile_1/sink.go"
+                          },
+                          "region": {
+                            "startLine": 8
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -346,9 +618,43 @@
                   "uri": "corpus/go/cwe-089-sql-injection/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 19
+                  "startLine": 20
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-089-sql-injection/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-089-sql-injection/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 20
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -418,9 +724,43 @@
                   "uri": "corpus/go/cwe-094-code-injection/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 18
+                  "startLine": 19
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-094-code-injection/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 10
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-094-code-injection/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 19
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -472,9 +812,43 @@
                   "uri": "corpus/go/cwe-190-integer-overflow/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 13
+                  "startLine": 14
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-190-integer-overflow/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-190-integer-overflow/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 14
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -742,9 +1116,43 @@
                   "uri": "corpus/go/cwe-434-unrestricted-file-upload/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 15
+                  "startLine": 16
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-434-unrestricted-file-upload/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-434-unrestricted-file-upload/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 16
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -832,9 +1240,43 @@
                   "uri": "corpus/go/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 25
+                  "startLine": 26
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 26
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -994,9 +1436,43 @@
                   "uri": "corpus/go/cwe-918-ssrf/vuln_interproc_1.go"
                 },
                 "region": {
-                  "startLine": 18
+                  "startLine": 19
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-918-ssrf/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 10
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/go/cwe-918-ssrf/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 19
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

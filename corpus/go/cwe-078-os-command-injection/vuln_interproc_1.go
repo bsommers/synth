@@ -3,6 +3,7 @@ package vuln_interproc_1
 import "os/exec"
 
 func HandleDiagnosticsRequest(host string) ([]byte, error) {
+	// SOURCE: CWE-078
 	return runPing(host)
 }
 

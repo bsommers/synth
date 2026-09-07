@@ -6,6 +6,7 @@ import (
 )
 
 func HandleProfilePage(w http.ResponseWriter, username string) {
+	// SOURCE: CWE-079
 	buildPage(w, username)
 }
 

@@ -17,5 +17,6 @@ static struct session decode_session(const unsigned char *raw) {
 }
 
 struct session handle_session_cookie(const unsigned char *untrusted_bytes) {
+    // SOURCE: CWE-502
     return decode_session(untrusted_bytes);
 }

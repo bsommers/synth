@@ -8,5 +8,6 @@ fn fetch(buf: &[u8], index: usize) -> u8 {
 }
 
 pub fn handle_reading_request(buf: &[u8], user_supplied_index: usize) -> u8 {
+    // SOURCE: CWE-125
     fetch(buf, user_supplied_index)
 }

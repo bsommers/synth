@@ -3,6 +3,7 @@ import urllib.request
 
 
 def handle_preview_request(request):
+    # SOURCE: CWE-918
     target = request["query"]["url"]
     return _build_preview(target)
 

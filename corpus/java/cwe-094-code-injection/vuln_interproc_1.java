@@ -4,6 +4,7 @@ import javax.script.ScriptException;
 
 public class vuln_interproc_1 {
     public Object handleCalculationRequest(String userExpression) throws ScriptException {
+        // SOURCE: CWE-094
         return compute(userExpression);
     }
 

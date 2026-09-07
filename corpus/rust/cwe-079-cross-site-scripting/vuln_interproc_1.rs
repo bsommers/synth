@@ -8,5 +8,6 @@ fn build_page(out: &mut String, username: &str) {
 }
 
 pub fn handle_profile_page(out: &mut String, username: &str) {
+    // SOURCE: CWE-079
     build_page(out, username);
 }

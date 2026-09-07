@@ -8,5 +8,6 @@ fn record(buf: &mut [u8], index: usize, value: u8) {
 }
 
 pub fn handle_reading_request(buf: &mut [u8], user_supplied_index: usize, value: u8) {
+    // SOURCE: CWE-787
     record(buf, user_supplied_index, value);
 }

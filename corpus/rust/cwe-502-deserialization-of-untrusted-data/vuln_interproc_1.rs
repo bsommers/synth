@@ -14,5 +14,6 @@ fn decode_session(raw: &[u8]) -> Session {
 }
 
 pub fn handle_session_cookie(untrusted_bytes: &[u8]) -> Session {
+    // SOURCE: CWE-502
     decode_session(untrusted_bytes)
 }

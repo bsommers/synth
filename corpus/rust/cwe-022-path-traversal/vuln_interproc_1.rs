@@ -11,5 +11,6 @@ fn resolve_and_read(base_dir: &str, user_filename: &str) -> io::Result<Vec<u8>> 
 }
 
 pub fn handle_download_request(user_filename: &str) -> io::Result<Vec<u8>> {
+    // SOURCE: CWE-022
     resolve_and_read("/var/www/documents", user_filename)
 }

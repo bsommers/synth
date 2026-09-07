@@ -6,6 +6,7 @@ sink line carries nothing a local pattern matcher can key on.
 
 
 def handle_profile_page(request, response):
+    # SOURCE: CWE-079
     display_name = request["query"]["name"]
     return _build_page(response, display_name)
 

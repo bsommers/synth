@@ -12,5 +12,6 @@ static FILE *resolve_and_read(const char *base_dir, const char *user_filename) {
 }
 
 FILE *handle_download_request(const char *user_filename) {
+    // SOURCE: CWE-022
     return resolve_and_read("/var/www/documents", user_filename);
 }

@@ -2,6 +2,7 @@ import java.io.PrintWriter;
 
 public class vuln_interproc_1 {
     public void handleProfilePage(String username, PrintWriter out) {
+        // SOURCE: CWE-079
         buildPage(username, out);
     }
 

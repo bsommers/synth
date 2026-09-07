@@ -26,6 +26,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-020-improper-input-validation/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 14
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-020-improper-input-validation/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -80,6 +114,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-022-path-traversal/vuln_crossfile_1/handler.c"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-022-path-traversal/vuln_crossfile_1/sink.c"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -97,6 +165,40 @@
                   "startLine": 5
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-022-path-traversal/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 16
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-022-path-traversal/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -152,6 +254,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-078-os-command-injection/vuln_crossfile_1/handler.c"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-078-os-command-injection/vuln_crossfile_1/sink.c"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -169,6 +305,40 @@
                   "startLine": 6
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-078-os-command-injection/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 17
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-078-os-command-injection/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -242,6 +412,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-079-cross-site-scripting/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 16
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-079-cross-site-scripting/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -314,6 +518,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-089-sql-injection/vuln_crossfile_1/handler.c"
+                          },
+                          "region": {
+                            "startLine": 9
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-089-sql-injection/vuln_crossfile_1/sink.c"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -331,6 +569,40 @@
                   "startLine": 7
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-089-sql-injection/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 18
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-089-sql-injection/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -404,6 +676,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-094-code-injection/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 15
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-094-code-injection/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -458,6 +764,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-125-out-of-bounds-read/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 18
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-125-out-of-bounds-read/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 9
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -511,6 +851,40 @@
                   "startLine": 5
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-190-integer-overflow/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 15
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-190-integer-overflow/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -818,6 +1192,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-434-unrestricted-file-upload/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 22
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-434-unrestricted-file-upload/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -908,6 +1316,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 21
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -962,6 +1404,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-787-out-of-bounds-write/vuln_crossfile_1/handler.c"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-787-out-of-bounds-write/vuln_crossfile_1/sink.c"
+                          },
+                          "region": {
+                            "startLine": 12
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -979,6 +1455,40 @@
                   "startLine": 12
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-787-out-of-bounds-write/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 21
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-787-out-of-bounds-write/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 12
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -1141,6 +1651,40 @@
                   "startLine": 8
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-918-ssrf/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 31
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/c/cwe-918-ssrf/vuln_interproc_1.c"
+                          },
+                          "region": {
+                            "startLine": 8
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

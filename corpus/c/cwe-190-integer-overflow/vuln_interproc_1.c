@@ -11,5 +11,6 @@ static void *prepare_batch(unsigned int item_count, unsigned int item_size) {
 }
 
 void *handle_allocation_request(unsigned int item_count, unsigned int item_size) {
+    // SOURCE: CWE-190
     return prepare_batch(item_count, item_size);
 }

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Optional, Set
 
 MARKER_RE = re.compile(r"GOLD: (CWE-\d{3})\b")
+SOURCE_MARKER_RE = re.compile(r"SOURCE: (CWE-\d{3})\b")
 VULN_FILE_RE = re.compile(r"^vuln_variant_(\d+)\.\w+$")
 NEG_FILE_RE = re.compile(r"^negative_(\d+)\.\w+$")
 CLASS_DIR_RE = re.compile(r"^cwe-(\d{3})-")
@@ -84,8 +85,19 @@ def _markers_in(path: Path):
     return markers
 
 
+def _source_markers_in(path: Path):
+    """All SOURCE markers in one file, as (line_no, cwe_id) pairs."""
+    markers = []
+    for line_no, line in enumerate(path.read_text().splitlines(), start=1):
+        for cwe in SOURCE_MARKER_RE.findall(line):
+            markers.append((line_no, cwe))
+    return markers
+
+
 def _finding_from_vulnerable_file(f: Path, expected_cwe: str):
-    """Validates a single-file vulnerable sample and returns its (cwe, uri, line) finding."""
+    """Validates a single-file vulnerable sample and returns its (cwe, uri, line, flow) finding."""
+    if _source_markers_in(f):
+        raise GeneratorError(f"{f}: single-function sample MUST NOT contain a SOURCE marker")
     markers = _markers_in(f)
     if len(markers) != 1:
         raise GeneratorError(f"{f}: expected exactly 1 GOLD marker, found {len(markers)}")
@@ -94,35 +106,83 @@ def _finding_from_vulnerable_file(f: Path, expected_cwe: str):
         raise GeneratorError(
             f"{f}: marker {marker_cwe} does not match directory class {expected_cwe}"
         )
-    return (expected_cwe, _uri_for(f), marker_line + 1)
+    return (expected_cwe, _uri_for(f), marker_line + 1, None)
+
+
+def _finding_from_interproc_file(f: Path, expected_cwe: str):
+    """Validates an inter-procedural depth sample and returns its finding with Gold Flow."""
+    gold_markers = _markers_in(f)
+    if len(gold_markers) != 1:
+        raise GeneratorError(f"{f}: expected exactly 1 GOLD marker, found {len(gold_markers)}")
+    sink_marker_line, sink_cwe = gold_markers[0]
+    if sink_cwe != expected_cwe:
+        raise GeneratorError(
+            f"{f}: marker {sink_cwe} does not match directory class {expected_cwe}"
+        )
+
+    source_markers = _source_markers_in(f)
+    if len(source_markers) != 1:
+        raise GeneratorError(f"{f}: expected exactly 1 SOURCE marker, found {len(source_markers)}")
+    source_marker_line, source_cwe = source_markers[0]
+    if source_cwe != expected_cwe:
+        raise GeneratorError(
+            f"{f}: marker {source_cwe} does not match directory class {expected_cwe}"
+        )
+
+    uri = _uri_for(f)
+    return (expected_cwe, uri, sink_marker_line + 1, (uri, source_marker_line + 1))
 
 
 def _finding_from_crossfile_group(group: Path, expected_cwe: str):
-    """A cross-file group is ONE logical sample: exactly one marker across all its files
-    combined, yielding exactly one finding located at the sink (005/research.md §1, §4)."""
+    """A cross-file group is ONE logical sample: exactly one GOLD marker and one SOURCE marker
+    across all its files combined, yielding one finding at the sink with a Gold Flow."""
     files = _group_files(group)
     if len(files) < 2:
         raise GeneratorError(
             f"{group}: a cross-file sample requires at least 2 files, found {len(files)}"
         )
 
-    located = [(f, line_no, cwe) for f in files for line_no, cwe in _markers_in(f)]
-    if len(located) != 1:
+    gold_located = [(f, line_no, cwe) for f in files for line_no, cwe in _markers_in(f)]
+    if len(gold_located) != 1:
         raise GeneratorError(
-            f"{group}: expected exactly 1 GOLD marker across the group, found {len(located)}"
+            f"{group}: expected exactly 1 GOLD marker across the group, found {len(gold_located)}"
         )
-    sink_file, marker_line, marker_cwe = located[0]
-    if marker_cwe != expected_cwe:
+    sink_file, sink_marker_line, sink_cwe = gold_located[0]
+    if sink_cwe != expected_cwe:
         raise GeneratorError(
-            f"{sink_file}: marker {marker_cwe} does not match directory class {expected_cwe}"
+            f"{sink_file}: marker {sink_cwe} does not match directory class {expected_cwe}"
         )
-    return (expected_cwe, _uri_for(sink_file), marker_line + 1)
+
+    source_located = [(f, line_no, cwe) for f in files for line_no, cwe in _source_markers_in(f)]
+    if len(source_located) != 1:
+        raise GeneratorError(
+            f"{group}: expected exactly 1 SOURCE marker across the group, found {len(source_located)}"
+        )
+    source_file, source_marker_line, source_cwe = source_located[0]
+    if source_cwe != expected_cwe:
+        raise GeneratorError(
+            f"{source_file}: marker {source_cwe} does not match directory class {expected_cwe}"
+        )
+
+    return (
+        expected_cwe,
+        _uri_for(sink_file),
+        sink_marker_line + 1,
+        (_uri_for(source_file), source_marker_line + 1),
+    )
+
+
+def _reject_markers_in_file(f: Path):
+    text = f.read_text()
+    if MARKER_RE.findall(text):
+        raise GeneratorError(f"{f}: negative sample MUST NOT contain a GOLD marker")
+    if SOURCE_MARKER_RE.findall(text):
+        raise GeneratorError(f"{f}: negative sample MUST NOT contain a SOURCE marker")
 
 
 def _reject_markers_in_group(group: Path):
     for f in _group_files(group):
-        if MARKER_RE.findall(f.read_text()):
-            raise GeneratorError(f"{f}: negative sample MUST NOT contain a GOLD marker")
+        _reject_markers_in_file(f)
 
 
 def _uri_for(path: Path) -> str:
@@ -157,6 +217,23 @@ def validate_sarif_structure(doc: dict) -> None:
                 raise GeneratorError("SARIF result location missing artifactLocation.uri")
             if not isinstance(phys.get("region", {}).get("startLine"), int):
                 raise GeneratorError("SARIF result location missing integer region.startLine")
+            if "codeFlows" in result:
+                if not isinstance(result["codeFlows"], list):
+                    raise GeneratorError("SARIF result codeFlows must be a list")
+                for cf in result["codeFlows"]:
+                    tfs = cf.get("threadFlows") or []
+                    if not tfs:
+                        raise GeneratorError("SARIF codeFlow missing threadFlows")
+                    for tf in tfs:
+                        tflocs = tf.get("locations") or []
+                        if not tflocs:
+                            raise GeneratorError("SARIF threadFlow missing locations")
+                        for tfloc in tflocs:
+                            tf_phys = tfloc.get("location", {}).get("physicalLocation", {})
+                            if not tf_phys.get("artifactLocation", {}).get("uri"):
+                                raise GeneratorError("SARIF threadFlowLocation missing artifactLocation.uri")
+                            if not isinstance(tf_phys.get("region", {}).get("startLine"), int):
+                                raise GeneratorError("SARIF threadFlowLocation missing integer region.startLine")
 
 
 def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -> dict:
@@ -204,25 +281,65 @@ def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -
             findings.append(_finding_from_vulnerable_file(vuln_files[idx], expected_cwe))
 
         for idx in sorted(interproc_files):
-            findings.append(_finding_from_vulnerable_file(interproc_files[idx], expected_cwe))
+            findings.append(_finding_from_interproc_file(interproc_files[idx], expected_cwe))
 
         for idx in sorted(crossfile_groups):
             findings.append(_finding_from_crossfile_group(crossfile_groups[idx], expected_cwe))
 
         for idx in sorted(neg_files):
-            f = neg_files[idx]
-            if MARKER_RE.findall(f.read_text()):
-                raise GeneratorError(f"{f}: negative sample MUST NOT contain a GOLD marker")
+            _reject_markers_in_file(neg_files[idx])
 
         for idx in sorted(neg_interproc_files):
-            f = neg_interproc_files[idx]
-            if MARKER_RE.findall(f.read_text()):
-                raise GeneratorError(f"{f}: negative sample MUST NOT contain a GOLD marker")
+            _reject_markers_in_file(neg_interproc_files[idx])
 
         for idx in sorted(neg_crossfile_groups):
             _reject_markers_in_group(neg_crossfile_groups[idx])
 
     findings.sort(key=lambda t: (t[1], t[2], t[0]))
+
+    sarif_results = []
+    for rule_id, uri, start_line, flow in findings:
+        entry = {
+            "ruleId": rule_id,
+            "message": {"text": f"Gold-standard {rule_id} finding (synthetic corpus)."},
+            "locations": [
+                {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": uri},
+                        "region": {"startLine": start_line},
+                    }
+                }
+            ],
+        }
+        if flow is not None:
+            source_uri, source_line = flow
+            entry["codeFlows"] = [
+                {
+                    "threadFlows": [
+                        {
+                            "locations": [
+                                {
+                                    "location": {
+                                        "physicalLocation": {
+                                            "artifactLocation": {"uri": source_uri},
+                                            "region": {"startLine": source_line},
+                                        }
+                                    }
+                                },
+                                {
+                                    "location": {
+                                        "physicalLocation": {
+                                            "artifactLocation": {"uri": uri},
+                                            "region": {"startLine": start_line},
+                                        }
+                                    }
+                                },
+                            ]
+                        }
+                    ]
+                }
+            ]
+        sarif_results.append(entry)
 
     sarif_doc = {
         "$schema": SARIF_SCHEMA_URL,
@@ -230,21 +347,7 @@ def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -
         "runs": [
             {
                 "tool": {"driver": {"name": "synth-gold-generator", "version": "0.1.0"}},
-                "results": [
-                    {
-                        "ruleId": rule_id,
-                        "message": {"text": f"Gold-standard {rule_id} finding (synthetic corpus)."},
-                        "locations": [
-                            {
-                                "physicalLocation": {
-                                    "artifactLocation": {"uri": uri},
-                                    "region": {"startLine": start_line},
-                                }
-                            }
-                        ],
-                    }
-                    for rule_id, uri, start_line in findings
-                ],
+                "results": sarif_results,
             }
         ],
     }

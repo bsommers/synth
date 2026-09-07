@@ -14,5 +14,6 @@ static unsigned char fetch(size_t index) {
 }
 
 unsigned char handle_reading_request(size_t user_supplied_index) {
+    // SOURCE: CWE-125
     return fetch(user_supplied_index);
 }

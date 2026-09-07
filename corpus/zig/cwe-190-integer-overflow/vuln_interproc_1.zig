@@ -11,5 +11,6 @@ fn prepareBatch(allocator: std.mem.Allocator, item_count: u32, item_size: u32) !
 }
 
 pub fn handleAllocationRequest(allocator: std.mem.Allocator, item_count: u32, item_size: u32) ![]u8 {
+    // SOURCE: CWE-190
     return prepareBatch(allocator, item_count, item_size);
 }

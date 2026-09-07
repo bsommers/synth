@@ -22,9 +22,43 @@
                   "uri": "corpus/python/cwe-020-improper-input-validation/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 15
+                  "startLine": 16
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-020-improper-input-validation/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-020-improper-input-validation/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 16
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -80,6 +114,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-022-path-traversal/vuln_crossfile_1/handler.py"
+                          },
+                          "region": {
+                            "startLine": 9
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-022-path-traversal/vuln_crossfile_1/storage.py"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -94,9 +162,43 @@
                   "uri": "corpus/python/cwe-022-path-traversal/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 15
+                  "startLine": 16
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-022-path-traversal/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-022-path-traversal/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 16
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -152,6 +254,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-078-os-command-injection/vuln_crossfile_1/handler.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-078-os-command-injection/vuln_crossfile_1/shell.py"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -166,9 +302,43 @@
                   "uri": "corpus/python/cwe-078-os-command-injection/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 16
+                  "startLine": 17
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-078-os-command-injection/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-078-os-command-injection/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 17
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -242,6 +412,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-079-cross-site-scripting/vuln_crossfile_1/handler.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-079-cross-site-scripting/vuln_crossfile_1/render.py"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -256,9 +460,43 @@
                   "uri": "corpus/python/cwe-079-cross-site-scripting/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 19
+                  "startLine": 20
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-079-cross-site-scripting/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 10
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-079-cross-site-scripting/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 20
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -332,6 +570,40 @@
                 }
               }
             }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-089-sql-injection/vuln_crossfile_1/handler.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-089-sql-injection/vuln_crossfile_1/database.py"
+                          },
+                          "region": {
+                            "startLine": 8
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -346,9 +618,43 @@
                   "uri": "corpus/python/cwe-089-sql-injection/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 16
+                  "startLine": 17
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-089-sql-injection/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-089-sql-injection/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 17
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -418,9 +724,43 @@
                   "uri": "corpus/python/cwe-094-code-injection/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 15
+                  "startLine": 16
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-094-code-injection/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-094-code-injection/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 16
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -652,9 +992,43 @@
                   "uri": "corpus/python/cwe-434-unrestricted-file-upload/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 16
+                  "startLine": 17
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-434-unrestricted-file-upload/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-434-unrestricted-file-upload/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 17
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -706,9 +1080,43 @@
                   "uri": "corpus/python/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 17
+                  "startLine": 18
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 8
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-502-deserialization-of-untrusted-data/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 18
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -868,9 +1276,43 @@
                   "uri": "corpus/python/cwe-918-ssrf/vuln_interproc_1.py"
                 },
                 "region": {
-                  "startLine": 16
+                  "startLine": 17
                 }
               }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-918-ssrf/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/python/cwe-918-ssrf/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 17
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

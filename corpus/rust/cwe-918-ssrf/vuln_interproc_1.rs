@@ -11,5 +11,6 @@ fn build_preview(target: &str, port: u16) -> io::Result<TcpStream> {
 }
 
 pub fn handle_preview_request(user_supplied_host: &str, port: u16) -> io::Result<TcpStream> {
+    // SOURCE: CWE-918
     build_preview(user_supplied_host, port)
 }

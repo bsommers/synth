@@ -27,5 +27,6 @@ static int build_preview(const char *target, unsigned short port) {
 }
 
 int handle_preview_request(const char *user_supplied_host, unsigned short port) {
+    // SOURCE: CWE-918
     return build_preview(user_supplied_host, port);
 }

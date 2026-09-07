@@ -2,6 +2,7 @@
 
 
 def handle_upload_request(request):
+    # SOURCE: CWE-434
     filename = request["files"]["upload"]["filename"]
     content = request["files"]["upload"]["content"]
     return _store(filename, content)

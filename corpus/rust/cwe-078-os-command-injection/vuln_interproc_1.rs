@@ -10,5 +10,6 @@ fn run_ping(host: &str) {
 }
 
 pub fn handle_diagnostics_request(host: &str) {
+    // SOURCE: CWE-078
     run_ping(host);
 }

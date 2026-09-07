@@ -2,6 +2,7 @@
 
 
 def handle_calculation_request(request):
+    # SOURCE: CWE-094
     expression = request["query"]["expr"]
     return _compute(expression)
 

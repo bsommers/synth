@@ -112,15 +112,21 @@ dangerous operation is an operator rather than a library call. There is no name 
 the only classes with no fallback: flawfinder, with 118 raw findings on the C corpus, scores **zero
 on every one of them at every depth**.
 
-Two further follow-ups remain explicitly deferred, not forgotten:
+### Flow-fidelity: partial credit via SARIF codeFlows and MITRE ATT&CK / ATLAS
 
-- Mapping the corpus's CWE classes onto MITRE ATT&CK and MITRE ATLAS technique IDs, and extending
-  the harness to score inter-procedural taint-flow partial credit via SARIF `codeFlows` (see
-  [research.md #5](../specs/001-java-go-python-corpus/research.md) for what's in vs. out of scope
-  today) — newly more motivated now that flowscope has real cross-file taint tracking capable of
-  producing the multi-hop `codeFlows` this scoring extension would need to evaluate, and now that
-  the depth samples above give it something to be scored against. It would let *recall* separate a
-  real taint engine from a sink-flagger, which today only precision can do.
+With [`specs/007-codeflows-partial-credit/`](../specs/007-codeflows-partial-credit/), Synth adds two companion capabilities:
+
+1. **Flow-fidelity scoring (`tools/score_codeflows.py`)**: evaluates SARIF `codeFlows` / `threadFlows`
+   on depth samples. It classifies each depth-eligible finding into `flow_matched` (source and sink
+   both verified within line tolerance), `flow_wrong_source` (sink matched but source mismatched),
+   or `no_flow_reported` (sink flagged without a reported flow). This separates true taint tracers
+   from sink-only flaggers directly in recall, without changing the baseline comparator (`tools/evaluate_scanner.py`).
+2. **MITRE ATT&CK & ATLAS technique mapping (`corpus/TECHNIQUE_MAPPING.md` and `tools/technique_mapping.py`)**:
+   maps all 25 CWE taxonomy classes to enterprise ATT&CK (e.g., `T1190`, `T1059`) and ATLAS (e.g., `AML.T0010`)
+   technique IDs, allowing scans to be aggregated by adversarial technique category (`by_technique`).
+
+Follow-ups remaining:
+
 - Additional languages beyond C, added one at a time following the same rollout discipline — C++
   is the natural next candidate, and the interesting question there is whether RAII and smart
   pointers reintroduce a *partial* safe subset, giving it a fourth distinct discipline axis rather

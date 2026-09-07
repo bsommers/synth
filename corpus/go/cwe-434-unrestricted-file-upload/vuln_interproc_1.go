@@ -3,6 +3,7 @@ package vuln_interproc_1
 import "os"
 
 func HandleUploadRequest(filename string, content []byte) error {
+	// SOURCE: CWE-434
 	return store(filename, content)
 }
 

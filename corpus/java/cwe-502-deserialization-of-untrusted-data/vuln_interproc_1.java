@@ -4,6 +4,7 @@ import java.io.ObjectInputStream;
 
 public class vuln_interproc_1 {
     public Object handleSessionCookie(byte[] untrustedBytes) throws IOException, ClassNotFoundException {
+        // SOURCE: CWE-502
         return decodeSession(untrustedBytes);
     }
 

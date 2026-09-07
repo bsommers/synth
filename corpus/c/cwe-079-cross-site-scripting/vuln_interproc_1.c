@@ -12,5 +12,6 @@ static void build_page(FILE *response, const char *username) {
 }
 
 void handle_profile_page(FILE *response, const char *username) {
+    // SOURCE: CWE-079
     build_page(response, username);
 }

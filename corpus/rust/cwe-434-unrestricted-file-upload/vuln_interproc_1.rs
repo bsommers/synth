@@ -11,5 +11,6 @@ fn store(filename: &str, content: &[u8]) -> io::Result<()> {
 }
 
 pub fn handle_upload_request(filename: &str, content: &[u8]) -> io::Result<()> {
+    // SOURCE: CWE-434
     store(filename, content)
 }

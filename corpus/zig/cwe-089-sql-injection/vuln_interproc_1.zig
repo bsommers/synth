@@ -14,5 +14,6 @@ fn lookup(allocator: std.mem.Allocator, username: []const u8) !c_int {
 }
 
 pub fn handleProfileRequest(allocator: std.mem.Allocator, username: []const u8) !c_int {
+    // SOURCE: CWE-089
     return lookup(allocator, username);
 }

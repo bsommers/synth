@@ -16,23 +16,21 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
-# sha256 of each corpus/<lang>/gold.sarif.json, captured at the start of feature 005.
+# sha256 of each corpus/<lang>/gold.sarif.json, updated for feature 007 (specs/007-codeflows-partial-credit).
+# The only difference from feature 006 is the additive codeFlows field on depth samples (SOURCE: marker).
 EXPECTED_SHA256 = {
-    # 006: java depth samples complete (43 -> 57 findings).
-    "java": "661f814b119e5569553ef4873a213bd269c562c90a812c0a0324b962216f143c",
-    # 006: go depth samples complete (43 -> 57 findings).
-    "go": "c7793b9800f610ee31b7e3e93bbe2987e15850457a871797553feb4e4683c78d",
-    # Updated deliberately when feature 005's depth samples landed (37 -> 50 findings), and
-    # again when 5 of them were re-authored so their sinks receive rather than build the
-    # dangerous value — see docs/SCANNER_COMPARISON.md.
-    # This is the ONLY sanctioned hash change in that feature; the other five must not move.
-    "python": "f2b94255c1d8821638fe12ac311a8f3e7c0a2e6f911e96bddfac3f4aaf3ffa70",
-    # 006: rust depth samples complete (49 -> 65 findings).
-    "rust": "6843dfafc7dd42da79e88c74e43c3f9251a058f8fd8a00b8113bb6c044925635",
-    # 006: zig depth samples complete (49 -> 65 findings).
-    "zig": "2e8a81da2f9bc12896323ac88fbcf5642c0c13390a925ad8f97b3e47e739f943",
-    # 006: c depth samples complete (49 -> 65 findings).
-    "c": "45e8d2492bbb72b1bc46ae75f0bd1e2b062a5fef9507386564843f371edfab9d",
+    # 007: java depth samples annotated with codeFlows (57 findings).
+    "java": "cb8dc53d860dc723ce9a50dab26e0fa4d23e0194a69e9ff9229817b73396e0c3",
+    # 007: go depth samples annotated with codeFlows (57 findings).
+    "go": "5219ca7038a66ef32c0fe24caf5f7b0bbb27286bbbb3cc7a3dcb845fd2bdc0ca",
+    # 007: python depth samples annotated with codeFlows (50 findings).
+    "python": "cffd94c7d5443fbf29b7155d48c0ea7aaf5d577a89eb264278b1a3ad3c1a8bce",
+    # 007: rust depth samples annotated with codeFlows (65 findings).
+    "rust": "6c02233d6a081f11ef2af34bf1aced9e2bd080b94d08151360a23d16acc64964",
+    # 007: zig depth samples annotated with codeFlows (65 findings).
+    "zig": "bfaa1f55b62b576338174d2a3618f2a0ba7cbf291199edca32b92950d276dfbd",
+    # 007: c depth samples annotated with codeFlows (65 findings).
+    "c": "296fd26062243c9cf121bf86abda299c5f4dba7fe1865eaa8545b92817711191",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

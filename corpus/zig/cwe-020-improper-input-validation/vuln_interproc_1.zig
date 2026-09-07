@@ -10,5 +10,6 @@ fn prepareBuffer(allocator: std.mem.Allocator, requested_size: usize) ![]u8 {
 }
 
 pub fn handleAllocationRequest(allocator: std.mem.Allocator, user_supplied_size: usize) ![]u8 {
+    // SOURCE: CWE-020
     return prepareBuffer(allocator, user_supplied_size);
 }

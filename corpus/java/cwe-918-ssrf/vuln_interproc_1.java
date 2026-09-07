@@ -4,6 +4,7 @@ import java.net.URI;
 
 public class vuln_interproc_1 {
     public InputStream handlePreviewRequest(String userSuppliedUrl) throws IOException {
+        // SOURCE: CWE-918
         return buildPreview(userSuppliedUrl);
     }
 

@@ -3,6 +3,7 @@ import os
 
 
 def handle_diagnostics_request(request):
+    # SOURCE: CWE-078
     host = request["query"]["host"]
     return _run_ping(host)
 

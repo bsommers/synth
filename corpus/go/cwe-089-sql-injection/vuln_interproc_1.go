@@ -7,6 +7,7 @@ import (
 
 // HandleProfileRequest is the entry point; the tainted id travels two hops to the sink.
 func HandleProfileRequest(db *sql.DB, userID string) (*sql.Rows, error) {
+	// SOURCE: CWE-089
 	return lookup(db, userID)
 }
 

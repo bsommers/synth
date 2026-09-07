@@ -17,5 +17,6 @@ static void record(size_t index, unsigned char value) {
 }
 
 void handle_reading_request(size_t user_supplied_index, unsigned char value) {
+    // SOURCE: CWE-787
     record(user_supplied_index, value);
 }

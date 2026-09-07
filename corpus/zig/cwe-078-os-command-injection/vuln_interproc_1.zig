@@ -13,5 +13,6 @@ fn runPing(allocator: std.mem.Allocator, host: []const u8) !void {
 }
 
 pub fn handleDiagnosticsRequest(allocator: std.mem.Allocator, host: []const u8) !void {
+    // SOURCE: CWE-078
     return runPing(allocator, host);
 }

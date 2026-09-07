@@ -330,6 +330,25 @@ difference:
 This is exactly the signal [SC-006](../specs/001-java-go-python-corpus/spec.md) (negative samples
 must be able to produce a measurable false-positive count) was designed to surface.
 
+## Beyond sink proximity: flow-fidelity and MITRE ATT&CK/ATLAS mappings
+
+The baseline metrics in the tables above measure sink proximity: did the scanner report an alert at or near the vulnerable sink? A scanner that flags every dangerous sink function without following dataflow scores high recall on depth samples, separated from real dataflow engines only by its false positives on path-sanitized negatives.
+
+With Feature 007 (`specs/007-codeflows-partial-credit`), `tools/score_codeflows.py` adds flow-fidelity evaluation without modifying the baseline comparator (`tools/evaluate_scanner.py`):
+
+```bash
+python tools/score_codeflows.py --gold corpus/python/gold.sarif.json \
+                                 --scanner /path/to/scanner.sarif.json \
+                                 --tolerance 3
+```
+
+This inspects whether the scanner reported a SARIF `codeFlows` path matching the gold source and sink within line tolerance:
+- `flow_matched`: Both source and sink endpoints matched within line tolerance.
+- `flow_wrong_source`: Sink was matched, but reported flow originated from an incorrect location.
+- `no_flow_reported`: Sink was flagged, but no `codeFlows` path was reported.
+
+Additionally, every CWE class in the taxonomy is mapped to MITRE ATT&CK Enterprise and ATLAS technique IDs in [`corpus/TECHNIQUE_MAPPING.md`](../corpus/TECHNIQUE_MAPPING.md) (validated via `python tools/technique_mapping.py --validate`). `tools/score_codeflows.py` automatically includes a `by_technique` rollup aggregating TP, FP, and FN across mapped technique IDs (such as `T1190` Exploit Public-Facing Application and `T1059` Command and Scripting Interpreter).
+
 ## Reproducing this
 
 ```bash

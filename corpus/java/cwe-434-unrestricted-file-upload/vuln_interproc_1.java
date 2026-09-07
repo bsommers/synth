@@ -3,6 +3,7 @@ import java.io.IOException;
 
 public class vuln_interproc_1 {
     public void handleUploadRequest(String filename, byte[] content) throws IOException {
+        // SOURCE: CWE-434
         store(filename, content);
     }
 

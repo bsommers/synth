@@ -12,5 +12,6 @@ fn resolveAndRead(allocator: std.mem.Allocator, base_dir: []const u8, user_filen
 }
 
 pub fn handleDownloadRequest(allocator: std.mem.Allocator, user_filename: []const u8) ![]u8 {
+    // SOURCE: CWE-022
     return resolveAndRead(allocator, "/var/www/documents", user_filename);
 }

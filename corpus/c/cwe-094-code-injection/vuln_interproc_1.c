@@ -11,5 +11,6 @@ static void dispatch(uintptr_t addr) {
 }
 
 void handle_callback_request(uintptr_t untrusted_addr) {
+    // SOURCE: CWE-094
     dispatch(untrusted_addr);
 }

@@ -230,6 +230,7 @@ def test_interproc_file_is_collected_and_yields_a_finding(tmp_path):
         class_dir / "vuln_interproc_1.py",
         [
             "def handle(request):",
+            "    # SOURCE: CWE-089",
             "    return run(request.args['q'])",
             "",
             "def run(value):",
@@ -258,7 +259,15 @@ def test_interproc_sample_does_not_count_toward_the_variant_requirement(tmp_path
     for i in range(1, 4):
         _write_sample(
             class_dir / f"vuln_interproc_{i}.py",
-            ["def a(t):", "    return b(t)", "", "def b(v):", "    # GOLD: CWE-089", "    run(v)"],
+            [
+                f"def a_{i}(t):",
+                "    # SOURCE: CWE-089",
+                f"    return b_{i}(t)",
+                "",
+                f"def b_{i}(v):",
+                "    # GOLD: CWE-089",
+                f"    run(v)",
+            ],
         )
 
     # 2 variants + 3 depth samples: the class still satisfies "exactly 2 variants".
@@ -286,7 +295,13 @@ def test_crossfile_group_yields_exactly_one_finding_at_the_sink(tmp_path):
     group = class_dir / "vuln_crossfile_1"
     _write_sample(
         group / "handler.py",
-        ["from database import run", "", "def handle(request):", "    return run(request.args['q'])"],
+        [
+            "from database import run",
+            "",
+            "def handle(request):",
+            "    # SOURCE: CWE-089",
+            "    return run(request.args['q'])",
+        ],
     )
     _write_sample(
         group / "database.py",
@@ -311,7 +326,7 @@ def test_crossfile_group_with_two_markers_is_rejected(tmp_path):
     class_dir = root / "cwe-089-sql-injection"
     _minimal_class(class_dir)
     group = class_dir / "vuln_crossfile_1"
-    _write_sample(group / "handler.py", ["# GOLD: CWE-089", "run(tainted)"])
+    _write_sample(group / "handler.py", ["# SOURCE: CWE-089", "# GOLD: CWE-089", "run(tainted)"])
     _write_sample(group / "database.py", ["# GOLD: CWE-089", "cursor.execute(q)"])
 
     with pytest.raises(GeneratorError, match="exactly 1 GOLD marker"):
@@ -347,7 +362,15 @@ def test_depth_sample_marker_class_must_match_its_directory(tmp_path):
     _minimal_class(class_dir)
     _write_sample(
         class_dir / "vuln_interproc_1.py",
-        ["def a(t):", "    return b(t)", "", "def b(v):", "    # GOLD: CWE-078", "    run(v)"],
+        [
+            "# SOURCE: CWE-089",
+            "def a(t):",
+            "    return b(t)",
+            "",
+            "def b(v):",
+            "    # GOLD: CWE-078",
+            "    run(v)",
+        ],
     )
 
     with pytest.raises(GeneratorError, match="does not match directory class"):
@@ -364,7 +387,7 @@ def test_crossfile_group_ignores_build_artifacts(tmp_path):
     class_dir = root / "cwe-089-sql-injection"
     _minimal_class(class_dir)
     group = class_dir / "vuln_crossfile_1"
-    _write_sample(group / "handler.py", ["from database import run", "run(tainted)"])
+    _write_sample(group / "handler.py", ["# SOURCE: CWE-089", "from database import run", "run(tainted)"])
     _write_sample(group / "database.py", ["# GOLD: CWE-089", "cursor.execute(q)"])
     artifact = group / "__pycache__" / "database.cpython-313.pyc"
     artifact.parent.mkdir(parents=True, exist_ok=True)
@@ -373,3 +396,193 @@ def test_crossfile_group_ignores_build_artifacts(tmp_path):
     result = generate_gold(str(root))
 
     assert result["findings_written"] == 3
+
+
+def test_interproc_sample_requires_source_marker(tmp_path):
+    root = _corpus_root(tmp_path)
+    class_dir = root / "cwe-089-sql-injection"
+    _minimal_class(class_dir)
+    _write_sample(
+        class_dir / "vuln_interproc_1.py",
+        ["def a(t):", "    return b(t)", "", "def b(v):", "    # GOLD: CWE-089", "    run(v)"],
+    )
+
+    with pytest.raises(GeneratorError, match="expected exactly 1 SOURCE marker"):
+        generate_gold(str(root))
+
+
+def test_interproc_sample_with_mismatched_source_cwe_is_rejected(tmp_path):
+    root = _corpus_root(tmp_path)
+    class_dir = root / "cwe-089-sql-injection"
+    _minimal_class(class_dir)
+    _write_sample(
+        class_dir / "vuln_interproc_1.py",
+        [
+            "# SOURCE: CWE-078",
+            "def a(t):",
+            "    return b(t)",
+            "",
+            "def b(v):",
+            "    # GOLD: CWE-089",
+            "    run(v)",
+        ],
+    )
+
+    with pytest.raises(GeneratorError, match="does not match directory class"):
+        generate_gold(str(root))
+
+
+def test_interproc_sample_with_multiple_source_markers_is_rejected(tmp_path):
+    root = _corpus_root(tmp_path)
+    class_dir = root / "cwe-089-sql-injection"
+    _minimal_class(class_dir)
+    _write_sample(
+        class_dir / "vuln_interproc_1.py",
+        [
+            "# SOURCE: CWE-089",
+            "def a(t):",
+            "    # SOURCE: CWE-089",
+            "    return b(t)",
+            "",
+            "def b(v):",
+            "    # GOLD: CWE-089",
+            "    run(v)",
+        ],
+    )
+
+    with pytest.raises(GeneratorError, match="expected exactly 1 SOURCE marker"):
+        generate_gold(str(root))
+
+
+def test_single_function_sample_with_source_marker_is_rejected(tmp_path):
+    root = _corpus_root(tmp_path)
+    class_dir = root / "cwe-089-sql-injection"
+    _write_sample(
+        class_dir / "vuln_variant_1.py",
+        ["# SOURCE: CWE-089", "# GOLD: CWE-089", "q = f'... {tainted}'"],
+    )
+    _write_sample(class_dir / "vuln_variant_2.py", ["# GOLD: CWE-089", "q = base + tainted"])
+    _write_sample(class_dir / "negative_1.py", ["q = 'SELECT 1'"])
+
+    with pytest.raises(GeneratorError, match="MUST NOT contain a SOURCE marker"):
+        generate_gold(str(root))
+
+
+def test_negative_sample_with_source_marker_is_rejected(tmp_path):
+    root = _corpus_root(tmp_path)
+    class_dir = root / "cwe-089-sql-injection"
+    _minimal_class(class_dir)
+    _write_sample(
+        class_dir / "negative_1.py",
+        ["# SOURCE: CWE-089", "q = 'SELECT 1'"],
+    )
+
+    with pytest.raises(GeneratorError, match="negative sample MUST NOT contain a SOURCE marker"):
+        generate_gold(str(root))
+
+
+def test_crossfile_group_requires_source_marker(tmp_path):
+    root = _corpus_root(tmp_path)
+    class_dir = root / "cwe-089-sql-injection"
+    _minimal_class(class_dir)
+    group = class_dir / "vuln_crossfile_1"
+    _write_sample(group / "handler.py", ["from database import run", "run(tainted)"])
+    _write_sample(group / "database.py", ["# GOLD: CWE-089", "cursor.execute(q)"])
+
+    with pytest.raises(GeneratorError, match="expected exactly 1 SOURCE marker"):
+        generate_gold(str(root))
+
+
+def test_crossfile_group_with_two_source_markers_is_rejected(tmp_path):
+    root = _corpus_root(tmp_path)
+    class_dir = root / "cwe-089-sql-injection"
+    _minimal_class(class_dir)
+    group = class_dir / "vuln_crossfile_1"
+    _write_sample(group / "handler.py", ["# SOURCE: CWE-089", "run(tainted)"])
+    _write_sample(group / "database.py", ["# SOURCE: CWE-089", "# GOLD: CWE-089", "cursor.execute(q)"])
+
+    with pytest.raises(GeneratorError, match="expected exactly 1 SOURCE marker"):
+        generate_gold(str(root))
+
+
+def test_depth_samples_emit_codeflows_in_sarif(tmp_path):
+    root = _corpus_root(tmp_path)
+    class_dir = root / "cwe-089-sql-injection"
+    _minimal_class(class_dir)
+    _write_sample(
+        class_dir / "vuln_interproc_1.py",
+        [
+            "def a(t):",
+            "    # SOURCE: CWE-089",
+            "    src = t",
+            "    return b(src)",
+            "",
+            "def b(v):",
+            "    # GOLD: CWE-089",
+            "    run(v)",
+        ],
+    )
+    group = class_dir / "vuln_crossfile_1"
+    _write_sample(
+        group / "handler.py",
+        [
+            "def handle(req):",
+            "    # SOURCE: CWE-089",
+            "    t = req.get('x')",
+            "    run(t)",
+        ],
+    )
+    _write_sample(
+        group / "database.py",
+        [
+            "def run(v):",
+            "    # GOLD: CWE-089",
+            "    execute(v)",
+        ],
+    )
+
+    result = generate_gold(str(root))
+    assert result["findings_written"] == 4  # 2 single-function + 1 interproc + 1 crossfile
+
+    doc = json.loads((root / "gold.sarif.json").read_text())
+    results = doc["runs"][0]["results"]
+
+    # Single-function findings have NO codeFlows
+    single_func_results = [
+        r for r in results
+        if "vuln_variant_" in r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    ]
+    assert len(single_func_results) == 2
+    for r in single_func_results:
+        assert "codeFlows" not in r
+
+    # Interproc finding has codeFlows
+    interproc_result = next(
+        r for r in results
+        if "vuln_interproc_1.py" in r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    )
+    assert "codeFlows" in interproc_result
+    tf = interproc_result["codeFlows"][0]["threadFlows"][0]
+    assert len(tf["locations"]) == 2
+    src_loc = tf["locations"][0]["location"]["physicalLocation"]
+    sink_loc = tf["locations"][1]["location"]["physicalLocation"]
+    assert src_loc["artifactLocation"]["uri"].endswith("vuln_interproc_1.py")
+    assert src_loc["region"]["startLine"] == 3  # line below # SOURCE: CWE-089
+    assert sink_loc["artifactLocation"]["uri"].endswith("vuln_interproc_1.py")
+    assert sink_loc["region"]["startLine"] == 8  # line below # GOLD: CWE-089
+
+    # Crossfile finding has codeFlows across files
+    crossfile_result = next(
+        r for r in results
+        if "vuln_crossfile_1" in r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    )
+    assert "codeFlows" in crossfile_result
+    tf_cross = crossfile_result["codeFlows"][0]["threadFlows"][0]
+    assert len(tf_cross["locations"]) == 2
+    src_cross = tf_cross["locations"][0]["location"]["physicalLocation"]
+    sink_cross = tf_cross["locations"][1]["location"]["physicalLocation"]
+    assert src_cross["artifactLocation"]["uri"].endswith("handler.py")
+    assert src_cross["region"]["startLine"] == 3
+    assert sink_cross["artifactLocation"]["uri"].endswith("database.py")
+    assert sink_cross["region"]["startLine"] == 3
+

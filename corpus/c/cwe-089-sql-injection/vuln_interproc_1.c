@@ -14,5 +14,6 @@ static int lookup(const char *username) {
 }
 
 int handle_profile_request(const char *username) {
+    // SOURCE: CWE-089
     return lookup(username);
 }

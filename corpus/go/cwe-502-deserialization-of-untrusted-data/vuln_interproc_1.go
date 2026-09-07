@@ -7,6 +7,7 @@ import (
 )
 
 func HandleSessionCookie(encoded string) (map[string]interface{}, error) {
+	// SOURCE: CWE-502
 	raw, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil {
 		return nil, err

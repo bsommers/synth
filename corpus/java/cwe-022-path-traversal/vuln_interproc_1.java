@@ -4,6 +4,7 @@ import java.io.IOException;
 
 public class vuln_interproc_1 {
     public FileInputStream handleDownloadRequest(String userFilename) throws IOException {
+        // SOURCE: CWE-022
         return resolveAndRead("/var/www/documents", userFilename);
     }
 

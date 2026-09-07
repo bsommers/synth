@@ -13,5 +13,6 @@ static int run_ping(const char *host) {
 }
 
 int handle_diagnostics_request(const char *host) {
+    // SOURCE: CWE-078
     return run_ping(host);
 }

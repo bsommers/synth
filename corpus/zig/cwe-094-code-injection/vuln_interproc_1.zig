@@ -12,5 +12,6 @@ fn dispatch(addr: usize) void {
 }
 
 pub fn handleCallbackRequest(untrusted_addr: usize) void {
+    // SOURCE: CWE-094
     dispatch(untrusted_addr);
 }

@@ -4,6 +4,7 @@ import pickle
 
 
 def handle_session_cookie(request):
+    # SOURCE: CWE-502
     encoded = request["cookies"]["session"]
     return _decode_session(encoded)
 

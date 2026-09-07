@@ -6,6 +6,7 @@ import (
 )
 
 func HandlePreviewRequest(userSuppliedURL string) (io.ReadCloser, error) {
+	// SOURCE: CWE-918
 	return buildPreview(userSuppliedURL)
 }
 

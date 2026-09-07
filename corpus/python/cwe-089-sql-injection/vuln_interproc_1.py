@@ -2,6 +2,7 @@
 
 
 def handle_profile_request(conn, request):
+    # SOURCE: CWE-089
     user_id = request["query"]["id"]
     return _lookup(conn, user_id)
 

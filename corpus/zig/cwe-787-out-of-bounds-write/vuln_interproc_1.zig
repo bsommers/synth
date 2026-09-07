@@ -11,5 +11,6 @@ fn record(buf: []u8, index: usize, value: u8) void {
 }
 
 pub fn handleReadingRequest(buf: []u8, user_supplied_index: usize, value: u8) void {
+    // SOURCE: CWE-787
     record(buf, user_supplied_index, value);
 }

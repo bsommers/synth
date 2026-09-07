@@ -11,5 +11,6 @@ fn fetch(buf: []const u8, index: usize) u8 {
 }
 
 pub fn handleReadingRequest(buf: []const u8, user_supplied_index: usize) u8 {
+    // SOURCE: CWE-125
     return fetch(buf, user_supplied_index);
 }

@@ -12,5 +12,6 @@ fn buildPage(allocator: std.mem.Allocator, writer: anytype, username: []const u8
 }
 
 pub fn handleProfilePage(allocator: std.mem.Allocator, writer: anytype, username: []const u8) !void {
+    // SOURCE: CWE-079
     return buildPage(allocator, writer, username);
 }

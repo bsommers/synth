@@ -12,5 +12,6 @@ fn store(allocator: std.mem.Allocator, dir: std.fs.Dir, filename: []const u8, co
 }
 
 pub fn handleUploadRequest(allocator: std.mem.Allocator, dir: std.fs.Dir, filename: []const u8, content: []const u8) !void {
+    // SOURCE: CWE-434
     return store(allocator, dir, filename, content);
 }

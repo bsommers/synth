@@ -16,5 +16,6 @@ fn decodeSession(raw: []const u8) *const Session {
 }
 
 pub fn handleSessionCookie(untrusted_bytes: []const u8) *const Session {
+    // SOURCE: CWE-502
     return decodeSession(untrusted_bytes);
 }

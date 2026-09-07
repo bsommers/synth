@@ -3,6 +3,7 @@ package vuln_interproc_1
 import "os"
 
 func HandleDownloadRequest(userFilename string) ([]byte, error) {
+	// SOURCE: CWE-022
 	return resolveAndRead("/var/www/documents", userFilename)
 }
 

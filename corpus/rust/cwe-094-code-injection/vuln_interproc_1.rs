@@ -9,5 +9,6 @@ fn dispatch(addr: usize) {
 }
 
 pub fn handle_callback_request(untrusted_addr: usize) {
+    // SOURCE: CWE-094
     dispatch(untrusted_addr);
 }

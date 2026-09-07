@@ -1,6 +1,7 @@
 package vuln_interproc_1
 
 func HandleAllocationRequest(requestedSize int) []byte {
+	// SOURCE: CWE-020
 	return prepareBuffer(requestedSize)
 }
 

@@ -13,5 +13,6 @@ fn lookup(conn: &Connection, user_id: &str) {
 }
 
 pub fn handle_profile_request(conn: &Connection, user_id: &str) {
+    // SOURCE: CWE-089
     lookup(conn, user_id);
 }

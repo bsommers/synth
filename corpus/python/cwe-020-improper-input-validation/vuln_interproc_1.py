@@ -2,6 +2,7 @@
 
 
 def handle_allocation_request(request):
+    # SOURCE: CWE-020
     requested = int(request["query"]["size"])
     return _prepare_buffer(requested)
 

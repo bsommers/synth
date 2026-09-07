@@ -2,6 +2,7 @@ import java.io.IOException;
 
 public class vuln_interproc_1 {
     public void handleDiagnosticsRequest(String host) throws IOException {
+        // SOURCE: CWE-078
         runPing(host);
     }
 

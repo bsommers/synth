@@ -1,6 +1,7 @@
 package vuln_interproc_1
 
 func HandleAllocationRequest(itemCount uint32, itemSize uint32) []byte {
+	// SOURCE: CWE-190
 	return prepareBatch(itemCount, itemSize)
 }
 

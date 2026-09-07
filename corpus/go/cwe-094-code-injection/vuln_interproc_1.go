@@ -6,6 +6,7 @@ import (
 )
 
 func HandleTemplateRequest(w io.Writer, userTemplateSource string, data interface{}) error {
+	// SOURCE: CWE-094
 	return compile(w, userTemplateSource, data)
 }
 

@@ -4,6 +4,7 @@ import java.sql.Statement;
 
 public class vuln_interproc_1 {
     public void handleProfileRequest(Connection conn, String userId) throws SQLException {
+        // SOURCE: CWE-089
         lookup(conn, userId);
     }
 

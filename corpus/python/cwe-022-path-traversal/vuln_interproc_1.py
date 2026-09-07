@@ -2,6 +2,7 @@
 
 
 def handle_download_request(request):
+    # SOURCE: CWE-022
     filename = request["query"]["file"]
     return _resolve_and_read("/var/www/documents", filename)
 
