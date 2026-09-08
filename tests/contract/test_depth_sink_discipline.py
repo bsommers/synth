@@ -29,7 +29,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CORPUS = REPO_ROOT / "corpus"
-LANGUAGES = ("java", "go", "python", "rust", "zig", "c")
+LANGUAGES = ("java", "go", "python", "rust", "zig", "c", "cpp")
 
 # String-composition constructs, per language. Deliberately excludes arithmetic and indexing.
 #
@@ -49,6 +49,8 @@ FORBIDDEN = {
     ".zig": [r"std\.fmt\.allocPrint\(", r"std\.mem\.concat\(", r"\+\+"],
     ".c": [r"sprintf\(", r"snprintf\(", r"strcat\(", r"strcpy\("],
     ".h": [r"sprintf\(", r"snprintf\(", r"strcat\(", r"strcpy\("],
+    ".cpp": [r"sprintf\(", r"snprintf\(", r"strcat\(", r"strcpy\(", r'"\s*\+', r'\+\s*"', r"<<\s*\""],
+    ".hpp": [r"sprintf\(", r"snprintf\(", r"strcat\(", r"strcpy\(", r'"\s*\+', r'\+\s*"', r"<<\s*\""],
 }
 
 MARKER = "GOLD:"
@@ -114,6 +116,10 @@ def _c_headers():
     return sorted((CORPUS / "c").glob("cwe-*/*crossfile_*/*.h"))
 
 
+def _cpp_headers():
+    return sorted((CORPUS / "cpp").glob("cwe-*/*crossfile_*/*.hpp"))
+
+
 def _go_groups():
     return sorted(
         d for d in (CORPUS / "go").glob("cwe-*/*crossfile_*") if d.is_dir()
@@ -125,6 +131,16 @@ def test_c_crossfile_header_declares_only(header):
     """A header carrying a function body is textually pasted into the includer, leaving ONE
     translation unit after preprocessing — the boundary silently disappears and the sample requires
     no cross-file analysis at all. This is the ambiguity `005` flagged when rejecting C as pilot."""
+    body = re.sub(r"//[^\n]*", "", header.read_text())
+    assert "{" not in body, (
+        f"{header.relative_to(CORPUS)}: header contains a function body. It must declare a prototype "
+        f"only, or the group collapses into a single translation unit."
+    )
+
+
+@pytest.mark.parametrize("header", _cpp_headers(), ids=lambda p: str(p.relative_to(CORPUS)))
+def test_cpp_crossfile_header_declares_only(header):
+    """Same prototype-only invariant for C++ cross-file headers."""
     body = re.sub(r"//[^\n]*", "", header.read_text())
     assert "{" not in body, (
         f"{header.relative_to(CORPUS)}: header contains a function body. It must declare a prototype "

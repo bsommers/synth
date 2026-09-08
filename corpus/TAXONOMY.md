@@ -12,7 +12,9 @@ every Zig decision below was reached **independently** of Rust's; and see
 [specs/004-c-corpus/research.md](../specs/004-c-corpus/research.md) (§5, §6, §7, §8) for how every
 C decision below was reached independently of **both** — C has no `unsafe` keyword, no ownership
 system, and no runtime safety checks or toggle, so its memory-safety decisions are re-derived from
-the fact that memory unsafety in C is ungated and always available.
+the fact that memory unsafety in C is ungated and always available; and see
+[specs/008-cpp-corpus/research.md](../specs/008-cpp-corpus/research.md) (§1, §2, §3) for how C++'s
+hybrid paradigm pairs raw pointer arithmetic with modern RAII and smart pointer encapsulation.
 
 **Edition**: CWE Top 25 Most Dangerous Software Weaknesses, 2023 (MITRE/CISA).
 
@@ -53,6 +55,15 @@ all. C's set is keyed to a library-call name, not to any language construct, and
 independently: it is the narrowest of the three (4 classes) and is **not a subset of either**
 other set.
 
+**RAII-discipline rule** (C++ only, `specs/008-cpp-corpus/data-model.md`): C++ blends low-level
+pointer operations with high-level RAII abstractions (`std::unique_ptr`, `std::shared_ptr`, custom
+destructors, Rule of 5 resource management). Linters and naive static analyzers frequently flag
+any manual resource deallocation (`delete`), raw pointer, or unmanaged buffer operation on sight.
+A class flagged `requires_raii_discipline_negative = yes` MUST additionally include at least one
+negative sample where raw memory or resource handles are managed soundly within an RAII wrapper
+(ensuring deterministic destruction and eliminating dangling pointers/leaks), testing whether
+scanners distinguish sound RAII encapsulation from genuine lifetime violations.
+
 **Flow-bearing rule** (all languages, `specs/005-interprocedural-depth/data-model.md`): a class
 flagged `is_flow_bearing = true` is one whose flaw is an **untrusted source reaching a dangerous
 sink**. Only these classes are eligible for *depth samples* — inter-procedural and cross-file
@@ -82,52 +93,44 @@ CWE-190 (an overflowing arithmetic expression). They are the corpus's sharpest d
 a name-based scanner has nothing to match on — `readings[index] = value` is textually identical to
 every safe array write in the program, so a scanner either follows the flow or scores zero.
 
-| CWE | Slug | Name | Java | Go | Python | Rust | Zig | C | needs_3rd_variant | is_flow_bearing | requires_unsafe_boundary_negative (Rust) | requires_safety_boundary_negative (Zig) | requires_dangerous_function_negative (C) | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CWE-787 | out-of-bounds-write | Out-of-bounds Write | omitted | omitted | omitted | yes | yes | yes | no | true | yes | yes | yes | Java/Go/Python: no idiomatic equivalent in memory-managed runtimes. Rust: included via `unsafe` raw-pointer writes past bounds. Zig: included via `@setRuntimeSafety(false)` disabling bounds checking around a slice/pointer write. C: included as the canonical setting for this class, with the two shapes deliberately split across variants — an unchecked indexed write (no flaggable call) and an unbounded `strcpy` into an undersized destination (flaggable by name), which is what keeps CWE-119 subsumed rather than separate. |
-| CWE-079 | cross-site-scripting | Cross-Site Scripting | yes | yes | yes | yes | yes | yes | yes | true | no | no | no | C: uses correctly-bounded `snprintf` so the flaw is unambiguously the missing escaping, never an incidental buffer issue that would conflate this class with CWE-787. |
-| CWE-089 | sql-injection | SQL Injection | yes | yes | yes | yes | yes | yes | yes | true | no | no | no | C: same correctly-bounded `snprintf` discipline as CWE-079. |
-| CWE-416 | use-after-free | Use After Free | omitted | omitted | omitted | yes | yes | yes | no | **false** | yes | **no** | **no** | Java/Go/Python: garbage-collected; class doesn't apply. Rust: `unsafe` `Box::into_raw`/`from_raw` reuse — needs an Unsafe-Boundary Negative since raw-pointer access requires `unsafe`. Zig: ordinary `allocator.destroy`/`free` then dereference — no safety toggle involved, so no boundary sample. C: `free(p)` then `*p` — reaches Zig's same `no` for a **different reason**: the only call involved is `free`, which no banned-function list contains and no scanner could flag wholesale, since every correct C program calls it. The danger is the temporal sequence, which no name-based heuristic can see. |
-| CWE-078 | os-command-injection | OS Command Injection | yes | yes | yes | yes | yes | yes | yes | true | no | no | **yes** | C is the **only** language flagging this class for boundary discipline. Its sink is `system()`/`popen()`, and `system` is on every real C banned-function list (flawfinder, CERT C, SDL `banned.h`) — so `system("ls -la /var/log")` with a fully literal argument is sound yet flagged on sight, exactly the finding C developers routinely dismiss when triaging. Rust's `std::process::Command` and Zig's `std.process.Child` are ordinary APIs no tool bans by name, hence `no` for both. |
-| CWE-020 | improper-input-validation | Improper Input Validation | yes | yes | yes | yes | yes | yes | no | true | no | no | no |  |
-| CWE-125 | out-of-bounds-read | Out-of-bounds Read | omitted | omitted | omitted | yes | yes | yes | no | true | yes | yes | yes | Java/Go/Python: bounds-checked collections throw/panic. Rust: `unsafe` raw-pointer read past bounds. Zig: `@setRuntimeSafety(false)` around a read. C: mirrors CWE-787's two-shape split — an unchecked indexed read (no flaggable call) and a `memcpy`/`strlen` reading past the source's bounds (flaggable by name). |
-| CWE-022 | path-traversal | Path Traversal | yes | yes | yes | yes | yes | yes | no | true | no | no | no | C: `fopen` on an unvalidated concatenated path. `fopen` is a real sink but not a banned-by-name function — no tool flags every `fopen` — so no boundary sample applies. |
-| CWE-352 | csrf | Cross-Site Request Forgery | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no |  |
-| CWE-434 | unrestricted-file-upload | Unrestricted Upload of File with Dangerous Type | yes | yes | yes | yes | yes | yes | no | true | no | no | no |  |
-| CWE-862 | missing-authorization | Missing Authorization | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no |  |
-| CWE-476 | null-pointer-dereference | NULL Pointer Dereference | yes | yes | omitted | yes | yes | yes | no | **false** | yes | yes | **no** | Python: not a canonical SAST-rule target. Rust: `unsafe` raw-pointer null dereference. Zig: `@setRuntimeSafety(false)` around a `.?` unwrap. C: included via the classic unchecked-`malloc` dereference — but flagged **`no`**, diverging from **both** predecessors, because in C `return *p;` on a possibly-NULL `p` requires no keyword, no toggle, and no flaggable call (`malloc` is no more bannable than `free`). There is simply nothing for a name-based scanner to over-flag. |
-| CWE-287 | improper-authentication | Improper Authentication | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no |  |
-| CWE-190 | integer-overflow | Integer Overflow or Wraparound | yes | yes | omitted | yes | yes | yes | no | true | no | **no** | no | Python: arbitrary-precision ints. Rust: release-mode default wraparound. Zig: wrapping operators (`+%`/`*%`), build-mode-independent. C: the classic allocation-size overflow, using **unsigned** arithmetic whose wraparound the standard defines — never signed overflow, which is undefined behavior a compiler may optimize away entirely. This is the one boundary verdict that converges across Rust, Zig, and C for genuinely the *same* reason: it is arithmetic, with no marker and no call to flag. |
-| CWE-502 | deserialization-of-untrusted-data | Deserialization of Untrusted Data | yes | yes | yes | yes | yes | yes | no | true | yes | yes | yes | Rust: stdlib-only via `unsafe` transmute/`ptr::read`. Zig: `@ptrCast`/`@alignCast` reinterpretation. C: `memcpy` of untrusted bytes into a typed struct with no length validation. The one class all three flag `yes` — though the greppable thing differs each time (`unsafe`, `@ptrCast`, `memcpy`), which is precisely why the three flags are separate columns rather than one shared one. |
-| CWE-077 | command-injection-general | Command Injection (general) | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | Subsumed by CWE-078's OS-command-injection samples in this corpus, for every language; not duplicated separately. |
-| CWE-119 | memory-buffer-bounds | Improper Restriction of Operations within Memory Buffer Bounds | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | Parent category of CWE-787/CWE-125. Explicitly reconsidered for Rust, Zig, **and C** (not defaulted) and still omitted in all three. Rust/Zig rested on outcome-subsumption alone. C had a real counter-argument to defeat — its unbounded-library-function family (`strcpy`/`strcat`/`sprintf`) has no counterpart in either predecessor and looked like a distinguishable third shape. It still loses, for four C-specific reasons: (1) every concrete instance still lands as an out-of-bounds write or read, so there is no third outcome for a gold finding to point at; (2) mechanism variety is what the *variant* system already expresses — CWE-787/CWE-125 each carry the indexed shape and the unbounded-copy shape as their two variants; (3) its one genuinely novel property, being flaggable by name, is exactly what the Dangerous-Function rule measures, so promoting it would double-count that distinction; and (4) a single `strcpy` line cannot carry both a CWE-119 and a CWE-787 marker without breaking the one-marker-per-sample gold contract and making scoring ambiguous. |
-| CWE-798 | hardcoded-credentials | Use of Hard-coded Credentials | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no |  |
-| CWE-918 | ssrf | Server-Side Request Forgery | yes | yes | yes | yes | yes | yes | no | true | no | no | no | Zig: `std.net.tcpConnectToHost`. C: `gethostbyname`/`connect` — real sinks, not banned-by-name functions. |
-| CWE-306 | missing-authentication-critical-function | Missing Authentication for Critical Function | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no |  |
-| CWE-362 | race-condition | Race Condition (Concurrent Execution, Improper Synchronization) | yes | yes | omitted | yes | yes | yes | no | **false** | yes | **no** | **no** | Python: no canonical static-analysis rule. Rust: `unsafe`-scoped `static mut` across threads — needs a boundary negative since `static mut` access requires `unsafe`. Zig: ordinary shared `var` across threads, no toggle involved. C: check-then-act on an unguarded shared global across `pthread_create` threads — matches Zig's `no` for C's **own** reason: `pthread_create`/`pthread_mutex_lock` are ordinary concurrency primitives no tool bans by name, so nothing here is name-flaggable. |
-| CWE-269 | improper-privilege-management | Improper Privilege Management | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no |  |
-| CWE-094 | code-injection | Code Injection | yes | yes | yes | yes | yes | yes | no | true | yes | yes | **no** | Rust: `unsafe` function-pointer transmutation. Zig: `@ptrFromInt`. C: a bare cast of an attacker-influenced integer to a function pointer, then call — `std` has no `eval` in any of the three. Flagged **`no`**, diverging from **both** predecessors, because C's shape is a plain *cast*: a language construct containing no function call at all, and casts are far too common to serve as any scanner's heuristic. (A `dlopen`/`dlsym` shape would have been name-flaggable and flipped this to `yes`; it was rejected because `dlopen` is POSIX, not ISO C, violating the standard-library-only constraint. Recorded because it is the one place C's `no` was close.) |
-| CWE-863 | incorrect-authorization | Incorrect Authorization | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no |  |
-| CWE-276 | incorrect-default-permissions | Incorrect Default Permissions | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | Zig: `std.posix.fchmod`. C: `chmod`/`fchmod` — a correctness issue, not a banned-by-name call. |
+| CWE | Slug | Name | Java | Go | Python | Rust | Zig | C | Cpp | needs_3rd_variant | is_flow_bearing | requires_unsafe_boundary_negative (Rust) | requires_safety_boundary_negative (Zig) | requires_dangerous_function_negative (C) | requires_raii_discipline_negative (Cpp) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| CWE-787 | out-of-bounds-write | Out-of-bounds Write | omitted | omitted | omitted | yes | yes | yes | yes | no | true | yes | yes | yes | yes | Java/Go/Python: no idiomatic equivalent in memory-managed runtimes. Rust: included via `unsafe` raw-pointer writes past bounds. Zig: included via `@setRuntimeSafety(false)` disabling bounds checking around a slice/pointer write. C: included as the canonical setting for this class, with the two shapes deliberately split across variants — an unchecked indexed write (no flaggable call) and an unbounded `strcpy` into an undersized destination (flaggable by name), which is what keeps CWE-119 subsumed rather than separate. C++: unchecked buffer indexing and pointer arithmetic vs sound RAII buffer wrapper with bounds enforcement. |
+| CWE-079 | cross-site-scripting | Cross-Site Scripting | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | no | no | C/C++: uses correctly-bounded formatting/escaping so the flaw is unambiguously the missing escaping, never an incidental buffer issue. |
+| CWE-089 | sql-injection | SQL Injection | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | no | no | C/C++: same parameterized/escaping discipline as other languages. |
+| CWE-416 | use-after-free | Use After Free | omitted | omitted | omitted | yes | yes | yes | yes | no | **false** | yes | **no** | **no** | **yes** | Java/Go/Python: garbage-collected; class doesn't apply. Rust: `unsafe` `Box::into_raw`/`from_raw` reuse — needs an Unsafe-Boundary Negative since raw-pointer access requires `unsafe`. Zig: ordinary `allocator.destroy`/`free` then dereference — no safety toggle involved, so no boundary sample. C: `free(p)` then `*p` — reaches Zig's same `no` for a **different reason**: the only call involved is `free`, which no banned-function list contains and no scanner could flag wholesale. C++: included via raw `delete` or dangling reference dereference; flagged **`yes`** for RAII discipline because `std::unique_ptr` and Rule-of-5 encapsulation provide deterministic lifetime management distinguishing sound resource management from lifetime bugs. |
+| CWE-078 | os-command-injection | OS Command Injection | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | **yes** | no | C is the **only** language flagging this class for boundary discipline (`system` banned-by-name). C++ uses argument vectors or process encapsulation. |
+| CWE-020 | improper-input-validation | Improper Input Validation | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no |  |
+| CWE-125 | out-of-bounds-read | Out-of-bounds Read | omitted | omitted | omitted | yes | yes | yes | yes | no | true | yes | yes | yes | yes | Java/Go/Python: bounds-checked collections throw/panic. Rust: `unsafe` raw-pointer read past bounds. Zig: `@setRuntimeSafety(false)` around a read. C: unchecked indexed read and `memcpy`/`strlen` past bounds. C++: raw buffer index / unchecked view read vs RAII container with bounds validation. |
+| CWE-022 | path-traversal | Path Traversal | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | C/C++: unvalidated concatenated filesystem path without canonicalization. |
+| CWE-352 | csrf | Cross-Site Request Forgery | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no |  |
+| CWE-434 | unrestricted-file-upload | Unrestricted Upload of File with Dangerous Type | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no |  |
+| CWE-862 | missing-authorization | Missing Authorization | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no |  |
+| CWE-476 | null-pointer-dereference | NULL Pointer Dereference | yes | yes | omitted | yes | yes | yes | yes | no | **false** | yes | yes | **no** | **yes** | Python: not a canonical SAST-rule target. Rust: `unsafe` raw-pointer null dereference. Zig: `@setRuntimeSafety(false)` around a `.?` unwrap. C: unchecked `malloc` dereference (flagged `no`). C++: unchecked raw pointer / `dynamic_cast` dereference; flagged **`yes`** because RAII smart pointers and nullable wrappers enforce checked access. |
+| CWE-287 | improper-authentication | Improper Authentication | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no |  |
+| CWE-190 | integer-overflow | Integer Overflow or Wraparound | yes | yes | omitted | yes | yes | yes | yes | no | true | no | **no** | no | no | Python: arbitrary-precision ints. Rust: release-mode default wraparound. Zig: wrapping operators (`+%`/`*%`). C/C++: unsigned allocation-size wraparound with defined behavior. |
+| CWE-502 | deserialization-of-untrusted-data | Deserialization of Untrusted Data | yes | yes | yes | yes | yes | yes | yes | no | true | yes | yes | yes | yes | Rust: `unsafe` transmute. Zig: `@ptrCast`/`@alignCast`. C: `memcpy` into struct. C++: raw memory reinterpretation vs RAII-managed deserializer with strict bounds checking. |
+| CWE-077 | command-injection-general | Command Injection (general) | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | Subsumed by CWE-078's OS-command-injection samples in this corpus, for every language; not duplicated separately. |
+| CWE-119 | memory-buffer-bounds | Improper Restriction of Operations within Memory Buffer Bounds | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | Parent category of CWE-787/CWE-125. Subsumed by CWE-787/125. |
+| CWE-798 | hardcoded-credentials | Use of Hard-coded Credentials | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no |  |
+| CWE-918 | ssrf | Server-Side Request Forgery | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no |  |
+| CWE-306 | missing-authentication-critical-function | Missing Authentication for Critical Function | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no |  |
+| CWE-362 | race-condition | Race Condition (Concurrent Execution, Improper Synchronization) | yes | yes | omitted | yes | yes | yes | yes | no | **false** | yes | **no** | **no** | no | Rust: `unsafe` `static mut`. Zig/C: shared memory across threads. C++: shared state across `std::thread` without `std::mutex` synchronization. |
+| CWE-269 | improper-privilege-management | Improper Privilege Management | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no |  |
+| CWE-094 | code-injection | Code Injection | yes | yes | yes | yes | yes | yes | yes | no | true | yes | yes | **no** | no | Rust: `unsafe` fn pointer. Zig: `@ptrFromInt`. C/C++: function pointer cast / invocation from untrusted offset. |
+| CWE-863 | incorrect-authorization | Incorrect Authorization | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no |  |
+| CWE-276 | incorrect-default-permissions | Incorrect Default Permissions | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no |  |
 
-**Totals**: Java 20 applicable classes, Go 20, Python 17, Rust 23, Zig 23, **C 23** (143 total
-across six languages). Three CWEs are flagged `needs_3rd_variant: yes` — CWE-079, CWE-089, CWE-078
-— each applicable in all six languages.
+**Totals**: Java 20 applicable classes, Go 20, Python 17, Rust 23, Zig 23, C 23, **Cpp 23** (166 total
+across seven languages). Three CWEs are flagged `needs_3rd_variant: yes` — CWE-079, CWE-089, CWE-078
+— each applicable in all seven languages.
 
-The three per-language boundary sets are **three different sets of three different sizes**,
-because the three languages gate danger through three structurally different things — a keyword
-region, a safety toggle, and a call name:
+The four per-language boundary sets reflect each language's distinct safety model:
 
-| | Rust (`unsafe` keyword) | Zig (`@setRuntimeSafety`) | C (banned function) |
+| | Rust (`unsafe` keyword) | Zig (`@setRuntimeSafety`) | C (banned function) | C++ (RAII encapsulation) |
 |---|---|---|---|---|
-| **Classes flagged** | CWE-787, 125, 416, 476, 362, 502, 094 | CWE-787, 125, 476, 502, 094 | CWE-787, 125, 502, **078** |
-| **Size** | 7 | 5 | **4** |
+| **Classes flagged** | CWE-787, 125, 416, 476, 362, 502, 094 | CWE-787, 125, 476, 502, 094 | CWE-787, 125, 502, **078** | CWE-787, 125, 416, 476, 502 |
+| **Size** | 7 | 5 | **4** | **5** |
 
-C's set is the narrowest and is **not a subset of either** other set. Two asymmetries are
-load-bearing and deliberate: it **adds** CWE-078, which neither predecessor flags (`system` is
-universally banned by name; `std::process::Command` and `std.process.Child` are not), and it
-**drops** CWE-476 and CWE-094, which *both* predecessors flag (in C a possibly-NULL dereference
-and a function-pointer cast need no keyword, no toggle, and no flaggable call). The stable core
-across all three is {CWE-787, CWE-125, CWE-502} — the classes where every language routes danger
-through *something* a grep can find. Do not "harmonize" these sets; the differences are the
-finding.
+C++'s set comprises {CWE-787, CWE-125, CWE-416, CWE-476, CWE-502}, directly penalizing linters and scanners
+that flag raw pointer or resource management tokens while failing to analyze RAII lifetime guarantees.

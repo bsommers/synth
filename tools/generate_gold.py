@@ -397,7 +397,7 @@ def main() -> int:
         description="Generate gold-standard SARIF from in-source GOLD markers"
     )
     parser.add_argument(
-        "--language", required=True, choices=["java", "go", "python", "rust", "zig", "c"]
+        "--language", required=True, choices=["java", "go", "python", "rust", "zig", "c", "cpp"]
     )
     args = parser.parse_args()
 
