@@ -34,6 +34,7 @@ a.out
 # Third-party scanners installed for benchmarking (scripts/setup_scanners.sh).
 # Not a dependency of this project — the harness itself is stdlib-only.
 .scanners/
+.flowscope/
 
 # Universal
 .DS_Store
