@@ -46,11 +46,22 @@ if [[ ! -x "$BIN/gosec" ]]; then
     fi
 fi
 
+CODEQL_VERSION="2.26.4"
+CODEQL_DIR="$SCANNERS/codeql"
+if [[ ! -x "$CODEQL_DIR/codeql" ]]; then
+    echo "==> downloading and installing CodeQL bundle ($CODEQL_VERSION)"
+    curl -sL "https://github.com/github/codeql-action/releases/download/codeql-bundle-v${CODEQL_VERSION}/codeql-bundle-linux64.tar.gz" -o "$SCANNERS/codeql-bundle.tar.gz"
+    tar -xzf "$SCANNERS/codeql-bundle.tar.gz" -C "$SCANNERS/"
+    rm -f "$SCANNERS/codeql-bundle.tar.gz"
+fi
+
 echo
 echo "==> installed:"
 "$VENV/bin/semgrep" --version 2>/dev/null    | sed 's/^/    semgrep    /'
 "$VENV/bin/bandit" --version 2>/dev/null | head -1 | sed 's/^/    /'
 "$VENV/bin/flawfinder" --version 2>/dev/null | sed 's/^/    flawfinder /'
 [[ -x "$BIN/gosec" ]] && echo "    gosec      $("$BIN/gosec" --version 2>&1 | grep -i version | head -1)"
+[[ -x "$CODEQL_DIR/codeql" ]] && echo "    codeql     $("$CODEQL_DIR/codeql" version --format=terse 2>/dev/null || echo "$CODEQL_VERSION")"
 echo
 echo "Next: ./scripts/run_scanners.sh"
+

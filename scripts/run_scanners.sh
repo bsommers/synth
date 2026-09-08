@@ -95,9 +95,29 @@ else
     echo "==> gosec not installed — skipping Go"
 fi
 
+CODEQL="$REPO_ROOT/.scanners/codeql/codeql"
+if [[ -x "$CODEQL" ]]; then
+    echo "==> codeql (c, cpp, java, python)"
+    "$CODEQL" database create "$OUT/codeql-db-c" --language=cpp --source-root=corpus/c --build-mode=none --overwrite --quiet 2>/dev/null || true
+    "$CODEQL" database analyze "$OUT/codeql-db-c" cpp-security-and-quality.qls --format=sarif-latest --output="$OUT/codeql-c.raw.sarif.json" --threads=0 --quiet 2>/dev/null || true
+    remap codeql c "$OUT/codeql-c.raw.sarif.json"
+
+    "$CODEQL" database create "$OUT/codeql-db-cpp" --language=cpp --source-root=corpus/cpp --build-mode=none --overwrite --quiet 2>/dev/null || true
+    "$CODEQL" database analyze "$OUT/codeql-db-cpp" cpp-security-and-quality.qls --format=sarif-latest --output="$OUT/codeql-cpp.raw.sarif.json" --threads=0 --quiet 2>/dev/null || true
+    remap codeql cpp "$OUT/codeql-cpp.raw.sarif.json"
+
+    "$CODEQL" database create "$OUT/codeql-db-java" --language=java --source-root=corpus/java --build-mode=none --overwrite --quiet 2>/dev/null || true
+    "$CODEQL" database analyze "$OUT/codeql-db-java" java-security-and-quality.qls --format=sarif-latest --output="$OUT/codeql-java.raw.sarif.json" --threads=0 --quiet 2>/dev/null || true
+    remap codeql java "$OUT/codeql-java.raw.sarif.json"
+
+    "$CODEQL" database create "$OUT/codeql-db-python" --language=python --source-root=corpus/python --overwrite --quiet 2>/dev/null || true
+    "$CODEQL" database analyze "$OUT/codeql-db-python" python-security-extended.qls --format=sarif-latest --output="$OUT/codeql-python.raw.sarif.json" --threads=0 --quiet 2>/dev/null || true
+    remap codeql python "$OUT/codeql-python.raw.sarif.json"
+fi
+
 echo
 echo "================ results ================"
-for pair in "semgrep python" "semgrep go" "semgrep java" "bandit python" "flawfinder c" "gosec go"; do
+for pair in "semgrep python" "semgrep go" "semgrep java" "bandit python" "flawfinder c" "gosec go" "codeql c" "codeql cpp" "codeql java" "codeql python"; do
     report $pair
 done
 echo

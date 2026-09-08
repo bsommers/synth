@@ -38,7 +38,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SARIF_SCHEMA = (
     "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
 )
-SCANNERS = ("semgrep", "gosec", "flawfinder", "bandit")
+SCANNERS = ("semgrep", "gosec", "flawfinder", "bandit", "codeql")
 
 
 def corpus_cwes(language: str) -> set:
@@ -60,11 +60,10 @@ def _rule_cwes_from_sarif(run: dict, scanner: str) -> dict:
     mapping = {}
     for rule in run.get("tool", {}).get("driver", {}).get("rules", []):
         cwes = set()
-        if scanner == "semgrep":
+        if scanner in ("semgrep", "codeql"):
             for tag in rule.get("properties", {}).get("tags", []):
-                if (m := re.search(r"\bCWE-\d+\b", str(tag))):
-                    cwes.add(_normalize(m.group(0)))
-                    break
+                for m in re.finditer(r"\bcwe-(\d+)\b", str(tag), re.IGNORECASE):
+                    cwes.add(f"CWE-{int(m.group(1)):03d}")
         else:  # gosec, flawfinder: SARIF taxonomy relationships
             for rel in rule.get("relationships", []):
                 if (cwe := _normalize(rel.get("target", {}).get("id", ""))):
@@ -74,8 +73,8 @@ def _rule_cwes_from_sarif(run: dict, scanner: str) -> dict:
     return mapping
 
 
-def _result(cwe: str, uri: str, line: int) -> dict:
-    return {
+def _result(cwe: str, uri: str, line: int, code_flows: list = None) -> dict:
+    res = {
         "ruleId": cwe,
         "message": {"text": f"{cwe} (remapped from the scanner's native rule id)"},
         "locations": [
@@ -87,6 +86,9 @@ def _result(cwe: str, uri: str, line: int) -> dict:
             }
         ],
     }
+    if code_flows:
+        res["codeFlows"] = code_flows
+    return res
 
 
 def remap(scanner: str, language: str, raw: dict, path_map: dict) -> tuple:
@@ -111,15 +113,31 @@ def remap(scanner: str, language: str, raw: dict, path_map: dict) -> tuple:
             continue
         loc = r["locations"][0]["physicalLocation"]
         uri = loc["artifactLocation"]["uri"]
+        if scanner == "codeql":
+            if not uri.startswith(f"corpus/{language}/"):
+                uri = f"corpus/{language}/{uri.lstrip('/')}"
         if path_map:
             key = uri.replace("gostage/", "").lstrip("./")
             if key not in path_map:
                 no_path += 1
                 continue
             uri = path_map[key]
+
+        code_flows = None
+        if "codeFlows" in r:
+            import copy
+            code_flows = copy.deepcopy(r["codeFlows"])
+            if scanner == "codeql":
+                for cf in code_flows:
+                    for tf in cf.get("threadFlows", []):
+                        for loc_item in tf.get("locations", []):
+                            aloc = loc_item.get("location", {}).get("physicalLocation", {}).get("artifactLocation", {})
+                            if aloc and "uri" in aloc and not aloc["uri"].startswith(f"corpus/{language}/"):
+                                aloc["uri"] = f"corpus/{language}/{aloc['uri'].lstrip('/')}"
+
         # A rule may cite several CWEs (flawfinder does); credit every in-corpus match.
         for cwe in sorted(cwes):
-            out.append(_result(cwe, uri, loc["region"]["startLine"]))
+            out.append(_result(cwe, uri, loc["region"]["startLine"], code_flows))
     return out, no_cwe, no_path
 
 
