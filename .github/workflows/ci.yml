@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: pytest (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+
+      - name: Run test suite
+        run: |
+          python -m pytest tests/ -v
+
+      - name: Verify deterministic gold SARIF generation
+        run: |
+          for lang in java go python rust zig c cpp; do
+            python tools/generate_gold.py --language "$lang"
+          done
+          git diff --exit-code corpus/
+
+      - name: Validate MITRE ATT&CK and ATLAS technique mapping
+        run: |
+          python tools/technique_mapping.py --validate
+
+      - name: CLI smoke verification
+        run: |
+          python tools/generate_gold.py --help
+          python tools/evaluate_scanner.py --help
+          python tools/recall_by_shape.py --help
+          python tools/score_codeflows.py --help
+          python tools/technique_mapping.py --help
