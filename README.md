@@ -25,6 +25,7 @@ python tools/evaluate_scanner.py \
 |---|---|
 | [**PURPOSE**](docs/PURPOSE.md) | Why this project exists, and the principles behind its design |
 | [**USING**](docs/USING.md) | Benchmarking a scanner against the corpus |
+| [**QUICKSTART_CHEATSHEET**](docs/QUICKSTART_CHEATSHEET.md) | Turnkey commands, interactive dashboards, and CLI reference |
 | [**ARCHITECTURE**](docs/ARCHITECTURE.md) | How the corpus and harness fit together |
 | [**CORPUS**](docs/CORPUS.md) | Adding or editing vulnerability samples |
 | [**DEVELOPMENT**](docs/DEVELOPMENT.md) | Working on the tooling, running tests, the Spec Kit workflow |

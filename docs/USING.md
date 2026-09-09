@@ -2,7 +2,8 @@
 
 This page is for someone who wants to **benchmark a scanner** against the corpus. If you want to
 add or edit corpus samples, see [CORPUS](./CORPUS.md) instead. If you want to work on the tooling
-itself, see [DEVELOPMENT](./DEVELOPMENT.md).
+itself, see [DEVELOPMENT](./DEVELOPMENT.md). For a copy-pasteable reference of common commands and
+turnkey dashboard generators, see the [Quick-Start Cheatsheet](./QUICKSTART_CHEATSHEET.md).
 
 ## Prerequisites
 
