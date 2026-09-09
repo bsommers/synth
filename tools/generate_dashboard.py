@@ -22,6 +22,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from tools.evaluate_scanner import evaluate_scanner, extract_findings_from_sarif  # noqa: E402
+from tools.evaluate_sanitizers import evaluate_sanitizers  # noqa: E402
 from tools.recall_by_shape import recall_by_shape, shape_of_uri  # noqa: E402
 from tools.score_codeflows import score_codeflows  # noqa: E402
 from tools.technique_mapping import load_technique_mapping  # noqa: E402
@@ -79,6 +80,8 @@ def collect_scanner_data(
     no_flow = ff_overall.get("no_flow_reported", 0)
     flow_fidelity = round(flow_matched / eligible, 4) if eligible > 0 else None
 
+    sanitizer_res = evaluate_sanitizers(scanner_path)
+
     return {
         "name": scanner_name,
         "sarif_path": scanner_path,
@@ -93,6 +96,7 @@ def collect_scanner_data(
             "no_flow_reported": no_flow,
             "flow_fidelity": flow_fidelity,
         },
+        "sanitizers": sanitizer_res,
         "cwe_breakdown": cwe_breakdown,
     }
 

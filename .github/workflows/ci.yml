@@ -57,3 +57,4 @@ jobs:
           python tools/score_codeflows.py --help
           python tools/technique_mapping.py --help
           python tools/generate_dashboard.py --help
+          python tools/evaluate_sanitizers.py --help
