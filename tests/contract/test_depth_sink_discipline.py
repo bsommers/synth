@@ -29,7 +29,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CORPUS = REPO_ROOT / "corpus"
-LANGUAGES = ("java", "go", "python", "rust", "zig", "c", "cpp")
+LANGUAGES = ("java", "go", "python", "rust", "zig", "c", "cpp", "javascript")
 
 # String-composition constructs, per language. Deliberately excludes arithmetic and indexing.
 #
@@ -51,6 +51,9 @@ FORBIDDEN = {
     ".h": [r"sprintf\(", r"snprintf\(", r"strcat\(", r"strcpy\("],
     ".cpp": [r"sprintf\(", r"snprintf\(", r"strcat\(", r"strcpy\(", r'"\s*\+', r'\+\s*"', r"<<\s*\""],
     ".hpp": [r"sprintf\(", r"snprintf\(", r"strcat\(", r"strcpy\(", r'"\s*\+', r'\+\s*"', r"<<\s*\""],
+    ".js": [r"`.*?\$\{", r'"\s*\+', r'\+\s*"', r"'\s*\+", r"\+\s*'"],
+    ".mjs": [r"`.*?\$\{", r'"\s*\+', r'\+\s*"', r"'\s*\+", r"\+\s*'"],
+    ".cjs": [r"`.*?\$\{", r'"\s*\+', r'\+\s*"', r"'\s*\+", r"\+\s*'"],
 }
 
 MARKER = "GOLD:"

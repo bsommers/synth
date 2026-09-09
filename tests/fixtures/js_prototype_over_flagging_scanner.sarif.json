@@ -1,0 +1,304 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "js-prototype-over-flagging-test-fixture",
+          "version": "0.1.0"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-020",
+          "message": {
+            "text": "Gold-standard CWE-020 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-020-improper-input-validation/vuln_variant_1.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-020",
+          "message": {
+            "text": "Gold-standard CWE-020 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-020-improper-input-validation/vuln_variant_2.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-022-path-traversal/vuln_variant_1.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-022-path-traversal/vuln_variant_2.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-079",
+          "message": {
+            "text": "Gold-standard CWE-079 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-079-cross-site-scripting/vuln_variant_1.js"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-079",
+          "message": {
+            "text": "Gold-standard CWE-079 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-079-cross-site-scripting/vuln_variant_2.js"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-079",
+          "message": {
+            "text": "Gold-standard CWE-079 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-079-cross-site-scripting/vuln_variant_3.js"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-094",
+          "message": {
+            "text": "Gold-standard CWE-094 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-094-code-injection/vuln_variant_1.js"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-094",
+          "message": {
+            "text": "Gold-standard CWE-094 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-094-code-injection/vuln_variant_2.js"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-502",
+          "message": {
+            "text": "Gold-standard CWE-502 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-502-deserialization-of-untrusted-data/vuln_variant_1.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-502",
+          "message": {
+            "text": "Gold-standard CWE-502 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-502-deserialization-of-untrusted-data/vuln_variant_2.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags dynamic object/prototype property manipulation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-020-improper-input-validation/negative_2.js"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags dynamic object/prototype property manipulation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-022-path-traversal/negative_2.js"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags dynamic object/prototype property manipulation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-079-cross-site-scripting/negative_2.js"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags dynamic object/prototype property manipulation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-094-code-injection/negative_2.js"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags dynamic object/prototype property manipulation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript/cwe-502-deserialization-of-untrusted-data/negative_2.js"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -33,6 +33,8 @@ EXPECTED_SHA256 = {
     "c": "296fd26062243c9cf121bf86abda299c5f4dba7fe1865eaa8545b92817711191",
     # 008: cpp depth samples annotated with codeFlows (65 findings).
     "cpp": "0ebb5fa377f01265ee31cc1ab343437c353af60c28250e3d71afc9bfbdf25882",
+    # 009: javascript depth samples annotated with codeFlows (50 findings).
+    "javascript": "02b2e32b8e0794651f15a54a0533bf1b86457ae79a8a145f16892324c1cc61d8",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

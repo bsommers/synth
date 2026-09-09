@@ -25,10 +25,11 @@ EXPECTED_CLASS_COUNTS = {
     "zig": 23,
     "c": 23,
     "cpp": 23,
+    "javascript": 17,
 }
 
 
-@pytest.mark.parametrize("language", ["java", "go", "python", "rust", "zig", "c", "cpp"])
+@pytest.mark.parametrize("language", ["java", "go", "python", "rust", "zig", "c", "cpp", "javascript"])
 def test_corpus_self_consistency(language):
     root_dir = REPO_ROOT / "corpus" / language
     needs_3rd_variant = _load_needs_3rd_variant(TAXONOMY_PATH)
