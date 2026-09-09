@@ -11,9 +11,18 @@ edition), scoped per language. As of the last update to this page:
 
 | Language | Applicable classes | Notes |
 |---|---|---|
-| Java | 20 of 25 | 5 memory-corruption CWEs have no equivalent in a memory-managed runtime |
-| Go | 20 of 25 | same 5 omitted |
-| Python | 17 of 25 | same 5, plus NULL-deref, integer-overflow, and race-condition (no canonical static-analysis rule for these in mainstream Python SAST tools) |
+| Java | 20 of 25 | 5 memory-corruption CWEs omitted |
+| Go | 20 of 25 | same 5 memory-corruption CWEs omitted |
+| Python | 17 of 25 | memory-corruption, NULL-deref, integer-overflow, and race-condition omitted |
+| Rust | 23 of 25 | Full CWE coverage across unsafe boundary discipline |
+| Zig | 23 of 25 | Full CWE coverage across runtime safety boundary discipline |
+| C | 23 of 25 | Full CWE coverage across banned/dangerous function discipline |
+| C++ | 23 of 25 | Full CWE coverage across RAII / smart pointer discipline |
+| JavaScript | 17 of 25 | Web/Node.js coverage across prototype mutation discipline |
+
+### Companion Framework Mirrors & Defensive Suites
+- **Framework Entrypoint Mirrors**: `python-flask` (10 classes), `javascript-express` (10 classes), `java-spring` (10 classes), `go-gin` (10 classes).
+- **Sanitizer Resistance Matrix**: 24 defensive guard samples in `corpus/sanitizers/` evaluating false-positive pruning.
 
 `corpus/TAXONOMY.md` is the authoritative, current source — read it, don't trust this table if
 they disagree. Current rollout status (which languages are actually complete) is in

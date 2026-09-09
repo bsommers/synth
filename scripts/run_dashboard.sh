@@ -12,6 +12,7 @@
 #   java        Generate Java comparison dashboard (dashboard_java.html)
 #   c           Generate C comparison dashboard (dashboard_c.html)
 #   cpp         Generate C++ comparison dashboard (dashboard_cpp.html)
+#   javascript  Generate JavaScript comparison dashboard (dashboard_javascript.html)
 #   sanitizers  Run sanitizer false-positive resistance evaluation
 #   all         Generate all benchmark & corpus dashboards
 #   help        Show this help message
@@ -77,8 +78,10 @@ Available Commands:
                  -> dashboard_c.html
   cpp          Generate C++ evaluation dashboard (CodeQL)
                  -> dashboard_cpp.html
+  javascript   Generate JavaScript comparison dashboard (Semgrep, CodeQL)
+                 -> dashboard_javascript.html
   sanitizers   Evaluate sanitizer defensive guard resistance (FP avoidance)
-  all          Generate all HTML dashboards (corpus + python + go + java + c + cpp)
+  all          Generate all HTML dashboards (corpus + python + go + java + c + cpp + javascript)
   help         Show this help guide
 
 Any arguments starting with '--' will be forwarded directly to tools/generate_dashboard.py.
@@ -231,6 +234,31 @@ cmd_cpp() {
     echo "  Open: file://$full_dest"
 }
 
+cmd_javascript() {
+    local dest="${1:-dashboard_javascript.html}"
+    local full_dest="$(resolve_dest "$dest")"
+    local scanners=()
+    [[ -f "$OUT/semgrep-javascript.remapped.sarif.json" ]] && scanners+=("Semgrep=$OUT/semgrep-javascript.remapped.sarif.json")
+    [[ -f "$OUT/codeql-javascript.remapped.sarif.json" ]] && scanners+=("CodeQL=$OUT/codeql-javascript.remapped.sarif.json")
+
+    if [[ ${#scanners[@]} -eq 0 ]]; then
+        echo "Error: No JavaScript scanner SARIF files found in $OUT." >&2
+        echo "Run ./scripts/run_scanners.sh first." >&2
+        exit 1
+    fi
+
+    echo "==> Generating JavaScript SAST Benchmark Dashboard (${#scanners[@]} scanners)..."
+    "$PYTHON" tools/generate_dashboard.py \
+        --gold corpus/javascript/gold.sarif.json \
+        --scanner "${scanners[@]}" \
+        --title "JavaScript SAST Benchmark: Multi-Scanner Comparison" \
+        -o "$full_dest"
+    echo ""
+    echo "Dashboard ready:"
+    echo "  File: $full_dest"
+    echo "  Open: file://$full_dest"
+}
+
 cmd_sanitizers() {
     shift 1 2>/dev/null || true
     local target="${1:-$OUT/flowscope-python.sarif.json}"
@@ -259,6 +287,10 @@ cmd_all() {
     echo ""
     cmd_cpp "dashboard_cpp.html"
     echo ""
+    if [[ -f "$OUT/semgrep-javascript.remapped.sarif.json" || -f "$OUT/codeql-javascript.remapped.sarif.json" ]]; then
+        cmd_javascript "dashboard_javascript.html"
+        echo ""
+    fi
     echo "=========================================================="
     echo "  All dashboards successfully generated in $REPO_ROOT:"
     echo "    - dashboard_corpus.html"
@@ -267,6 +299,7 @@ cmd_all() {
     echo "    - dashboard_java.html"
     echo "    - dashboard_c.html"
     echo "    - dashboard_cpp.html"
+    [[ -f "dashboard_javascript.html" ]] && echo "    - dashboard_javascript.html"
     echo "=========================================================="
 }
 
@@ -300,6 +333,10 @@ case "$ACTION" in
     cpp)
         shift
         cmd_cpp "$@"
+        ;;
+    javascript)
+        shift
+        cmd_javascript "$@"
         ;;
     sanitizers)
         cmd_sanitizers "$@"

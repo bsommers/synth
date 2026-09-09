@@ -4,35 +4,57 @@ This document outlines the planned future evolutionary phases for Synth, expandi
 
 ---
 
-## 1. Feature 009: JavaScript & TypeScript Synthetic Vulnerability Corpus (Active)
-* **Goal**: Expand Synth to the JavaScript and TypeScript ecosystem (`corpus/javascript/`, `corpus/typescript/`).
-* **Key Vulnerability & Discipline Vectors**:
-  - Full CWE Top 25 coverage for dynamic language vectors (DOM XSS `CWE-079`, Prototype Pollution `CWE-1321` / `CWE-094`, SSRF `CWE-918`, Command Injection `CWE-078`, Path Traversal `CWE-022`, Insecure Deserialization `CWE-502`).
-  - **Language-Specific Discipline Axis**: Type assertion discipline / Prototype mutation boundary negatives (testing cheap heuristics that flag all object mutations or prototype accesses).
+## 1. Feature 009: JavaScript Synthetic Vulnerability Corpus (✅ Complete - 2026-09-08)
+* **Goal**: Expand Synth to the JavaScript and Node.js ecosystem (`corpus/javascript/`).
+* **Deliverables**:
+  - Full CWE Top 25 coverage for dynamic language vectors across 17 applicable classes (50 gold findings).
+  - Object prototype & dynamic property false-positive discipline axis (`tests/contract/test_js_prototype_discipline.py`).
   - Multi-layer depth shapes: Single-Function, Interprocedural Promise/Callback chains (`vuln_interproc_1.js`), and Cross-Module ES/CommonJS imports (`vuln_crossfile_1/`).
+  - Deterministic gold SARIF generation and regression testing.
+
+---
+
+## 2. Feature 010: Framework-Annotated Corpus Mirrors (✅ Complete - 2026-09-09)
+* **Goal**: Companion framework-annotated mirrors (`corpus/python-flask/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/javascript-express/`) for benchmarking enterprise SAST/DAST engines (e.g. GitHub CodeQL, Snyk, Semgrep Pro) in their native web-entrypoint configurations.
+* **Deliverables**:
+  - 4 companion mirrors across 10 web CWE classes (128 total gold findings).
+  - Annotates sources with framework route decorators (`@app.route`, `@GetMapping`, `router.get`) activating `RemoteFlowSource` taint rules.
+  - Contract testing in `tests/contract/test_framework_mirrors.py`.
+
+---
+
+## 3. Feature 011: Advanced Sanitizer & Defensive Guard Matrix (✅ Complete - 2026-09-09)
+* **Goal**: Systematically evaluate scanner false-positive resistance against modern defensive coding idioms.
+* **Deliverables**:
+  - 24 defensive guard samples across Python, JavaScript, Java, and Go in `corpus/sanitizers/`.
+  - Zero-vulnerability contract verification in `tests/contract/test_sanitizer_matrix.py`.
+  - Evaluation CLI in `tools/evaluate_sanitizers.py` calculating sanitizer resistance and attributable FP rates.
+
+---
+
+## 4. Feature 012: Interactive HTML Benchmark Dashboard Generator (✅ Complete - 2026-09-09)
+* **Goal**: Turn benchmark evaluations into self-contained, interactive HTML dashboards with zero external runtime dependencies.
+* **Deliverables**:
+  - Pure Python stdlib generator in `tools/generate_dashboard.py` with embedded CSS/SVG/JS charts.
+  - Multi-scanner precision-recall tradeoff cards and depth-degradation charts.
+  - Interactive CWE heatmaps and MITRE ATT&CK / ATLAS coverage tables.
+  - Turnkey runner script in `run_dashboard.sh`.
+
+---
+
+## 5. Feature 013: C# / .NET Synthetic Vulnerability Corpus (Active)
+* **Goal**: Expand Synth to the C# and modern .NET ecosystem (`corpus/csharp/`).
+* **Key Vulnerability & Discipline Vectors**:
+  - Comprehensive CWE Top 25 coverage adapted to .NET runtime semantics: SQL/LINQ injection (`CWE-089`), Command Injection (`CWE-078`), Path Traversal (`CWE-022`), SSRF (`CWE-918`), Insecure Deserialization (`CWE-502`), Hardcoded Credentials (`CWE-798`), Cryptographic Weaknesses (`CWE-327`), and Memory Corruption in `unsafe` contexts (`CWE-787`, `CWE-125`).
+  - **Language-Specific Discipline Axis**: .NET Safe Construction & Unsafe Pointer Discipline — distinguishing safe managed `Span<T>`/`ReadOnlySpan<T>` and parameterized LINQ/EF Core queries from raw pointer manipulation and unparameterized raw SQL (`FromSqlRaw`).
+  - Multi-layer depth shapes: Single-Function, Interprocedural async/await methods, and Cross-File namespace/class imports.
   - Deterministic gold SARIF generation and contract testing.
 
 ---
 
-## 2. Feature 010: Framework-Annotated Corpus Mirrors (Web Framework Entrypoints)
-* **Goal**: Provide companion framework-annotated mirrors (`corpus/python-flask/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/javascript-express/`) to benchmark enterprise SAST/DAST engines (e.g. GitHub CodeQL, Snyk, Semgrep Pro) in their native web-entrypoint configurations.
+## 6. Feature 014: Automated CI Benchmark Matrix & Badges (Planned)
+* **Goal**: Continuous SAST benchmark execution in GitHub Actions, maintaining up-to-date performance dashboards and PR scoring badges.
 * **Key Components**:
-  - Annotates sources with framework route decorators (`@app.route`, `@GetMapping`, `router.get`) to activate `RemoteFlowSource` taint engines.
-  - Compares raw standalone function recall vs framework-annotated recall to measure scanner reliance on framework harnesses.
-
----
-
-## 3. Feature 011: Advanced Sanitizer & Defensive Guard Matrix
-* **Goal**: Systematically evaluate scanner false-positive resistance against modern defensive coding idioms.
-* **Key Components**:
-  - Matrix of defensive styles: Regex allowlists, type coercions (`int()`, `Number()`), cryptographic hashing, path canonicalization, allowlist dictionaries, and early-exit branching guards.
-  - Evaluates whether scanners track state sanitization or blindly alert at danger sinks.
-
----
-
-## 4. Feature 012: Interactive HTML Benchmark Dashboard Generator
-* **Goal**: Provide a lightweight, zero-dependency CLI command (`python tools/generate_dashboard.py`) to turn SARIF evaluations into interactive HTML dashboards.
-* **Key Components**:
-  - Precision-Recall tradeoff curves across all evaluated scanners.
-  - Interactive depth-degradation charts (Single-Function vs Interprocedural vs Cross-File).
-  - MITRE ATT&CK and ATLAS adversarial technique heatmaps.
+  - Scheduled nightly scanner runs (CodeQL, Semgrep, Bandit, Gosec, Flowscope).
+  - Automated deployment of benchmark dashboards to GitHub Pages.
+  - Markdown badge generator for repository READMEs (Precision, Recall, F1, Depth Resilience).
