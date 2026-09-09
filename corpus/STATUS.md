@@ -28,3 +28,11 @@ zig: depth complete (2026-09-07)
 c: depth complete (2026-09-07)
 cpp: depth complete (2026-09-08)
 javascript: depth complete (2026-09-08)
+
+<!-- framework-mirror rollout (specs/010-framework-mirrors) -->
+
+python-flask: complete (2026-09-09)
+javascript-express: complete (2026-09-09)
+java-spring: complete (2026-09-09)
+go-gin: complete (2026-09-09)
+

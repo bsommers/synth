@@ -1,0 +1,80 @@
+"""Contract test: Framework-Annotated Corpus Mirrors (specs/010-framework-mirrors).
+
+Validates that web framework entrypoint mirrors (Python Flask, JavaScript Express,
+Java Spring Boot, and Go Gin) meet synthetic corpus standards, carry genuine framework
+annotations, and produce deterministic, self-consistent ground truth SARIF v2.1.0.
+"""
+import json
+from pathlib import Path
+import pytest
+
+from tools.evaluate_scanner import evaluate_scanner
+from tools.generate_gold import generate_gold, validate_sarif_structure
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+TAXONOMY_PATH = REPO_ROOT / "corpus" / "TAXONOMY.md"
+
+FRAMEWORK_MIRRORS = {
+    "python-flask": {
+        "classes": 10,
+        "findings": 32,
+        "required_annotation": "@app.route",
+        "sha256": "aa63a8ec37406010850de21ca3464886eeb232b3aadd49ff99ce6dde87b5d306",
+    },
+    "javascript-express": {
+        "classes": 10,
+        "findings": 32,
+        "required_annotation": "express",
+        "sha256": "4aaad2834bee1e0ae92a5e97436e062154cd8e532760013cb795ba78f7e5e002",
+    },
+    "java-spring": {
+        "classes": 10,
+        "findings": 32,
+        "required_annotation": "@RestController",
+        "sha256": "59042003bce45cc34ea0a180083462bc10a37a152b230be1abc3801f267ebb21",
+    },
+    "go-gin": {
+        "classes": 10,
+        "findings": 32,
+        "required_annotation": "gin.Context",
+        "sha256": "3717b786dd4385ecad5488cd7973b3879b4e012d07fc9dfb724c9307df0b8536",
+    },
+}
+
+
+@pytest.mark.parametrize("mirror_name,expected", sorted(FRAMEWORK_MIRRORS.items()))
+def test_framework_mirror_self_consistency(mirror_name, expected):
+    """Verifies that framework mirror SARIF generation is valid SARIF v2.1.0 and 100% self-consistent."""
+    root_dir = REPO_ROOT / "corpus" / mirror_name
+    assert root_dir.exists(), f"Framework mirror directory missing: {root_dir}"
+
+    result = generate_gold(str(root_dir), needs_3rd_variant={"CWE-078", "CWE-079", "CWE-089"})
+    assert result["classes_found"] == expected["classes"]
+    assert result["findings_written"] == expected["findings"]
+
+    gold_path = root_dir / "gold.sarif.json"
+    doc = json.loads(gold_path.read_text(encoding="utf-8"))
+    validate_sarif_structure(doc)
+
+    eval_result = evaluate_scanner(str(gold_path), str(gold_path))
+    metrics = eval_result["metrics"]
+    assert metrics["Precision"] == 1.0
+    assert metrics["Recall"] == 1.0
+    assert metrics["False_Positives"] == 0
+    assert metrics["False_Negatives"] == 0
+    assert metrics["True_Positives"] == expected["findings"]
+
+
+@pytest.mark.parametrize("mirror_name,expected", sorted(FRAMEWORK_MIRRORS.items()))
+def test_framework_mirror_contains_framework_annotations(mirror_name, expected):
+    """Verifies that every sample in the framework mirror contains the required framework decorators/types."""
+    root_dir = REPO_ROOT / "corpus" / mirror_name
+    required = expected["required_annotation"]
+    
+    for sample in root_dir.glob("cwe-*/*.*"):
+        if sample.name == "gold.sarif.json" or sample.is_dir():
+            continue
+        text = sample.read_text(encoding="utf-8")
+        assert required in text, (
+            f"{sample}: missing expected framework annotation '{required}'"
+        )
