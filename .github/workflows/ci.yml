@@ -56,3 +56,4 @@ jobs:
           python tools/recall_by_shape.py --help
           python tools/score_codeflows.py --help
           python tools/technique_mapping.py --help
+          python tools/generate_dashboard.py --help
