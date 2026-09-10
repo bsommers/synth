@@ -73,6 +73,16 @@ sample demonstrating sound dynamic property access or object manipulation (using
 `Map`, key allowlists, or defensive `hasOwnProperty` checks), penalizing scanners that flag dynamic
 object manipulation by name or syntax alone.
 
+**Safe-API discipline rule** (C# only, `specs/013-csharp-corpus/data-model.md`): C# operates in the
+managed .NET CLR with strongly-typed memory and modern compiler-driven APIs. Linters and AST pattern
+scanners often flag syntactic constructs like string interpolation `$"..."` or process invocations
+regardless of whether parameters are safely escaped or bounded. A class flagged
+`requires_csharp_safe_api_negative = yes` MUST additionally include at least one negative sample
+demonstrating sound API usage (using `FromSqlInterpolated` parameterized `FormattableString`,
+`ProcessStartInfo.ArgumentList` with `UseShellExecute = false`, `Path.GetFullPath` prefix canonicalization,
+`System.Text.Json` typed deserialization, and bounded `Regex` with timeouts), penalizing scanners that
+flag safe APIs by name or naive syntax alone.
+
 **Flow-bearing rule** (all languages, `specs/005-interprocedural-depth/data-model.md`): a class
 flagged `is_flow_bearing = true` is one whose flaw is an **untrusted source reaching a dangerous
 sink**. Only these classes are eligible for *depth samples* — inter-procedural and cross-file
@@ -95,7 +105,7 @@ untrusted source to a filesystem sink, and the missing extension check sits on t
 **Depth-sample coverage** (`specs/005-interprocedural-depth/`, `specs/006-depth-all-languages/`): a
 class is eligible for depth samples in a given language when it is both applicable to that language
 and `is_flow_bearing`. Eligibility is therefore *derived* from the columns above, never recorded
-separately — Java 10 classes, Go 10, Python 9 (no CWE-190), Javascript 9 (no CWE-190), Rust 12, Zig 12,
+separately — Java 10 classes, Go 10, C# 10, Python 9 (no CWE-190), Javascript 9 (no CWE-190), Rust 12, Zig 12,
 C 12, Cpp 12 (Rust/Zig/C/Cpp add CWE-787 and CWE-125). Three of these are **operator sinks**, where the
 dangerous operation is a language operator rather than a library call: CWE-787 and CWE-125 (an unchecked
 indexed access) and CWE-190 (an overflowing arithmetic expression). They are the corpus's sharpest
@@ -103,45 +113,45 @@ depth samples, because a name-based scanner has nothing to match on — `reading
 textually identical to every safe array write in the program, so a scanner either follows the flow or
 scores zero.
 
-| CWE | Slug | Name | Java | Go | Python | Rust | Zig | C | Cpp | Javascript | needs_3rd_variant | is_flow_bearing | requires_unsafe_boundary_negative (Rust) | requires_safety_boundary_negative (Zig) | requires_dangerous_function_negative (C) | requires_raii_discipline_negative (Cpp) | requires_js_prototype_discipline_negative (JS) | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CWE-787 | out-of-bounds-write | Out-of-bounds Write | omitted | omitted | omitted | yes | yes | yes | yes | omitted | no | true | yes | yes | yes | yes | no | Java/Go/Python/JS: no idiomatic equivalent in memory-managed runtimes. Rust: included via `unsafe` raw-pointer writes past bounds. Zig: included via `@setRuntimeSafety(false)` disabling bounds checking around a slice/pointer write. C: included as the canonical setting for this class, with the two shapes deliberately split across variants — an unchecked indexed write (no flaggable call) and an unbounded `strcpy` into an undersized destination (flaggable by name), which is what keeps CWE-119 subsumed rather than separate. C++: unchecked buffer indexing and pointer arithmetic vs sound RAII buffer wrapper with bounds enforcement. |
-| CWE-079 | cross-site-scripting | Cross-Site Scripting | yes | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | no | no | yes | C/C++: uses correctly-bounded formatting/escaping so the flaw is unambiguously the missing escaping, never an incidental buffer issue. JS: template and DOM XSS vs entity-encoded / safe textContent negative. |
-| CWE-089 | sql-injection | SQL Injection | yes | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | no | no | no | C/C++: same parameterized/escaping discipline as other languages. |
-| CWE-416 | use-after-free | Use After Free | omitted | omitted | omitted | yes | yes | yes | yes | omitted | no | **false** | yes | **no** | **no** | **yes** | no | Java/Go/Python/JS: garbage-collected; class doesn't apply. Rust: `unsafe` `Box::into_raw`/`from_raw` reuse — needs an Unsafe-Boundary Negative since raw-pointer access requires `unsafe`. Zig: ordinary `allocator.destroy`/`free` then dereference — no safety toggle involved, so no boundary sample. C: `free(p)` then `*p` — reaches Zig's same `no` for a **different reason**: the only call involved is `free`, which no banned-function list contains and no scanner could flag wholesale. C++: included via raw `delete` or dangling reference dereference; flagged **`yes`** for RAII discipline because `std::unique_ptr` and Rule-of-5 encapsulation provide deterministic lifetime management distinguishing sound resource management from lifetime bugs. |
-| CWE-078 | os-command-injection | OS Command Injection | yes | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | **yes** | no | no | C is the **only** language flagging this class for boundary discipline (`system` banned-by-name). C++/JS use argument arrays or child_process encapsulation. |
-| CWE-020 | improper-input-validation | Improper Input Validation | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | yes | JS: unanchored regex vs prototype-less safe dictionary schema validator. |
-| CWE-125 | out-of-bounds-read | Out-of-bounds Read | omitted | omitted | omitted | yes | yes | yes | yes | omitted | no | true | yes | yes | yes | yes | no | Java/Go/Python/JS: bounds-checked collections throw/panic/undefined. Rust: `unsafe` raw-pointer read past bounds. Zig: `@setRuntimeSafety(false)` around a read. C: unchecked indexed read and `memcpy`/`strlen` past bounds. C++: raw buffer index / unchecked view read vs RAII container with bounds validation. |
-| CWE-022 | path-traversal | Path Traversal | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | yes | C/C++: unvalidated concatenated filesystem path without canonicalization. JS: unvalidated path vs prototype-safe allowlist dictionary. |
-| CWE-352 | csrf | Cross-Site Request Forgery | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no |  |
-| CWE-434 | unrestricted-file-upload | Unrestricted Upload of File with Dangerous Type | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | no |  |
-| CWE-862 | missing-authorization | Missing Authorization | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no |  |
-| CWE-476 | null-pointer-dereference | NULL Pointer Dereference | yes | yes | omitted | yes | yes | yes | yes | omitted | no | **false** | yes | yes | **no** | **yes** | no | Python/JS: not a canonical SAST-rule target (runtime TypeError/AttributeError). Rust: `unsafe` raw-pointer null dereference. Zig: `@setRuntimeSafety(false)` around a `.?` unwrap. C: unchecked `malloc` dereference (flagged `no`). C++: unchecked raw pointer / `dynamic_cast` dereference; flagged **`yes`** because RAII smart pointers and nullable wrappers enforce checked access. |
-| CWE-287 | improper-authentication | Improper Authentication | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no |  |
-| CWE-190 | integer-overflow | Integer Overflow or Wraparound | yes | yes | omitted | yes | yes | yes | yes | omitted | no | true | no | **no** | no | no | no | Python/JS: arbitrary-precision ints / double precision floats. Rust: release-mode default wraparound. Zig: wrapping operators (`+%`/`*%`). C/C++: unsigned allocation-size wraparound with defined behavior. |
-| CWE-502 | deserialization-of-untrusted-data | Deserialization of Untrusted Data | yes | yes | yes | yes | yes | yes | yes | yes | no | true | yes | yes | yes | yes | yes | Rust: `unsafe` transmute. Zig: `@ptrCast`/`@alignCast`. C: `memcpy` into struct. C++: raw memory reinterpretation vs RAII-managed deserializer with strict bounds checking. JS: node-serialize / unchecked prototype pollution vs safe recursive merge with prototype protection. |
-| CWE-077 | command-injection-general | Command Injection (general) | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | — | Subsumed by CWE-078's OS-command-injection samples in this corpus, for every language; not duplicated separately. |
-| CWE-119 | memory-buffer-bounds | Improper Restriction of Operations within Memory Buffer Bounds | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | — | Parent category of CWE-787/CWE-125. Subsumed by CWE-787/125. |
-| CWE-798 | hardcoded-credentials | Use of Hard-coded Credentials | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no |  |
-| CWE-918 | ssrf | Server-Side Request Forgery | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | no |  |
-| CWE-306 | missing-authentication-critical-function | Missing Authentication for Critical Function | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no |  |
-| CWE-362 | race-condition | Race Condition (Concurrent Execution, Improper Synchronization) | yes | yes | omitted | yes | yes | yes | yes | omitted | no | **false** | yes | **no** | **no** | no | no | Python/JS: single-threaded event loop. Rust: `unsafe` `static mut`. Zig/C: shared memory across threads. C++: shared state across `std::thread` without `std::mutex` synchronization. |
-| CWE-269 | improper-privilege-management | Improper Privilege Management | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no |  |
-| CWE-094 | code-injection | Code Injection | yes | yes | yes | yes | yes | yes | yes | yes | no | true | yes | yes | **no** | no | yes | Rust: `unsafe` fn pointer. Zig: `@ptrFromInt`. C/C++: function pointer cast / invocation from untrusted offset. JS: eval/Function vs safe prototype-less dispatch dictionary. |
-| CWE-863 | incorrect-authorization | Incorrect Authorization | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no |  |
-| CWE-276 | incorrect-default-permissions | Incorrect Default Permissions | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no |  |
+| CWE | Slug | Name | Java | Go | Python | Rust | Zig | C | Cpp | Javascript | Csharp | needs_3rd_variant | is_flow_bearing | requires_unsafe_boundary_negative (Rust) | requires_safety_boundary_negative (Zig) | requires_dangerous_function_negative (C) | requires_raii_discipline_negative (Cpp) | requires_js_prototype_discipline_negative (JS) | requires_csharp_safe_api_negative (C#) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| CWE-787 | out-of-bounds-write | Out-of-bounds Write | omitted | omitted | omitted | yes | yes | yes | yes | omitted | omitted | no | true | yes | yes | yes | yes | no | no | Java/Go/Python/JS/C#: no idiomatic equivalent in memory-managed runtimes. Rust: included via `unsafe` raw-pointer writes past bounds. Zig: included via `@setRuntimeSafety(false)` disabling bounds checking around a slice/pointer write. C: included as the canonical setting for this class. C++: unchecked buffer indexing vs RAII buffer wrapper. |
+| CWE-079 | cross-site-scripting | Cross-Site Scripting | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | no | no | yes | no | C/C++: bounded formatting. JS: DOM/template XSS. C#: HTML injection vs HtmlEncoder.Default.Encode. |
+| CWE-089 | sql-injection | SQL Injection | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | no | no | no | yes | C#: SqlCommand raw concatenation vs FromSqlInterpolated FormattableString. |
+| CWE-416 | use-after-free | Use After Free | omitted | omitted | omitted | yes | yes | yes | yes | omitted | omitted | no | **false** | yes | **no** | **no** | **yes** | no | no | Managed GC runtimes: class doesn't apply. |
+| CWE-078 | os-command-injection | OS Command Injection | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | true | no | no | **yes** | no | no | yes | C#: Process.Start with string concatenation vs ProcessStartInfo.ArgumentList. |
+| CWE-020 | improper-input-validation | Improper Input Validation | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | yes | yes | C#: unanchored regex without timeout vs bounded Regex with TimeSpan timeout. |
+| CWE-125 | out-of-bounds-read | Out-of-bounds Read | omitted | omitted | omitted | yes | yes | yes | yes | omitted | omitted | no | true | yes | yes | yes | yes | no | no | Managed runtimes bounds-checked. |
+| CWE-022 | path-traversal | Path Traversal | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | yes | yes | C#: Path.Combine traversal vs Path.GetFullPath prefix canonicalization. |
+| CWE-352 | csrf | Cross-Site Request Forgery | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no | C#: missing ValidateAntiForgeryToken. |
+| CWE-434 | unrestricted-file-upload | Unrestricted Upload of File with Dangerous Type | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | no | no | C#: IFormFile missing extension validation. |
+| CWE-862 | missing-authorization | Missing Authorization | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no | C#: missing Authorize attribute. |
+| CWE-476 | null-pointer-dereference | NULL Pointer Dereference | yes | yes | omitted | yes | yes | yes | yes | omitted | yes | no | **false** | yes | yes | **no** | **yes** | no | no | C#: NullReferenceException on unchecked nullable object. |
+| CWE-287 | improper-authentication | Improper Authentication | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no |  |
+| CWE-190 | integer-overflow | Integer Overflow or Wraparound | yes | yes | omitted | yes | yes | yes | yes | omitted | yes | no | true | no | **no** | no | no | no | no | C#: unchecked arithmetic wraparound. |
+| CWE-502 | deserialization-of-untrusted-data | Deserialization of Untrusted Data | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | yes | yes | yes | yes | yes | yes | C#: BinaryFormatter vs System.Text.Json typed deserialization. |
+| CWE-077 | command-injection-general | Command Injection (general) | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | — | — | Subsumed by CWE-078. |
+| CWE-119 | memory-buffer-bounds | Improper Restriction of Operations within Memory Buffer Bounds | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | — | — | Subsumed by CWE-787/125. |
+| CWE-798 | hardcoded-credentials | Use of Hard-coded Credentials | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no |  |
+| CWE-918 | ssrf | Server-Side Request Forgery | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | no | no | C#: HttpClient unvalidated URL request. |
+| CWE-306 | missing-authentication-critical-function | Missing Authentication for Critical Function | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no |  |
+| CWE-362 | race-condition | Race Condition (Concurrent Execution, Improper Synchronization) | yes | yes | omitted | yes | yes | yes | yes | omitted | yes | no | **false** | yes | **no** | **no** | no | no | no | C#: unsynchronized shared state across Task threads. |
+| CWE-269 | improper-privilege-management | Improper Privilege Management | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no |  |
+| CWE-094 | code-injection | Code Injection | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | yes | yes | **no** | no | yes | no | C#: CSharpScript.EvaluateAsync untrusted code execution. |
+| CWE-863 | incorrect-authorization | Incorrect Authorization | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no |  |
+| CWE-276 | incorrect-default-permissions | Incorrect Default Permissions | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no |  |
 
-**Totals**: Java 20 applicable classes, Go 20, Python 17, Rust 23, Zig 23, C 23, Cpp 23, **Javascript 17** (183 total
-across eight languages). Three CWEs are flagged `needs_3rd_variant: yes` — CWE-079, CWE-089, CWE-078
-— each applicable in all eight languages.
+**Totals**: Java 20 applicable classes, Go 20, Python 17, Rust 23, Zig 23, C 23, Cpp 23, Javascript 17, **Csharp 20** (203 total
+across nine languages). Three CWEs are flagged `needs_3rd_variant: yes` — CWE-079, CWE-089, CWE-078
+— each applicable in all nine languages.
 
-The five per-language boundary sets reflect each language's distinct safety model:
+The six per-language boundary sets reflect each language's distinct safety model:
 
-| | Rust (`unsafe` keyword) | Zig (`@setRuntimeSafety`) | C (banned function) | C++ (RAII encapsulation) | JavaScript (Prototype discipline) |
-|---|---|---|---|---|---|
-| **Classes flagged** | CWE-787, 125, 416, 476, 362, 502, 094 | CWE-787, 125, 476, 502, 094 | CWE-787, 125, 502, **078** | CWE-787, 125, 416, 476, 502 | CWE-020, 022, 079, 094, 502 |
-| **Size** | 7 | 5 | **4** | **5** | **5** |
+| | Rust (`unsafe` keyword) | Zig (`@setRuntimeSafety`) | C (banned function) | C++ (RAII encapsulation) | JavaScript (Prototype discipline) | C# (Safe API discipline) |
+|---|---|---|---|---|---|---|
+| **Classes flagged** | CWE-787, 125, 416, 476, 362, 502, 094 | CWE-787, 125, 476, 502, 094 | CWE-787, 125, 502, **078** | CWE-787, 125, 416, 476, 502 | CWE-020, 022, 079, 094, 502 | CWE-020, 022, 078, 089, 502 |
+| **Size** | 7 | 5 | **4** | **5** | **5** | **5** |
 
-JavaScript's set comprises {CWE-020, CWE-022, CWE-079, CWE-094, CWE-502}, directly penalizing linters and scanners
-that flag dynamic object manipulation, property access, or template rendering without analyzing prototype isolation.
+C#'s set comprises {CWE-020, CWE-022, CWE-078, CWE-089, CWE-502}, directly penalizing linters and scanners
+that flag string interpolation, process launching, path joins, or deserialization calls without checking safe API usage.
 

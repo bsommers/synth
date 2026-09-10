@@ -19,6 +19,7 @@ edition), scoped per language. As of the last update to this page:
 | C | 23 of 25 | Full CWE coverage across banned/dangerous function discipline |
 | C++ | 23 of 25 | Full CWE coverage across RAII / smart pointer discipline |
 | JavaScript | 17 of 25 | Web/Node.js coverage across prototype mutation discipline |
+| C# | 20 of 25 | 5 memory-corruption CWEs omitted; safe API / parameterization discipline |
 
 ### Companion Framework Mirrors & Defensive Suites
 - **Framework Entrypoint Mirrors**: `python-flask` (10 classes), `javascript-express` (10 classes), `java-spring` (10 classes), `go-gin` (10 classes).

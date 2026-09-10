@@ -27,7 +27,7 @@ from tools.recall_by_shape import recall_by_shape, shape_of_uri  # noqa: E402
 from tools.score_codeflows import score_codeflows  # noqa: E402
 from tools.technique_mapping import load_technique_mapping  # noqa: E402
 
-ALL_LANGUAGES = ["java", "go", "python", "rust", "zig", "c", "cpp", "javascript"]
+ALL_LANGUAGES = ["java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp"]
 TECHNIQUE_MAPPING_PATH = REPO_ROOT / "corpus" / "TECHNIQUE_MAPPING.md"
 
 
@@ -614,7 +614,7 @@ def main() -> int:
     parser.add_argument(
         "--corpus-summary",
         action="store_true",
-        help="Generate a dashboard summarizing all 8 languages across the Synth corpus",
+        help="Generate a dashboard summarizing all 9 languages across the Synth corpus",
     )
     parser.add_argument(
         "--output",

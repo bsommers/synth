@@ -6,7 +6,7 @@
 #   ./run_dashboard.sh [preset | options]
 #
 # Presets:
-#   corpus      Generate 8-language corpus baseline dashboard (dashboard_corpus.html)
+#   corpus      Generate 9-language corpus baseline dashboard (dashboard_corpus.html)
 #   python      Generate multi-scanner Python comparison dashboard (dashboard_python.html)
 #   go          Generate Go comparison dashboard (dashboard_go.html)
 #   java        Generate Java comparison dashboard (dashboard_java.html)
@@ -66,7 +66,7 @@ Usage:
   $0 [command]
 
 Available Commands:
-  corpus       Generate full 8-language corpus baseline dashboard
+  corpus       Generate full 9-language corpus baseline dashboard
                  -> dashboard_corpus.html
   python       Generate Python comparison dashboard (Flowscope, Bandit, Semgrep, CodeQL)
                  -> dashboard_python.html

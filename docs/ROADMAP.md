@@ -42,13 +42,13 @@ This document outlines the planned future evolutionary phases for Synth, expandi
 
 ---
 
-## 5. Feature 013: C# / .NET Synthetic Vulnerability Corpus (Active)
+## 5. Feature 013: C# / .NET Synthetic Vulnerability Corpus (✅ Complete - 2026-09-09)
 * **Goal**: Expand Synth to the C# and modern .NET ecosystem (`corpus/csharp/`).
-* **Key Vulnerability & Discipline Vectors**:
-  - Comprehensive CWE Top 25 coverage adapted to .NET runtime semantics: SQL/LINQ injection (`CWE-089`), Command Injection (`CWE-078`), Path Traversal (`CWE-022`), SSRF (`CWE-918`), Insecure Deserialization (`CWE-502`), Hardcoded Credentials (`CWE-798`), Cryptographic Weaknesses (`CWE-327`), and Memory Corruption in `unsafe` contexts (`CWE-787`, `CWE-125`).
-  - **Language-Specific Discipline Axis**: .NET Safe Construction & Unsafe Pointer Discipline — distinguishing safe managed `Span<T>`/`ReadOnlySpan<T>` and parameterized LINQ/EF Core queries from raw pointer manipulation and unparameterized raw SQL (`FromSqlRaw`).
-  - Multi-layer depth shapes: Single-Function, Interprocedural async/await methods, and Cross-File namespace/class imports.
-  - Deterministic gold SARIF generation and contract testing.
+* **Deliverables**:
+  - Full CWE Top 25 coverage adapted to .NET runtime semantics across 20 applicable classes (57 gold findings).
+  - Safe API & Parameterization false-positive discipline axis (`tests/contract/test_csharp_discipline.py`) testing SQL parameterization, safe process invocation, path root validation, type-safe JSON deserialization, and regex timeouts.
+  - Multi-layer depth shapes: 10 interprocedural flow pairs (`vuln_interproc_1.cs`) and 4 cross-file multi-class groups (`vuln_crossfile_1/`) with 100% flow fidelity.
+  - Pinned gold standard SARIF generation (`corpus/csharp/gold.sarif.json`) and self-consistency contracts.
 
 ---
 

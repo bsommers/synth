@@ -15,6 +15,7 @@ zig: complete (2026-09-05)
 c: complete (2026-09-06)
 cpp: complete (2026-09-08)
 javascript: complete (2026-09-08)
+csharp: complete (2026-09-09)
 
 <!-- depth-sample rollout (specs/005-interprocedural-depth), tracked separately from language
      completion above: a language is "complete" once its classes are covered, and gains depth
@@ -28,6 +29,7 @@ zig: depth complete (2026-09-07)
 c: depth complete (2026-09-07)
 cpp: depth complete (2026-09-08)
 javascript: depth complete (2026-09-08)
+csharp: depth complete (2026-09-09)
 
 <!-- framework-mirror rollout (specs/010-framework-mirrors) -->
 

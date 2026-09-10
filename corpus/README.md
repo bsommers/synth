@@ -1,7 +1,7 @@
 # Synthetic Vulnerability Corpus
 
 A synthetic, gold-annotated vulnerability corpus for benchmarking SAST/security scanners —
-Java, Go, Python, Rust, Zig, C, C++, and JavaScript, plus companion framework mirrors and
+Java, Go, Python, Rust, Zig, C, C++, JavaScript, and C#, plus companion framework mirrors and
 sanitizer suites, per the project [constitution](../.specify/memory/constitution.md)'s language-rollout rule.
 
 This is a quick reference. For the full guide to adding/editing samples, see
@@ -43,13 +43,14 @@ anything. A `vuln_crossfile_N/` group is **one** logical sample carrying **one**
 the sink — not one finding per file. Depth samples are a separate category from vulnerable variants
 and do **not** count toward a class's `needs_3rd_variant` requirement. Only classes whose flaw is a
 data flow get them; a missing check or a hardcoded constant has no source-to-sink path to lengthen.
-All eight languages now carry depth samples.
+All nine languages now carry depth samples.
 
 - [`TAXONOMY.md`](./TAXONOMY.md) — the pinned CWE Top 25 edition, per-language applicability,
   which classes require a 3rd variant, and which classes require an additional negative sample at
   the point where that language's *own* cheap-heuristic false positives live: Rust's
   Unsafe-Boundary Negative Sample, Zig's Safety-Boundary Negative Sample, C's Dangerous-Function
-  Negative Sample, C++'s RAII Discipline Sample, and JavaScript's Object Prototype Discipline Sample.
+  Negative Sample, C++'s RAII Discipline Sample, JavaScript's Object Prototype Discipline Sample,
+  and C#'s Safe API / Parameterization Discipline Sample.
 - [`STATUS.md`](./STATUS.md) — append-only rollout completion record (which languages are done).
 
 ## Validating a language corpus
