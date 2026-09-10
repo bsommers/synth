@@ -58,6 +58,14 @@ for lang in python go java; do
     remap semgrep "$lang" "$OUT/semgrep-$lang.raw.json"
 done
 
+# csharp uses p/csharp rather than p/security-audit: the cached p/security-audit pack pulls in
+# no C#-specific rules at all (verified empirically — 0 findings, only <multilang>/json rules
+# matched), while p/csharp brings 27 real C# rules.
+echo "==> semgrep (csharp, via p/csharp)"
+"$VENV/bin/semgrep" scan --config=p/csharp --sarif \
+    --output="$OUT/semgrep-csharp.raw.json" --quiet "corpus/csharp" 2>/dev/null || true
+remap semgrep csharp "$OUT/semgrep-csharp.raw.json"
+
 echo "==> bandit (python)"
 "$VENV/bin/bandit" -r corpus/python -f json -o "$OUT/bandit-python.raw.json" -q 2>/dev/null || true
 remap bandit python "$OUT/bandit-python.raw.json"
@@ -113,11 +121,20 @@ if [[ -x "$CODEQL" ]]; then
     "$CODEQL" database create "$OUT/codeql-db-python" --language=python --source-root=corpus/python --overwrite --quiet 2>/dev/null || true
     "$CODEQL" database analyze "$OUT/codeql-db-python" python-security-extended.qls --format=sarif-latest --output="$OUT/codeql-python.raw.sarif.json" --threads=0 --quiet 2>/dev/null || true
     remap codeql python "$OUT/codeql-python.raw.sarif.json"
+
+    # build-mode=none works for C# without a system dotnet install — the bundled CodeQL CLI
+    # downloads its own portable .NET SDK on first use. But with no NuGet feed reachable and no
+    # real build, most of the security-and-quality suite's taint queries need type resolution
+    # they can't get; only its build-independent code-quality queries fire (see
+    # docs/SCANNER_COMPARISON.md).
+    "$CODEQL" database create "$OUT/codeql-db-csharp" --language=csharp --source-root=corpus/csharp --build-mode=none --overwrite --quiet 2>/dev/null || true
+    "$CODEQL" database analyze "$OUT/codeql-db-csharp" csharp-security-and-quality.qls --format=sarif-latest --output="$OUT/codeql-csharp.raw.sarif.json" --threads=0 --quiet 2>/dev/null || true
+    remap codeql csharp "$OUT/codeql-csharp.raw.sarif.json"
 fi
 
 echo
 echo "================ results ================"
-for pair in "semgrep python" "semgrep go" "semgrep java" "bandit python" "flawfinder c" "gosec go" "codeql c" "codeql cpp" "codeql java" "codeql python"; do
+for pair in "semgrep python" "semgrep go" "semgrep java" "semgrep csharp" "bandit python" "flawfinder c" "gosec go" "codeql c" "codeql cpp" "codeql java" "codeql python" "codeql csharp"; do
     report $pair
 done
 echo

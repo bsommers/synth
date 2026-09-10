@@ -6,20 +6,22 @@ fixtures. See [GLOSSARY](./GLOSSARY.md) for any unfamiliar terms.
 
 ## Setup
 
-Four scanners, installed fresh (none are a dependency of this project). To reproduce everything in
+Scanners are installed fresh (none are a dependency of this project). To reproduce everything in
 this document:
 
 ```bash
 ./scripts/setup_scanners.sh   # installs pinned versions into .scanners/ (gitignored)
-./scripts/run_scanners.sh     # runs all six scanner/language pairs and prints these tables
+./scripts/run_scanners.sh     # runs every scanner/language pair and prints these tables
 ```
 
 | Scanner | Version | Language(s) | Native SARIF? |
 |---|---|---|---|
 | [Semgrep](https://semgrep.dev/) (`p/security-audit` ruleset) | 1.176.0 | Java, Go, Python | Yes |
+| [Semgrep](https://semgrep.dev/) (`p/csharp` ruleset) | 1.176.1 | C# | Yes — `p/security-audit` as cached here carries no C#-specific rules at all (verified: 0 findings, only the pack's `<multilang>`/`json` rules matched); `p/csharp` brings 27 real C# rules |
 | [Bandit](https://bandit.readthedocs.io/) | 1.9.4 | Python | No — this version's `-f` flag has no `sarif` choice; converted from its native JSON using `issue_cwe.id` |
 | [gosec](https://github.com/securego/gosec) | latest | Go | Yes |
 | [flawfinder](https://dwheeler.com/flawfinder/) | 2.0.20 | C | Yes (`--sarif`) |
+| [CodeQL](https://codeql.github.com/) (`*-security-and-quality.qls`) | 2.26.4 | C, C++, Java, Python, C# | Yes |
 
 ## Required step: explicit rule-ID → CWE remapping
 
@@ -53,6 +55,20 @@ variants. Scanning worked once each file was copied into its own subdirectory fo
 is a real, load-bearing limitation of one specific tool's directory model — worth knowing before
 you point your own `gosec` install at this repo directly.
 
+## Another: CodeQL's C# extraction needs a real build to find anything security-relevant
+
+`codeql database create --language=csharp --build-mode=none` against `corpus/csharp/`'s standalone
+`.cs` files (no `.csproj`, no NuGet feed reachable from this machine) succeeds and extracts all 104
+files — CodeQL bundles its own portable .NET SDK, so this works even with no system `dotnet`
+installed. But `csharp-security-and-quality.qls` then returns exactly 16 results, and **every one of
+them** is a build-independent code-quality rule (`cs/path-combine`, `cs/static-field-written-by-
+instance`, `cs/dereferenced-value-is-always-null`, `cs/call-to-obsolete-method`) — none of its actual
+taint-tracking security queries (SQL injection, XSS, command injection, …) produced a single result.
+Those queries need real type resolution, which `build-mode=none` cannot give them without dependency
+assemblies. This is a limitation of running CodeQL without a build, not a corpus defect — the
+resulting near-zero recall (below) should be read as "CodeQL wasn't really able to run its security
+analysis here" rather than "CodeQL found few C# bugs."
+
 ## Results
 
 **Original run** (before depth samples existed; ground truth 37 Python / 43 Go / 43 Java):
@@ -75,6 +91,17 @@ you point your own `gosec` install at this repo directly.
 | gosec | Go | 9 | 11 | 48 | 0.450 | 0.158 | 0.234 |
 | Semgrep | Java | 8 | 2 | 49 | 0.800 | 0.140 | 0.239 |
 | flawfinder | C | 5 | 21 | 60 | 0.192 | 0.077 | 0.110 |
+
+**C# run** (ground truth 57 — Feature 013):
+
+| Scanner | Language | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|
+| Semgrep (`p/csharp`) | C# | 9 | 4 | 48 | 0.692 | 0.158 | 0.257 |
+| CodeQL (`csharp-security-and-quality.qls`, `build-mode=none`) | C# | 1 | 0 | 56 | 1.000 | 0.018 | 0.035 |
+
+CodeQL's precision-1.000-recall-0.018 line is the tell for the extraction limitation described
+above: its lone true positive is one of the 16 code-quality-only findings that happened to land on
+a real gold sink, not a security query catching a real flow.
 
 Aggregate recall falls for most tools simply because the ground truth grew by samples they cannot
 reach. The per-shape breakdown below is what actually says why.
@@ -133,6 +160,7 @@ That is the sharpest form of the measurement, and it changes the conclusion:
 | flawfinder 2.0.20 | C | CWE-078 | 3/3 = 1.000 | **1/1 = 1.000** | **1/1 = 1.000** |
 | Semgrep 1.176.1 | Java | CWE-089, 094, 276, 502 | 6/9 = 0.667 | 2/3 = 0.667 | **0/1 = 0.000** |
 | Semgrep 1.176.1 | Go | CWE-089 | 2/3 = 0.667 | **0/1 = 0.000** | **0/1 = 0.000** |
+| Semgrep (`p/csharp`) | C# | CWE-022, 089, 502 | 6/7 = 0.857 | 2/3 = 0.667 | 1/2 = 0.500 |
 
 **There are two distinct behaviours here, and separating them is what the depth samples are for.**
 
