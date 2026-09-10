@@ -40,7 +40,7 @@ jobs:
 
       - name: Verify deterministic gold SARIF generation
         run: |
-          for lang in java go python rust zig c cpp javascript; do
+          for lang in java go python rust zig c cpp javascript csharp; do
             python tools/generate_gold.py --language "$lang"
           done
           git diff --exit-code corpus/
