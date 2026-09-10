@@ -33,7 +33,11 @@ python tools/technique_mapping.py --validate
 # Generate HTML benchmark dashboard
 ./run_dashboard.sh corpus          # Full 9-language corpus summary
 ./run_dashboard.sh python          # Python multi-scanner comparison
-./run_dashboard.sh all             # All dashboards
+# Generate badges (SVG, Shields.io JSON, Markdown)
+python tools/generate_badges.py --corpus-dir corpus --scanners-dir .scanners/out --output-dir site/badges
+
+# Package full static site bundle for GitHub Pages
+./scripts/build_site.sh --output-dir site
 ```
 
 ## Architectural Contracts & Invariants
@@ -55,8 +59,31 @@ python tools/technique_mapping.py --validate
    - Python: Path sanitized depth discipline (`tests/contract/test_python_path_sanitized_discipline.py`)
    - C#: Safe API / Parameterization discipline (`tests/contract/test_csharp_discipline.py`)
 
+## Subagent Model Selection & Efficiency Guidelines
+
+- **Cheaper Models Preference**: Use cheaper / faster models (such as `flash`, `flash_lite`, Haiku) wherever possible for subagents performing mechanical, templated, repetitive, file-reading, or well-specified tasks that do not require deep architectural planning.
+- **Model Escalation**: Reserve high-tier models (`pro`, Sonnet, Opus) strictly for complex architectural design, ambiguous refactoring, or high-risk multi-step reasoning.
+
+## Git Remotes & Daily Workflow
+
+- **Upstream Authoritative**: `https://github.com/bsommers/synth.git` (`upstream`)
+- **Organization Origin**: `https://github.com/nonontic/synth.git` (`origin`)
+
+### Daily Workflow
+
+Once configured, your workflow on this machine is simple:
+
+- **Pull authoritative updates from bsommers**:
+  ```bash
+  git pull upstream master
+  ```
+- **Push updates to nonontic**:
+  ```bash
+  git push origin master
+  ```
+
 ## Current Status & Next Steps
 
-- **Completed**: Features 001 through 014 (all 9 core languages + 5 framework mirrors + sanitizers matrix + HTML dashboard generator).
-- **Next Roadmap Item**: Feature 015: Automated CI Benchmark Matrix & Badges (`docs/ROADMAP.md`).
+- **Completed**: Features 001 through 015 (all 9 core languages + 5 framework mirrors + sanitizers matrix + HTML dashboard generator + automated CI benchmark matrix & badges).
 - **Active Handoff**: See `.continue-here.md` for session resume context.
+

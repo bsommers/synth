@@ -101,14 +101,15 @@ def collect_scanner_data(
     }
 
 
-def collect_corpus_summary_data() -> dict[str, Any]:
+def collect_corpus_summary_data(corpus_dir: Path | str | None = None) -> dict[str, Any]:
     """Aggregates metrics and statistics across all supported languages in the corpus."""
     languages_data = {}
     total_findings = 0
     shape_totals = {"single_function": 0, "interprocedural": 0, "cross_file": 0}
 
+    corpus_path = Path(corpus_dir) if corpus_dir else (REPO_ROOT / "corpus")
     for lang in ALL_LANGUAGES:
-        gold_path = REPO_ROOT / "corpus" / lang / "gold.sarif.json"
+        gold_path = corpus_path / lang / "gold.sarif.json"
         if not gold_path.exists():
             continue
         findings = extract_findings_from_sarif(str(gold_path))
@@ -127,7 +128,10 @@ def collect_corpus_summary_data() -> dict[str, Any]:
             "shapes": shapes,
         }
 
-    tech_mapping = load_technique_mapping(TECHNIQUE_MAPPING_PATH)
+    mapping_file = corpus_path / "TECHNIQUE_MAPPING.md"
+    if not mapping_file.exists():
+        mapping_file = TECHNIQUE_MAPPING_PATH
+    tech_mapping = load_technique_mapping(str(mapping_file)) if mapping_file.exists() else {}
 
     return {
         "is_corpus_summary": True,
@@ -144,7 +148,9 @@ def render_html_dashboard(data: dict[str, Any], title: str = "Synth SAST Benchma
     generated_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     is_corpus_summary = data.get("is_corpus_summary", False)
 
-    tech_mapping = load_technique_mapping(TECHNIQUE_MAPPING_PATH)
+    tech_mapping = data.get("technique_mapping")
+    if tech_mapping is None:
+        tech_mapping = load_technique_mapping(str(TECHNIQUE_MAPPING_PATH)) if TECHNIQUE_MAPPING_PATH.exists() else {}
 
     # Base HTML template with modern dark theme and responsive layout
     html_parts = []
@@ -617,6 +623,14 @@ def main() -> int:
         help="Generate a dashboard summarizing all 9 languages across the Synth corpus",
     )
     parser.add_argument(
+        "--corpus-dir",
+        help="Path to corpus directory (used with --corpus-summary or multi-language dashboard)",
+    )
+    parser.add_argument(
+        "--output-dir",
+        help="Directory where generated dashboard index.html will be saved",
+    )
+    parser.add_argument(
         "--output",
         "-o",
         default="dashboard.html",
@@ -641,15 +655,15 @@ def main() -> int:
 
     args = parser.parse_args()
 
-    if args.corpus_summary:
-        data = collect_corpus_summary_data()
-    elif args.report_json:
-        report_path = Path(args.report_json)
-        if not report_path.exists():
-            print(f"Error: Report file not found: {args.report_json}", file=sys.stderr)
-            return 1
-        data = json.loads(report_path.read_text(encoding="utf-8"))
-    elif args.scanner:
+    if args.output_dir:
+        out_dir = Path(args.output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if args.output == "dashboard.html":
+            args.output = str(out_dir / "index.html")
+        else:
+            args.output = str(out_dir / Path(args.output).name)
+
+    if args.scanner:
         if not args.gold:
             print("Error: --gold is required when --scanner is provided", file=sys.stderr)
             return 1
@@ -675,6 +689,15 @@ def main() -> int:
             "tolerance": args.tolerance,
             "scanners": scanners_data,
         }
+    elif args.report_json:
+        report_path = Path(args.report_json)
+        if not report_path.exists():
+            print(f"Error: Report file not found: {args.report_json}", file=sys.stderr)
+            return 1
+        data = json.loads(report_path.read_text(encoding="utf-8"))
+    elif args.corpus_summary or args.corpus_dir or (not args.gold):
+        corpus_dir = args.corpus_dir if args.corpus_dir else (REPO_ROOT / "corpus")
+        data = collect_corpus_summary_data(corpus_dir=corpus_dir)
     else:
         print(
             "Error: Must specify either --scanner (with --gold), --report-json, or --corpus-summary",

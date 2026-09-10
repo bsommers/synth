@@ -45,8 +45,8 @@ open dashboard_python.html
 ```
 Or paste the file URL directly into any browser address bar:
 ```text
-file:///home/bill/src/synth/dashboard_python.html
-file:///home/bill/src/synth/dashboard_corpus.html
+file:///path/to/synth/dashboard_python.html
+file:///path/to/synth/dashboard_corpus.html
 ```
 
 ### Via a local HTTP server:

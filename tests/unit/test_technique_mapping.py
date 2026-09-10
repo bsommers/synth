@@ -130,3 +130,29 @@ def test_cli_validate_technique_mapping(tmp_path):
     ]
     proc_bad = subprocess.run(cmd_bad, capture_output=True, text=True)
     assert proc_bad.returncode == 1
+
+
+def test_cli_standalone_validate_technique_mapping(tmp_path):
+    """Test CLI execution for tools/validate_technique_mapping.py wrapper."""
+    tax_path = _write_file(tmp_path, "taxonomy.md", SAMPLE_TAXONOMY)
+    map_path = _write_file(tmp_path, "mapping.md", SAMPLE_MAPPING_VALID)
+
+    cmd = [
+        sys.executable,
+        "tools/validate_technique_mapping.py",
+        "--taxonomy",
+        tax_path,
+        "--mapping",
+        map_path,
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    assert proc.returncode == 0, f"Expected 0, got {proc.returncode}, stderr: {proc.stderr}"
+    data = json.loads(proc.stdout)
+    assert data["classes_checked"] == 4
+    assert data["unmapped"] == []
+
+    # Default invocation runs on actual repo corpus files
+    cmd_default = [sys.executable, "tools/validate_technique_mapping.py"]
+    proc_default = subprocess.run(cmd_default, capture_output=True, text=True)
+    assert proc_default.returncode == 0, f"Expected 0, got {proc_default.returncode}, stderr: {proc_default.stderr}"
+

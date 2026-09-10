@@ -16,6 +16,24 @@ No other dependencies — both tools are Python standard-library only, per the c
 and the stdlib-only preference recorded in
 [plan.md](../specs/001-java-go-python-corpus/plan.md#technical-context).
 
+## Git Remotes & Daily Workflow
+
+- **Upstream Authoritative**: `https://github.com/bsommers/synth.git` (`upstream`)
+- **Organization Origin**: `https://github.com/nonontic/synth.git` (`origin`)
+
+### Daily Workflow
+
+Once configured, your workflow on this machine is simple:
+
+- **Pull authoritative updates from bsommers**:
+  ```bash
+  git pull upstream master
+  ```
+- **Push updates to nonontic**:
+  ```bash
+  git push origin master
+  ```
+
 ## Running the tests
 
 ```bash

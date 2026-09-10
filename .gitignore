@@ -41,5 +41,8 @@ a.out
 Thumbs.db
 *.swp
 
-# Generated benchmark dashboards
+# Generated benchmark dashboards and site bundles
 dashboard*.html
+site/
+badges/
+

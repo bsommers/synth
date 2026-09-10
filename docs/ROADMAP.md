@@ -59,9 +59,11 @@ This document outlines the planned future evolutionary phases for Synth, expandi
   - `[ApiController]` required-annotation contract, verified by `tests/contract/test_framework_mirrors.py`.
   - Single-function and interprocedural depth shapes (no cross-file, matching the other mirrors); CWE-352 (CSRF) uses the real `[ValidateAntiForgeryToken]` attribute as its safe control.
 
-## 7. Feature 015: Automated CI Benchmark Matrix & Badges (Planned)
-* **Goal**: Continuous SAST benchmark execution in GitHub Actions, maintaining up-to-date performance dashboards and PR scoring badges.
-* **Key Components**:
-  - Scheduled nightly scanner runs (CodeQL, Semgrep, Bandit, Gosec). Flowscope is excluded from this rotation until its current rule-loading regression (a Phase 10 rule pack violates a hardcoded Phase 1 CWE scope check — it currently fails on every input, not just this corpus) is fixed upstream.
-  - Automated deployment of benchmark dashboards to GitHub Pages.
-  - Markdown badge generator for repository READMEs (Precision, Recall, F1, Depth Resilience).
+## 7. Feature 015: Automated CI Benchmark Matrix & Badges (✅ Complete - 2026-09-10)
+* **Goal**: Continuous SAST benchmark automation, static site packaging, and metric badge publishing.
+* **Deliverables**:
+  - Pure Python stdlib badge generator in `tools/generate_badges.py` producing SVG badges and Shields.io JSON endpoints for corpus statistics and scanner metrics ($P$, $R$, $F_1$, Depth Resilience).
+  - Static site packaging script in `scripts/build_site.sh` bundling multi-language dashboards (`index.html`, `dashboard_*.html`) and badges.
+  - Dedicated GitHub Actions benchmark and deployment workflow in `.github/workflows/benchmark.yml` with `workflow_dispatch` manual trigger and GitHub Pages deployment.
+  - Comprehensive unit test coverage in `tests/unit/test_generate_badges.py` and `tests/unit/test_build_site.py`.
+

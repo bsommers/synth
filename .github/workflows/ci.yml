@@ -40,21 +40,25 @@ jobs:
 
       - name: Verify deterministic gold SARIF generation
         run: |
-          for lang in java go python rust zig c cpp javascript csharp; do
+          for lang in java go python rust zig c cpp javascript csharp python-flask javascript-express java-spring go-gin csharp-aspnet; do
             python tools/generate_gold.py --language "$lang"
           done
           git diff --exit-code corpus/
 
       - name: Validate MITRE ATT&CK and ATLAS technique mapping
         run: |
-          python tools/technique_mapping.py --validate
+          python tools/validate_technique_mapping.py
 
       - name: CLI smoke verification
         run: |
-          python tools/generate_gold.py --help
           python tools/evaluate_scanner.py --help
+          python tools/generate_gold.py --help
           python tools/recall_by_shape.py --help
           python tools/score_codeflows.py --help
           python tools/technique_mapping.py --help
+          python tools/validate_technique_mapping.py --help
           python tools/generate_dashboard.py --help
           python tools/evaluate_sanitizers.py --help
+          python tools/generate_badges.py --help
+          ./scripts/build_site.sh --help
+

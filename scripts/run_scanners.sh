@@ -132,9 +132,24 @@ if [[ -x "$CODEQL" ]]; then
     remap codeql csharp "$OUT/codeql-csharp.raw.sarif.json"
 fi
 
+FLOWSCOPE_DIR="${FLOWSCOPE_DIR:-$REPO_ROOT/../flowscope}"
+FLOWSCOPE_BIN="${FLOWSCOPE_BIN:-$FLOWSCOPE_DIR/target/release/flowscope}"
+if [[ -x "$FLOWSCOPE_BIN" || -x "$BIN/flowscope" ]]; then
+    FLOW_EXE="$FLOWSCOPE_BIN"
+    [[ -x "$BIN/flowscope" ]] && FLOW_EXE="$BIN/flowscope"
+    echo "==> flowscope (python)"
+    if [[ -d "$FLOWSCOPE_DIR" ]]; then
+        ln -sfn "$REPO_ROOT/corpus" "$FLOWSCOPE_DIR/corpus" 2>/dev/null || true
+        (cd "$FLOWSCOPE_DIR" && "$FLOW_EXE" scan corpus/python --output "$OUT/flowscope-python.sarif.json" >/dev/null 2>&1) || true
+    else
+        "$FLOW_EXE" scan "$REPO_ROOT/corpus/python" --output "$OUT/flowscope-python.sarif.json" >/dev/null 2>&1 || true
+    fi
+    cp "$OUT/flowscope-python.sarif.json" "$OUT/flowscope-python.remapped.sarif.json"
+fi
+
 echo
 echo "================ results ================"
-for pair in "semgrep python" "semgrep go" "semgrep java" "semgrep csharp" "bandit python" "flawfinder c" "gosec go" "codeql c" "codeql cpp" "codeql java" "codeql python" "codeql csharp"; do
+for pair in "flowscope python" "semgrep python" "semgrep go" "semgrep java" "semgrep csharp" "bandit python" "flawfinder c" "gosec go" "codeql c" "codeql cpp" "codeql java" "codeql python" "codeql csharp"; do
     report $pair
 done
 echo

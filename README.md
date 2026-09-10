@@ -48,8 +48,9 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 [`specs/010-framework-mirrors/`](specs/010-framework-mirrors/),
 [`specs/011-sanitizer-matrix/`](specs/011-sanitizer-matrix/),
 [`specs/012-benchmark-dashboard/`](specs/012-benchmark-dashboard/),
-[`specs/013-csharp-corpus/`](specs/013-csharp-corpus/), and
-[`specs/014-aspnet-mirror/`](specs/014-aspnet-mirror/).
+[`specs/013-csharp-corpus/`](specs/013-csharp-corpus/),
+[`specs/014-aspnet-mirror/`](specs/014-aspnet-mirror/), and
+[`specs/015-ci-benchmark-matrix/`](specs/015-ci-benchmark-matrix/).
 
 ## Status
 
@@ -70,6 +71,7 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 - **Framework-Annotated Mirrors** ([`specs/010-framework-mirrors`](specs/010-framework-mirrors/), [`specs/014-aspnet-mirror`](specs/014-aspnet-mirror/)): Companion web entrypoint suites for enterprise SAST/DAST benchmarking (`corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`).
 - **Advanced Sanitizer & Defensive Guard Matrix** ([`specs/011-sanitizer-matrix`](specs/011-sanitizer-matrix/)): 24 defensive idiom samples across Python, JS, Java, and Go evaluating sanitizer resistance and false-positive pruning.
 - **Interactive Benchmark Dashboard Generator** ([`specs/012-benchmark-dashboard`](specs/012-benchmark-dashboard/)): Turnkey HTML/CSS/SVG dashboard generator (`tools/generate_dashboard.py` and `run_dashboard.sh`).
+- **Automated CI Benchmark Matrix & Badges** ([`specs/015-ci-benchmark-matrix`](specs/015-ci-benchmark-matrix/)): Zero-dependency SVG/JSON metric badge generator (`tools/generate_badges.py`), static site packager (`scripts/build_site.sh`), and GitHub Actions benchmark workflows.
 
 **Depth samples** separate scanners that genuinely follow data across function and file boundaries
 from those that only pattern-match a sink — covering all nine languages.
