@@ -22,7 +22,7 @@ edition), scoped per language. As of the last update to this page:
 | C# | 20 of 25 | 5 memory-corruption CWEs omitted; safe API / parameterization discipline |
 
 ### Companion Framework Mirrors & Defensive Suites
-- **Framework Entrypoint Mirrors**: `python-flask` (10 classes), `javascript-express` (10 classes), `java-spring` (10 classes), `go-gin` (10 classes).
+- **Framework Entrypoint Mirrors**: `python-flask` (10 classes), `javascript-express` (10 classes), `java-spring` (10 classes), `go-gin` (10 classes), `csharp-aspnet` (10 classes).
 - **Sanitizer Resistance Matrix**: 24 defensive guard samples in `corpus/sanitizers/` evaluating false-positive pruning.
 
 `corpus/TAXONOMY.md` is the authoritative, current source — read it, don't trust this table if

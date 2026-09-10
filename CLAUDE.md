@@ -5,7 +5,7 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 ## Project Quick Reference
 
 - **Languages Supported (9)**: `java`, `go`, `python`, `rust`, `zig`, `c`, `cpp`, `javascript`, `csharp`.
-- **Companion Mirrors (4)**: `corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`.
+- **Companion Mirrors (5)**: `corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`.
 - **Sanitizers Matrix**: `corpus/sanitizers/` (24 defensive guard samples evaluating FP pruning).
 - **Dashboard Generator**: `tools/generate_dashboard.py` and turnkey runner `./run_dashboard.sh`.
 
@@ -57,6 +57,6 @@ python tools/technique_mapping.py --validate
 
 ## Current Status & Next Steps
 
-- **Completed**: Features 001 through 013 (all 9 core languages + 4 framework mirrors + sanitizers matrix + HTML dashboard generator).
-- **Next Roadmap Item**: Feature 014: Automated CI Benchmark Matrix & Badges (`docs/ROADMAP.md`).
+- **Completed**: Features 001 through 014 (all 9 core languages + 5 framework mirrors + sanitizers matrix + HTML dashboard generator).
+- **Next Roadmap Item**: Feature 015: Automated CI Benchmark Matrix & Badges (`docs/ROADMAP.md`).
 - **Active Handoff**: See `.continue-here.md` for session resume context.

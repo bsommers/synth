@@ -413,6 +413,7 @@ def main() -> int:
             "javascript-express",
             "java-spring",
             "go-gin",
+            "csharp-aspnet",
         ],
     )
     args = parser.parse_args()

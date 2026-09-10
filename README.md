@@ -47,8 +47,9 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 [`specs/009-javascript-corpus/`](specs/009-javascript-corpus/),
 [`specs/010-framework-mirrors/`](specs/010-framework-mirrors/),
 [`specs/011-sanitizer-matrix/`](specs/011-sanitizer-matrix/),
-[`specs/012-benchmark-dashboard/`](specs/012-benchmark-dashboard/), and
-[`specs/013-csharp-corpus/`](specs/013-csharp-corpus/).
+[`specs/012-benchmark-dashboard/`](specs/012-benchmark-dashboard/),
+[`specs/013-csharp-corpus/`](specs/013-csharp-corpus/), and
+[`specs/014-aspnet-mirror/`](specs/014-aspnet-mirror/).
 
 ## Status
 
@@ -66,7 +67,7 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 
 ### Companion Framework Mirrors & Defensive Matrices
 
-- **Framework-Annotated Mirrors** ([`specs/010-framework-mirrors`](specs/010-framework-mirrors/)): Companion web entrypoint suites for enterprise SAST/DAST benchmarking (`corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`).
+- **Framework-Annotated Mirrors** ([`specs/010-framework-mirrors`](specs/010-framework-mirrors/), [`specs/014-aspnet-mirror`](specs/014-aspnet-mirror/)): Companion web entrypoint suites for enterprise SAST/DAST benchmarking (`corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`).
 - **Advanced Sanitizer & Defensive Guard Matrix** ([`specs/011-sanitizer-matrix`](specs/011-sanitizer-matrix/)): 24 defensive idiom samples across Python, JS, Java, and Go evaluating sanitizer resistance and false-positive pruning.
 - **Interactive Benchmark Dashboard Generator** ([`specs/012-benchmark-dashboard`](specs/012-benchmark-dashboard/)): Turnkey HTML/CSS/SVG dashboard generator (`tools/generate_dashboard.py` and `run_dashboard.sh`).
 

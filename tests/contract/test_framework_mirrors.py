@@ -39,6 +39,12 @@ FRAMEWORK_MIRRORS = {
         "required_annotation": "gin.Context",
         "sha256": "3717b786dd4385ecad5488cd7973b3879b4e012d07fc9dfb724c9307df0b8536",
     },
+    "csharp-aspnet": {
+        "classes": 10,
+        "findings": 32,
+        "required_annotation": "[ApiController]",
+        "sha256": "9d5a2ecfa92cf45e9140039fadd31f88ff8249e091959a395bac966bafbf55cf",
+    },
 }
 
 

@@ -38,3 +38,7 @@ javascript-express: complete (2026-09-09)
 java-spring: complete (2026-09-09)
 go-gin: complete (2026-09-09)
 
+<!-- csharp-aspnet mirror (specs/014-aspnet-mirror) -->
+
+csharp-aspnet: complete (2026-09-10)
+

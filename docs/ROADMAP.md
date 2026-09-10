@@ -52,9 +52,16 @@ This document outlines the planned future evolutionary phases for Synth, expandi
 
 ---
 
-## 6. Feature 014: Automated CI Benchmark Matrix & Badges (Planned)
+## 6. Feature 014: ASP.NET Core Companion Mirror (✅ Complete - 2026-09-10)
+* **Goal**: Extend the Feature 010 framework-mirror pattern to C# / ASP.NET Core (`corpus/csharp-aspnet/`), reusing `corpus/csharp/`'s vulnerable/safe idioms wrapped in `[ApiController]`/`[HttpGet]`/`[HttpPost]` conventions.
+* **Deliverables**:
+  - 10 web/flow-bearing CWE classes (identical set to the other 4 mirrors), 32 gold findings.
+  - `[ApiController]` required-annotation contract, verified by `tests/contract/test_framework_mirrors.py`.
+  - Single-function and interprocedural depth shapes (no cross-file, matching the other mirrors); CWE-352 (CSRF) uses the real `[ValidateAntiForgeryToken]` attribute as its safe control.
+
+## 7. Feature 015: Automated CI Benchmark Matrix & Badges (Planned)
 * **Goal**: Continuous SAST benchmark execution in GitHub Actions, maintaining up-to-date performance dashboards and PR scoring badges.
 * **Key Components**:
-  - Scheduled nightly scanner runs (CodeQL, Semgrep, Bandit, Gosec, Flowscope).
+  - Scheduled nightly scanner runs (CodeQL, Semgrep, Bandit, Gosec). Flowscope is excluded from this rotation until its current rule-loading regression (a Phase 10 rule pack violates a hardcoded Phase 1 CWE scope check — it currently fails on every input, not just this corpus) is fixed upstream.
   - Automated deployment of benchmark dashboards to GitHub Pages.
   - Markdown badge generator for repository READMEs (Precision, Recall, F1, Depth Resilience).

@@ -34,6 +34,7 @@ corpus/python-flask/                # Flask web entrypoint mirror (specs/010)
 corpus/javascript-express/          # Express web entrypoint mirror (specs/010)
 corpus/java-spring/                 # Spring web entrypoint mirror (specs/010)
 corpus/go-gin/                      # Gin web entrypoint mirror (specs/010)
+corpus/csharp-aspnet/               # ASP.NET Core web entrypoint mirror (specs/014)
 corpus/sanitizers/                  # Defensive guard & sanitizer resistance matrix (specs/011)
 ```
 
