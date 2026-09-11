@@ -42,23 +42,23 @@ When evaluating static analysis tools across the spectrum of **single-function**
 
 ## Overall Benchmark Results
 
-Metrics computed via `tools/evaluate_scanner.py` against the gold standard SARIF ground truth:
+Metrics computed via `tools/evaluate_scanner.py` against the gold standard SARIF ground truth (proximity tolerance $\pm 1$, with Wilson 95% score confidence intervals):
 
-| Scanner | Target Language | Config / Ruleset | Ground Truth | TP | FP | FN | Precision | Recall | F1 Score |
+| Scanner | Target Language | Config / Ruleset | Ground Truth | TP | FP | FN | Precision ($k/n$ & 95% CI) | Recall ($k/n$ & 95% CI) | F1 Score |
 |---|---|---|---|---|---|---|---|---|---|
-| **Flowscope** | **Python** | default (`rules/python`) | 50 | 30 | 4 | 20 | **0.8824** | **0.6000** | **0.7143** |
-| **Bandit 1.9.4** | Python | default | 50 | 10 | 23 | 40 | 0.3030 | 0.2000 | 0.2410 |
-| **Semgrep 1.176.1** | Python | `p/security-audit` | 50 | 4 | 1 | 46 | 0.8000 | 0.0800 | 0.1455 |
-| **CodeQL 2.26.4** | Python | `python-security-extended.qls` | 50 | 0 | 0 | 50 | 0.0000 | 0.0000 | 0.0000 |
-| **gosec (latest)** | Go | default | 57 | 9 | 11 | 48 | 0.4500 | 0.1579 | 0.2338 |
-| **Semgrep 1.176.1** | Go | `p/security-audit` | 57 | 2 | 0 | 55 | **1.0000** | 0.0351 | 0.0678 |
-| **Semgrep 1.176.1** | Java | `p/security-audit` | 57 | 8 | 2 | 49 | 0.8000 | 0.1404 | 0.2388 |
-| **CodeQL 2.26.4** | Java | `java-security-and-quality.qls` | 57 | 1 | 0 | 56 | **1.0000** | 0.0175 | 0.0345 |
-| **flawfinder 2.0.20** | C | `--sarif` | 65 | 5 | 21 | 60 | 0.1923 | 0.0769 | 0.1099 |
-| **CodeQL 2.26.4** | C | `cpp-security-and-quality.qls` | 65 | 3 | 0 | 62 | **1.0000** | 0.0462 | 0.0882 |
-| **CodeQL 2.26.4** | C++ | `cpp-security-and-quality.qls` | 65 | 0 | 1 | 65 | 0.0000 | 0.0000 | 0.0000 |
+| **Flowscope** | **Python** | default (`rules/python`) | 50 | 30 | 4 | 20 | **0.8824** (30/34, [0.7338, 0.9533]) | **0.6000** (30/50, [0.4618, 0.7239]) | **0.7143** |
+| **Bandit 1.9.4** | Python | default | 50 | 10 | 23 | 40 | 0.3030 (10/33, [0.1738, 0.4734]) | 0.2000 (10/50, [0.1124, 0.3304]) | 0.2410 |
+| **Semgrep 1.176.1** | Python | `p/security-audit` | 50 | 4 | 1 | 46 | 0.8000 (4/5, [0.3755, 0.9638]) | 0.0800 (4/50, [0.0315, 0.1884]) | 0.1455 |
+| **CodeQL 2.26.4** | Python | `python-security-extended.qls` | 50 | 0 | 0 | 50 | 0.0000 (0/0, [0.0000, 0.0000]) | 0.0000 (0/50, [0.0000, 0.0713]) | 0.0000 |
+| **gosec (latest)** | Go | default | 57 | 9 | 11 | 48 | 0.4500 (9/20, [0.2582, 0.6579]) | 0.1579 (9/57, [0.0854, 0.2736]) | 0.2338 |
+| **Semgrep 1.176.1** | Go | `p/security-audit` | 57 | 2 | 0 | 55 | **1.0000** (2/2, [0.3424, 1.0000]) | 0.0351 (2/57, [0.0097, 0.1192]) | 0.0678 |
+| **Semgrep 1.176.1** | Java | `p/security-audit` | 57 | 8 | 2 | 49 | 0.8000 (8/10, [0.4902, 0.9433]) | 0.1404 (8/57, [0.0729, 0.2532]) | 0.2388 |
+| **CodeQL 2.26.4** | Java | `java-security-and-quality.qls` | 57 | 1 | 0 | 56 | **1.0000** (1/1, [0.2065, 1.0000]) | 0.0175 (1/57, [0.0031, 0.0929]) | 0.0345 |
+| **flawfinder 2.0.20** | C | `--sarif` | 65 | 5 | 21 | 60 | 0.1923 (5/26, [0.0851, 0.3788]) | 0.0769 (5/65, [0.0333, 0.1678]) | 0.1099 |
+| **CodeQL 2.26.4** | C | `cpp-security-and-quality.qls` | 65 | 3 | 0 | 62 | **1.0000** (3/3, [0.4385, 1.0000]) | 0.0462 (3/65, [0.0158, 0.1271]) | 0.0882 |
+| **CodeQL 2.26.4** | C++ | `cpp-security-and-quality.qls` | 65 | 0 | 1 | 65 | 0.0000 (0/1, [0.0000, 0.7935]) | 0.0000 (0/65, [0.0000, 0.0558]) | 0.0000 |
 
-*Note*: Rules were mapped to their corresponding `CWE-NNN` taxonomy IDs via `scripts/remap_scanner_output.py`. Out-of-taxonomy alerts were excluded so scanners are not penalized for rules targeting unbenchmarked classes.
+*Note*: Rules were mapped to their corresponding `CWE-NNN` taxonomy IDs via `scripts/remap_scanner_output.py`. Out-of-taxonomy alerts were excluded so scanners are not penalized for rules targeting unbenchmarked classes. Line tolerance is set to $\pm 1$ line.
 
 ---
 
@@ -68,21 +68,21 @@ Holding class coverage fixed by restricting to the **detectable classes** (class
 
 | Scanner | Language | Detectable Classes | `single_function` | `interprocedural` | `cross_file` | Depth Resilience |
 |---|---|---|---|---|---|---|
-| **Flowscope** | **Python** | CWE-020, 022, 078, 079, 089, 094, 434, 502, 798, 918 | 18/23 (0.783) | **8/9 (0.889)** | **4/4 (1.000)** | 🟢 Exceptional (100% cross-module recall) |
-| **Bandit 1.9.4** | Python | CWE-078, CWE-089, CWE-502 | 7/8 (0.875) | 2/3 (0.667) | 1/2 (0.500) | 🟡 Medium (blind sink matching) |
-| **Semgrep 1.176.1** | Python | CWE-078, CWE-502 | 3/5 (0.600) | 1/2 (0.500) | **0/1 (0.000)** | 🔴 Low (boundary drop) |
-| **Semgrep 1.176.1** | Go | CWE-089 | 2/3 (0.667) | **0/1 (0.000)** | **0/1 (0.000)** | 🔴 Low (boundary drop) |
-| **gosec (latest)** | Go | CWE-022, CWE-078, CWE-276 | 5/7 (0.714) | **2/2 (1.000)** | **2/2 (1.000)** | ⚪ Invariant (matches sink name) |
-| **Semgrep 1.176.1** | Java | CWE-089, CWE-094, CWE-276, CWE-502 | 6/9 (0.667) | 2/3 (0.667) | **0/1 (0.000)** | 🔴 Low (boundary drop) |
-| **flawfinder 2.0.20** | C | CWE-078 | 3/3 (100.0%) | **1/1 (1.000)** | **1/1 (1.000)** | ⚪ Invariant (regex name matching) |
-| **CodeQL 2.26.4** | C | CWE-416, CWE-476 | 3/4 (0.750) | 0/0 (-) | 0/0 (-) | 🟢 Semantic AST/CFG pointer tracking |
-| **CodeQL 2.26.4** | Java | CWE-078 | 1/3 (0.333) | **0/1 (0.000)** | **0/1 (0.000)** | 🔴 Requires framework entrypoint |
+| **Flowscope** | **Python** | CWE-020, 022, 078, 079, 089, 094, 434, 502, 798, 918 | 18/23 (0.7826 [0.5810, 0.9034]) | **8/9 (0.8889 [0.5650, 0.9801])** | **4/4 (1.0000 [0.5101, 1.0000])** | 🟢 Exceptional (100% cross-module recall) |
+| **Bandit 1.9.4** | Python | CWE-078, CWE-089, CWE-502 | 7/8 (0.8750 [0.5291, 0.9776]) | 2/3 (0.6667 [0.2077, 0.9385]) | 1/2 (0.5000 [0.0945, 0.9055]) | 🟡 Medium (blind sink matching) |
+| **Semgrep 1.176.1** | Python | CWE-078, CWE-502 | 3/5 (0.6000 [0.2307, 0.8824]) | 1/2 (0.5000 [0.0945, 0.9055]) | **0/1 (0.0000 [0.0000, 0.7935])** | 🔴 Low (boundary drop) |
+| **Semgrep 1.176.1** | Go | CWE-089 | 2/3 (0.6667 [0.2077, 0.9385]) | **0/1 (0.0000 [0.0000, 0.7935])** | **0/1 (0.0000 [0.0000, 0.7935])** | 🔴 Low (boundary drop) |
+| **gosec (latest)** | Go | CWE-022, CWE-078, CWE-276 | 5/7 (0.7143 [0.3589, 0.9178]) | **2/2 (1.0000 [0.3424, 1.0000])** | **2/2 (1.0000 [0.3424, 1.0000])** | ⚪ Invariant (matches sink name) |
+| **Semgrep 1.176.1** | Java | CWE-089, CWE-094, CWE-276, CWE-502 | 6/9 (0.6667 [0.3542, 0.8794]) | 2/3 (0.6667 [0.2077, 0.9385]) | **0/1 (0.0000 [0.0000, 0.7935])** | 🔴 Low (boundary drop) |
+| **flawfinder 2.0.20** | C | CWE-078 | 3/3 (1.0000 [0.4385, 1.0000]) | **1/1 (1.0000 [0.2065, 1.0000])** | **1/1 (1.0000 [0.2065, 1.0000])** | ⚪ Invariant (regex name matching) |
+| **CodeQL 2.26.4** | C | CWE-416, CWE-476 | 3/4 (0.7500 [0.3006, 0.9544]) | 0/0 (-) | 0/0 (-) | 🟢 Semantic AST/CFG pointer tracking |
+| **CodeQL 2.26.4** | Java | CWE-078 | 1/3 (0.3333 [0.0615, 0.7923]) | **0/1 (0.0000 [0.0000, 0.7935])** | **0/1 (0.0000 [0.0000, 0.7935])** | 🔴 Requires framework entrypoint |
 
 ---
 
 ## Flow-Fidelity Partial-Credit Scoring (Feature 007)
 
-Using `tools/score_codeflows.py`, each scanner's true positive alerts on depth-bearing samples were evaluated for valid `codeFlows` paths connecting the true source to the vulnerable sink (line tolerance = 3):
+Using `tools/score_codeflows.py`, each scanner's true positive alerts on depth-bearing samples were evaluated for valid `codeFlows` paths connecting the true source to the vulnerable sink (line tolerance = 1):
 
 | Scanner | Language | Depth TP Eligible | `flow_matched` (True Taint Trace) | `flow_wrong_source` (Broken Origin) | `no_flow_reported` (Sink Only) | Flow Fidelity Rate |
 |---|---|---|---|---|---|---|

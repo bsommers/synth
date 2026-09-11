@@ -1,0 +1,124 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "synth-gold-generator",
+          "version": "0.1.0"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/adversarial/cwe-022-path-traversal/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/adversarial/cwe-022-path-traversal/vuln_variant_2.py"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/adversarial/cwe-078-os-command-injection/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/adversarial/cwe-078-os-command-injection/vuln_variant_2.py"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/adversarial/cwe-089-sql-injection/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/adversarial/cwe-089-sql-injection/vuln_variant_2.py"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

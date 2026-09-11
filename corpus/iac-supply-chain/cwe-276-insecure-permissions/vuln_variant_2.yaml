@@ -1,0 +1,13 @@
+# Kubernetes Pod Manifest with Insecure Privileged Container Flag
+apiVersion: v1
+kind: Pod
+metadata:
+  name: privileged-app-pod
+spec:
+  containers:
+  - name: app
+    image: alpine:latest
+    securityContext:
+      # Insecure container privilege escalation grant
+      # GOLD: CWE-276
+      privileged: true

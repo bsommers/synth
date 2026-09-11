@@ -1,0 +1,10 @@
+{
+  "name": "safe-npm-module",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "pytest tests/"
+  },
+  "dependencies": {
+    "express": "4.18.2"
+  }
+}

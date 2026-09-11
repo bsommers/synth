@@ -184,12 +184,12 @@ def compute_corpus_stats(corpus_dir: Path) -> dict[str, Any]:
         if not gold_path.is_file():
             continue
 
-        if d.name.startswith("async-"):
-            async_found.append(d.name)
-        elif d.name in FRAMEWORK_MIRRORS or "-" in d.name:
-            mirrors_found.append(d.name)
-        else:
+        if d.name in CORE_LANGUAGES:
             core_found.append(d.name)
+        elif d.name.startswith("async-"):
+            async_found.append(d.name)
+        elif d.name in FRAMEWORK_MIRRORS:
+            mirrors_found.append(d.name)
 
         findings = extract_findings_from_sarif(str(gold_path))
         total_findings += len(findings)

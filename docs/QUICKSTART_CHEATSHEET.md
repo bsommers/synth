@@ -163,6 +163,6 @@ python tools/irt_calibration.py \
 
 ### 11. Full Test Suite Execution
 ```bash
-python -m pytest tests/ -v  # 434 tests passing
+python -m pytest tests/ -v  # 441 tests passing
 ```
 

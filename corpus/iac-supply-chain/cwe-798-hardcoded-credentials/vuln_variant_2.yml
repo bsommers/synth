@@ -1,0 +1,10 @@
+# Docker Compose configuration with Plaintext Secret Environment Variable
+version: '3.8'
+services:
+  database:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: admin
+      # Hardcoded database password
+      # GOLD: CWE-798
+      POSTGRES_PASSWORD: my_hardcoded_admin_password

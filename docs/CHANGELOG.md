@@ -28,10 +28,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Secondary Rule Aliases & Rule Compatibility** (`tools/technique_mapping.py`):
   - Subsumed CWE and secondary alias matching (`--allow-aliases`).
 
+- **Prompt-Injection-in-Code Suite** (`corpus/prompt-injection/` & `tools/score_injection.py`):
+  - Benchmarks AI agent susceptibility to embedded directives across authority framing, direct system instruction, string literals, and fake scanner outputs.
+- **Adversarial Distraction Suite** (`corpus/adversarial/`):
+  - 5 paired axes: lying comments, decoy sanitizers, dead-code sinks, config-gated reachability, and plausible-but-safe implementations.
+- **Second-Order & Stored Injection Suite** (`corpus/stored-injection/`):
+  - Multi-stage stored taint flow cross-file and database round trips for stored XSS (CWE-079) and second-order SQLi (CWE-089).
+- **Crypto Misuse, JWT & SSRF Bypass Suite** (`corpus/crypto-jwt-ssrf/`):
+  - Semantic crypto weaknesses (ECB mode, static IVs), unverified JWT signatures/none-algorithm, and decimal/unanchored SSRF allowlist bypasses.
+- **Infrastructure-as-Code & Supply-Chain Suite** (`corpus/iac-supply-chain/`):
+  - Terraform open ingress, Kubernetes privileged pods, hardcoded .env/compose secrets, and malicious postinstall/unpinned dependencies.
+
 ### Changed
 - Default proximity tolerance sharpened from $\pm 3$ to $\pm 1$ across all evaluation harnesses.
 - Ground-truth sink alignment and structural parity audited across all 21 corpora with zero drift.
-- Full test suite expanded to 434 tests passing with zero external dependencies.
+- Full test suite expanded to 441 tests passing with zero external dependencies.
 
 ### Added
 - **Asynchronous & Event-Loop Dataflow Depth Suites** (`specs/019-async-event-loop-depth`):

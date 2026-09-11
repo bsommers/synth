@@ -1,0 +1,5 @@
+# Python requirements.txt with unverified direct external dependency URL
+urllib3==2.0.4
+# Untrusted dependency from arbitrary unverified remote git repository
+# GOLD: CWE-829
+git+https://example.com/untrusted/unverified-auth-lib.git@master
