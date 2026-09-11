@@ -112,13 +112,14 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 412 tests: comparator + generator unit tests, self-consistency per
+python -m pytest tests/ -v  # 434 tests: comparator + generator unit tests, self-consistency per
                              # language, gold-file regression pins, flow-fidelity & technique mapping tests,
                              # dashboard generator tests, stats & uncertainty tests, async depth suite contract tests,
+                             # blinded exporters, agent benchmark drivers, fix quality scorers, Rasch IRT modeling,
                              # and ten discipline suites: Rust's unsafe-boundary, Zig's safety-boundary,
                              # C's dangerous-function axis, Python's path-sanitized depth axis, C++'s RAII discipline,
                              # JS's prototype discipline, C#'s safe-API discipline, TypeScript's type-guard discipline,
-                             # PHP's defensive web discipline, and Solidity's smart contract guard discipline
+                             # PHP's web-defense discipline, and Solidity's smart contract ReentrancyGuard discipline.
 ```
 
 Then see [USING](docs/USING.md) to benchmark a scanner, or

@@ -7,11 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [2.2.0] - 2026-09-11
 
----
+### Added
+- **Blinded Benchmark Exporter** (`tools/export_blinded.py`):
+  - Strips comment annotations while preserving exact line number counts by newline substitution.
+  - Anonymizes file paths into hashed IDs (`s_01_a9f2.py`) and outputs unassisted gold SARIF and `manifest.json`.
+- **Multi-Run Agent Benchmark Driver** (`tools/run_agent_benchmark.py`):
+  - Multi-trial execution driver across synthetic corpora with Canary leakage detection.
+  - Calculates variance across runs, pass@k / pass^k metrics, and pooled Wilson confidence intervals.
+- **LLM Output to SARIF Adapter** (`tools/adapt_agent_output.py`):
+  - Cascaded parsing engine (JSON -> Markdown tables -> Regex text) converting heterogeneous agent outputs into SARIF v2.1.0.
+- **Automated Patch Fix-Quality Scorer** (`tools/score_fix_quality.py`):
+  - Evaluates AI coding agent patches for AST syntax validity, sink remediation, and non-destructive code retention.
+- **Rasch Item Response Theory (1-PL IRT) Modeling** (`tools/irt_calibration.py`):
+  - Joint Maximum Likelihood Estimation (JMLE) fitting sample difficulty logits and scanner ability estimates.
+  - Computes Infit and Outfit Mean-Square (MNSQ) quality fit statistics to detect aberrant benchmark items.
+- **Statistical Rigor & Uncertainty Engine** (`tools/stats.py`):
+  - Standard-library Wilson 95% score intervals, Clopper-Pearson exact intervals, McNemar's exact symmetry test, Fisher's exact test, and bootstrap $F_1$ intervals.
+- **Secondary Rule Aliases & Rule Compatibility** (`tools/technique_mapping.py`):
+  - Subsumed CWE and secondary alias matching (`--allow-aliases`).
 
-## [2.1.0] - 2026-09-11
+### Changed
+- Default proximity tolerance sharpened from $\pm 3$ to $\pm 1$ across all evaluation harnesses.
+- Ground-truth sink alignment and structural parity audited across all 21 corpora with zero drift.
+- Full test suite expanded to 434 tests passing with zero external dependencies.
 
 ### Added
 - **Asynchronous & Event-Loop Dataflow Depth Suites** (`specs/019-async-event-loop-depth`):

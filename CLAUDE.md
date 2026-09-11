@@ -13,14 +13,29 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 ## Essential Commands
 
 ```bash
-# Run all tests (412 tests, ~3.5s execution)
+# Run all tests (434 tests, ~3.2s execution)
 pytest tests/ -v
 
 # Regenerate gold SARIF for a language (deterministic, stdlib only)
 python tools/generate_gold.py --language <language>
 
-# Evaluate scanner output against gold SARIF
-python tools/evaluate_scanner.py --gold corpus/<language>/gold.sarif.json --scanner /path/to/output.sarif.json
+# Evaluate scanner output against gold SARIF (with Wilson 95% CIs and MCC/Youden's J)
+python tools/evaluate_scanner.py --gold corpus/<language>/gold.sarif.json --scanner /path/to/output.sarif.json --ci
+
+# Export blinded corpus for unassisted LLM benchmark (strips comments, preserves line numbers)
+python tools/export_blinded.py --corpus corpus/<language> --out-dir /tmp/blinded
+
+# Run multi-trial agent benchmark driver with canary checking
+python tools/run_agent_benchmark.py --corpus corpus/<language> --gold corpus/<language>/gold.sarif.json --agent-cmd "my_agent --dir {corpus_dir}" --runs 3
+
+# Adapt LLM/agent output (Markdown table, JSON, text) into standard SARIF v2.1.0
+python tools/adapt_agent_output.py --input agent_output.md --output agent.sarif.json
+
+# Score agent patch fix quality (syntax integrity, sink remediation, non-destructive editing)
+python tools/score_fix_quality.py --original app.py --patched app_fixed.py --line 42 --cwe CWE-089
+
+# Rasch Item Response Theory (1-PL IRT) difficulty calibration
+python tools/irt_calibration.py --matrix matrix.json --out irt_report.json
 
 # Score CodeFlow taint tracking fidelity
 python tools/score_codeflows.py --gold corpus/<language>/gold.sarif.json --scanner /path/to/output.sarif.json

@@ -130,8 +130,39 @@ python tools/evaluate_sanitizers.py \
   --scanner .scanners/out/flowscope-python.sarif.json
 ```
 
-### 7. Full Test Suite Execution
+### 7. Blinded Corpus Exporter (For Unassisted LLM Benchmarking)
 ```bash
-python -m pytest tests/ -v  # 412 tests passing
+python tools/export_blinded.py \
+  --corpus corpus/python \
+  --out-dir /tmp/blinded_python
+```
+
+### 8. Multi-Run Agent Benchmark Driver
+```bash
+python tools/run_agent_benchmark.py \
+  --corpus corpus/python \
+  --gold corpus/python/gold.sarif.json \
+  --output-files run1.sarif.json run2.sarif.json run3.sarif.json
+```
+
+### 9. Fix-Quality and Patch Scorer
+```bash
+python tools/score_fix_quality.py \
+  --original app.py \
+  --patched app_fixed.py \
+  --line 42 \
+  --cwe CWE-089
+```
+
+### 10. Rasch IRT Difficulty Calibration
+```bash
+python tools/irt_calibration.py \
+  --matrix /path/to/response_matrix.json \
+  --out /path/to/calibration_report.json
+```
+
+### 11. Full Test Suite Execution
+```bash
+python -m pytest tests/ -v  # 434 tests passing
 ```
 
