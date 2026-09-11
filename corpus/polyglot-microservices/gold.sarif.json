@@ -1,0 +1,176 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "synth-gold-generator",
+          "version": "0.1.0"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/polyglot-microservices/cwe-022-path-traversal/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/polyglot-microservices/cwe-022-path-traversal/vuln_variant_2.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/polyglot-microservices/cwe-078-command-injection/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/polyglot-microservices/cwe-078-command-injection/vuln_variant_2.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/polyglot-microservices/cwe-089-sqli/vuln_crossfile_1/fulfillment_worker_python.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/polyglot-microservices/cwe-089-sqli/vuln_crossfile_1/gateway_node.js"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/polyglot-microservices/cwe-089-sqli/vuln_crossfile_1/fulfillment_worker_python.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/polyglot-microservices/cwe-089-sqli/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/polyglot-microservices/cwe-089-sqli/vuln_variant_2.py"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

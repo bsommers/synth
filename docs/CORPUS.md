@@ -27,7 +27,7 @@ edition), scoped per language. As of the last update to this page:
 | ARM64 Assembly | 4 classes | AArch64 stack corruption, link register preservation, SVC command injection, NULL pointer deref |
 | WebAssembly | 4 classes | Linear memory bounds (CWE-119), host proc_exec injection, integer overflow, table lookup NULL deref |
 
-### Companion Framework Mirrors, Async Suites & Threat Suites
+- **Polyglot Distributed Microservice Suites**: Multi-service distributed taint tracing across Node.js, Go, and Python services (`corpus/polyglot-microservices/`).
 - **Low-Level Assembly & Binary SAST Suites**: Dedicated assembly suites for evaluating binary decompilers and disassemblers across x86_64 (`corpus/x86_64-asm/`), ARM64 (`corpus/arm64-asm/`), and WebAssembly (`corpus/wasm/`).
 - **Async & Event-Loop Depth Suites**: Dedicated async flow suites testing coroutines, promises, channels, and worker queues across Python (`corpus/async-python/`), JavaScript/TypeScript (`corpus/async-javascript/`), Go (`corpus/async-go/`), and C# (`corpus/async-csharp/`).
 - **Companion Threat Suites**: Prompt-Injection (`corpus/prompt-injection/`), Adversarial Distraction (`corpus/adversarial/`), Stored Injection (`corpus/stored-injection/`), Crypto/JWT/SSRF (`corpus/crypto-jwt-ssrf/`), and IaC Supply Chain (`corpus/iac-supply-chain/`).

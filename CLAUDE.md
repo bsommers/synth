@@ -9,13 +9,14 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 - **Async & Event-Loop Suites (4)**: `corpus/async-python/`, `corpus/async-javascript/`, `corpus/async-go/`, `corpus/async-csharp/`.
 - **Companion Threat Suites (5)**: `corpus/prompt-injection/`, `corpus/adversarial/`, `corpus/stored-injection/`, `corpus/crypto-jwt-ssrf/`, `corpus/iac-supply-chain/`.
 - **Low-Level Assembly Suites (3)**: `corpus/x86_64-asm/`, `corpus/arm64-asm/`, `corpus/wasm/`.
+- **Polyglot Distributed Suites (1)**: `corpus/polyglot-microservices/`.
 - **Sanitizers Matrix**: `corpus/sanitizers/` (24 defensive guard samples evaluating FP pruning).
 - **Dashboard Generator**: `tools/generate_dashboard.py` and turnkey runner `./run_dashboard.sh`.
 
 ## Essential Commands
 
 ```bash
-# Run all tests (463 tests, ~3.9s execution)
+# Run all tests (465 tests, ~3.8s execution)
 pytest tests/ -v
 
 # Regenerate gold SARIF for a language (deterministic, stdlib only)

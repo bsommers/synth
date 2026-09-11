@@ -64,6 +64,7 @@ corpus/
 ├── async-python/  async-javascript/  async-go/  async-csharp/              # async & event-loop depth suites
 ├── prompt-injection/  adversarial/  stored-injection/  crypto-jwt-ssrf/  iac-supply-chain/ # companion threat suites
 ├── x86_64-asm/  arm64-asm/  wasm/                                          # low-level assembly & binary suites
+├── polyglot-microservices/                                                 # distributed cross-service microservice suite
 └── sanitizers/            # 24 defensive guard samples evaluating FP pruning
 
 apps/

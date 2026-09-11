@@ -37,7 +37,7 @@ Once configured, your workflow on this machine is simple:
 ## Running the tests
 
 ```bash
-python -m pytest tests/ -v  # 463 tests (~3.9s execution)
+python -m pytest tests/ -v  # 465 tests (~3.8s execution)
 ```
 
 - `tests/unit/` — comparator, stats engine, IRT calibrator, fix-quality scorer, binary SAST adapter, and generator logic, in isolation.

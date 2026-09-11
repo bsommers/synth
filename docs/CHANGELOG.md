@@ -56,13 +56,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - x86_64 Assembly: Stack buffer overflow (CWE-121), OS command injection via syscall/execve (CWE-078), integer overflow in allocation sizing (CWE-190), NULL pointer dereference (CWE-476).
   - ARM64 Assembly: Stack frame corruption, Link Register preservation, SVC command injection, NULL pointer dereference.
   - WebAssembly: Linear memory out-of-bounds (CWE-119), host proc_exec injection, integer overflow, table lookup NULL dereference.
+- **Polyglot Distributed Microservice Suite** (`corpus/polyglot-microservices/`):
+  - Cross-service taint tracking across Node.js Express gateway, Go Gin RPC router, and Python worker for SQLi, command injection, and path traversal with SARIF `codeFlows` graph fidelity.
 - **Binary SAST Output Adapter** (`tools/adapt_binary_sast.py`):
   - Converts Ghidra, angr, and Binary Ninja alerts and reports into standard SARIF v2.1.0 schema.
 
 ### Changed
 - Default proximity tolerance sharpened from $\pm 3$ to $\pm 1$ across all evaluation harnesses.
-- Ground-truth sink alignment and structural parity audited across all 24 corpora with zero drift.
-- Full test suite expanded to 463 tests passing with zero external dependencies.
+- Ground-truth sink alignment and structural parity audited across all 25 corpora with zero drift.
+- Full test suite expanded to 465 tests passing with zero external dependencies.
 
 ### Added
 - **Asynchronous & Event-Loop Dataflow Depth Suites** (`specs/019-async-event-loop-depth`):

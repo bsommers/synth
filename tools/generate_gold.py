@@ -379,6 +379,7 @@ def _load_needs_3rd_variant(taxonomy_path: Path, language: Optional[str] = None)
         "x86_64-asm",
         "arm64-asm",
         "wasm",
+        "polyglot-microservices",
     ):
         return needs
     if not taxonomy_path.exists():
@@ -460,6 +461,7 @@ def main() -> int:
             "x86_64-asm",
             "arm64-asm",
             "wasm",
+            "polyglot-microservices",
         ],
     )
     args = parser.parse_args()

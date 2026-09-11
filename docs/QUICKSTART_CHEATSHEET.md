@@ -171,7 +171,7 @@ python tools/adapt_binary_sast.py \
 
 ### 12. Full Test Suite Execution
 ```bash
-python -m pytest tests/ -v  # 463 tests passing
+python -m pytest tests/ -v  # 465 tests passing
 ```
 
 
