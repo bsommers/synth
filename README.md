@@ -31,6 +31,8 @@ python tools/evaluate_scanner.py \
 | [**DEVELOPMENT**](docs/DEVELOPMENT.md) | Working on the tooling, running tests, the Spec Kit workflow |
 | [**SCANNER_COMPARISON**](docs/SCANNER_COMPARISON.md) | A worked example benchmarking real scanners (Semgrep, Bandit, gosec) against the corpus |
 | [**BENCHMARK_REPORT**](docs/BENCHMARK_REPORT.md) | Comprehensive real-scanner report covering baseline metrics, depth degradation, flow fidelity, and ATT&CK/ATLAS mappings |
+| [**CHANGELOG**](docs/CHANGELOG.md) | Release history, feature versions, and milestone changelog |
+| [**EXPANSION_PLAN**](docs/EXPANSION_PLAN.md) | Master strategic roadmap and execution plan for corpus expansion |
 | [**GLOSSARY**](docs/GLOSSARY.md) | Definitions of terms and acronyms used throughout (SARIF, CWE, TP/FP/FN, etc.) |
 | [**EXPLAINER_SCRIPT**](docs/EXPLAINER_SCRIPT.md) | Outline script for an explainer video introducing the project |
 
