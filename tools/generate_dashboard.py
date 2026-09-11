@@ -27,7 +27,7 @@ from tools.recall_by_shape import recall_by_shape, shape_of_uri  # noqa: E402
 from tools.score_codeflows import score_codeflows  # noqa: E402
 from tools.technique_mapping import load_technique_mapping  # noqa: E402
 
-ALL_LANGUAGES = ["java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp", "typescript"]
+ALL_LANGUAGES = ["java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp", "typescript", "php", "solidity"]
 TECHNIQUE_MAPPING_PATH = REPO_ROOT / "corpus" / "TECHNIQUE_MAPPING.md"
 
 

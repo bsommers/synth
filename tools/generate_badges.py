@@ -38,7 +38,7 @@ except ImportError:
     evaluate_scanner = None  # type: ignore
     recall_by_shape = None  # type: ignore
 
-CORE_LANGUAGES = ["c", "cpp", "csharp", "go", "java", "javascript", "python", "rust", "typescript", "zig"]
+CORE_LANGUAGES = ["c", "cpp", "csharp", "go", "java", "javascript", "php", "python", "rust", "solidity", "typescript", "zig"]
 FRAMEWORK_MIRRORS = ["csharp-aspnet", "go-gin", "java-spring", "javascript-express", "python-flask"]
 
 # Color palette thresholds

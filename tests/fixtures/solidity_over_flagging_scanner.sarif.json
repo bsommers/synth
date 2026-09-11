@@ -1,0 +1,322 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "solidity-safe-discipline-over-flagging-test-fixture",
+          "version": "0.1.0"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-190",
+          "message": {
+            "text": "Gold-standard CWE-190 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-190-integer-overflow/vuln_variant_1.sol"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-190",
+          "message": {
+            "text": "Gold-standard CWE-190 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-190-integer-overflow/vuln_variant_2.sol"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-190",
+          "message": {
+            "text": "Gold-standard CWE-190 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-190-integer-overflow/vuln_variant_3.sol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-252",
+          "message": {
+            "text": "Gold-standard CWE-252 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-252-unchecked-call-return-value/vuln_variant_1.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-252",
+          "message": {
+            "text": "Gold-standard CWE-252 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-252-unchecked-call-return-value/vuln_variant_2.sol"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-287",
+          "message": {
+            "text": "Gold-standard CWE-287 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-287-improper-authentication/vuln_variant_1.sol"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-287",
+          "message": {
+            "text": "Gold-standard CWE-287 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-287-improper-authentication/vuln_variant_2.sol"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-841",
+          "message": {
+            "text": "Gold-standard CWE-841 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-841-reentrancy/vuln_variant_1.sol"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-841",
+          "message": {
+            "text": "Gold-standard CWE-841 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-841-reentrancy/vuln_variant_2.sol"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-841",
+          "message": {
+            "text": "Gold-standard CWE-841 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-841-reentrancy/vuln_variant_3.sol"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-862",
+          "message": {
+            "text": "Gold-standard CWE-862 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-862-missing-authorization/vuln_variant_1.sol"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-862",
+          "message": {
+            "text": "Gold-standard CWE-862 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-862-missing-authorization/vuln_variant_2.sol"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags Solidity safe discipline negative sample."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-190-integer-overflow/negative_2.sol"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags Solidity safe discipline negative sample."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-252-unchecked-call-return-value/negative_2.sol"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags Solidity safe discipline negative sample."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-287-improper-authentication/negative_2.sol"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags Solidity safe discipline negative sample."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-841-reentrancy/negative_2.sol"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-000",
+          "message": {
+            "text": "Naive linter: over-flags Solidity safe discipline negative sample."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-862-missing-authorization/negative_2.sol"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

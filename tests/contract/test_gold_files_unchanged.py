@@ -39,6 +39,10 @@ EXPECTED_SHA256 = {
     "csharp": "e1f1fefb1c8ee70f21a1d60fabe5eccac6d8c0c9ac6bceea28ab3d8ddf3b4c91",
     # 016: typescript depth samples annotated with codeFlows (50 findings).
     "typescript": "90110590ba0424493bf8183409fc62d086fc457272808b27acc3909a3fe84a18",
+    # 017: php depth samples annotated with codeFlows (50 findings).
+    "php": "4e10bedc1e6d68b5e19b7481c97a76b51d22675ddcbb00a8926b57fbd061dbb0",
+    # 018: solidity depth samples annotated with codeFlows (32 findings).
+    "solidity": "5d1736fb9deafb2132621ed14f58d69aafe86923da9c2bb66fffb3d0354ca82f",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

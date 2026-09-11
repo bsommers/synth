@@ -27,6 +27,7 @@ try:
         compute_depth_resilience,
         compute_corpus_stats,
         Badge,
+        CORE_LANGUAGES,
         main,
     )
 except ImportError:
@@ -170,7 +171,7 @@ def test_depth_resilience_computation():
 def test_compute_corpus_stats():
     """Verify corpus statistics computation against live repository."""
     stats = compute_corpus_stats(REPO_ROOT / "corpus")
-    assert len(stats["core_languages"]) == 10
+    assert len(stats["core_languages"]) == len(CORE_LANGUAGES)
     assert len(stats["framework_mirrors"]) == 5
     assert stats["total_findings"] >= 690
     assert stats["total_sanitizers"] == 24

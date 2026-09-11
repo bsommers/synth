@@ -364,7 +364,7 @@ def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -
     }
 
 
-def _load_needs_3rd_variant(taxonomy_path: Path) -> Set[str]:
+def _load_needs_3rd_variant(taxonomy_path: Path, language: Optional[str] = None) -> Set[str]:
     """Reads the `needs_3rd_variant` column from corpus/TAXONOMY.md's table by header name, not
     a hardcoded position — the table has gained columns (Rust, requires_unsafe_boundary_negative)
     since this was first written, and a fixed index would silently read the wrong column instead
@@ -372,8 +372,28 @@ def _load_needs_3rd_variant(taxonomy_path: Path) -> Set[str]:
     needs: Set[str] = set()
     if not taxonomy_path.exists():
         return needs
+    text = taxonomy_path.read_text()
+
+    if language == "solidity":
+        lines = []
+        in_solidity = False
+        for line in text.splitlines():
+            if "Solidity" in line and line.startswith("#"):
+                in_solidity = True
+                continue
+            if in_solidity and line.startswith("#") and "Solidity" not in line:
+                break
+            if in_solidity:
+                lines.append(line)
+    else:
+        lines = []
+        for line in text.splitlines():
+            if "Solidity" in line and line.startswith("#"):
+                break
+            lines.append(line)
+
     variant_col: Optional[int] = None
-    for line in taxonomy_path.read_text().splitlines():
+    for line in lines:
         line = line.strip()
         if not line.startswith("|"):
             continue
@@ -410,6 +430,8 @@ def main() -> int:
             "javascript",
             "csharp",
             "typescript",
+            "solidity",
+            "php",
             "python-flask",
             "javascript-express",
             "java-spring",
@@ -420,7 +442,7 @@ def main() -> int:
     args = parser.parse_args()
 
     root_dir = f"corpus/{args.language}"
-    needs_3rd_variant = _load_needs_3rd_variant(Path("corpus/TAXONOMY.md"))
+    needs_3rd_variant = _load_needs_3rd_variant(Path("corpus/TAXONOMY.md"), language=args.language)
 
     try:
         result = generate_gold(root_dir, needs_3rd_variant=needs_3rd_variant)

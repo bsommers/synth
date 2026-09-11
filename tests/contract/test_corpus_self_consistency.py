@@ -28,13 +28,15 @@ EXPECTED_CLASS_COUNTS = {
     "javascript": 17,
     "csharp": 20,
     "typescript": 17,
+    "php": 17,
+    "solidity": 10,
 }
 
 
-@pytest.mark.parametrize("language", ["java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp", "typescript"])
+@pytest.mark.parametrize("language", ["java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp", "typescript", "php", "solidity"])
 def test_corpus_self_consistency(language):
     root_dir = REPO_ROOT / "corpus" / language
-    needs_3rd_variant = _load_needs_3rd_variant(TAXONOMY_PATH)
+    needs_3rd_variant = _load_needs_3rd_variant(TAXONOMY_PATH, language=language)
 
     result = generate_gold(str(root_dir), needs_3rd_variant=needs_3rd_variant)
 

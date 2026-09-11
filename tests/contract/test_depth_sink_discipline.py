@@ -29,7 +29,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CORPUS = REPO_ROOT / "corpus"
-LANGUAGES = ("java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp", "typescript")
+LANGUAGES = ("java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp", "typescript", "php", "solidity")
 
 # String-composition constructs, per language. Deliberately excludes arithmetic and indexing.
 #
@@ -56,6 +56,8 @@ FORBIDDEN = {
     ".cjs": [r"`.*?\$\{", r'"\s*\+', r'\+\s*"', r"'\s*\+", r"\+\s*'"],
     ".cs": [r'\$"', r'"\s*\+', r'\+\s*"', r"string\.Format\("],
     ".ts": [r"`.*?\$\{", r'"\s*\+', r'\+\s*"', r"'\s*\+", r"\+\s*'"],
+    ".php": [r"sprintf\(", r"printf\(", r'"\s*\.', r'\.\s*"', r"'\s*\.", r"\.\s*'"],
+    ".sol": [r"abi\.encodePacked\(", r"string\.concat\("],
 }
 
 MARKER = "GOLD:"

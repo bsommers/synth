@@ -21,6 +21,7 @@ If a CWE does not map cleanly to an ATT&CK or ATLAS technique, it is explicitly 
 | CWE-119 | T1190, T1068 | — | Buffer boundary violation (subsumed by CWE-787/CWE-125) |
 | CWE-125 | T1005 | — | Out-of-bounds read leading to memory disclosure / data harvesting |
 | CWE-190 | T1190, T1068 | — | Integer overflow / wraparound enabling buffer exploitation or logic bypass |
+| CWE-252 | T1190 | — | Unchecked return value leading to unexpected execution flow or loss of funds |
 | CWE-269 | T1068, T1078 | — | Improper privilege management leading to privilege escalation |
 | CWE-276 | — | — | none — default permissions flaw has no direct ATT&CK/ATLAS technique |
 | CWE-287 | T1078, T1556 | — | Improper authentication / authentication bypass |
@@ -33,6 +34,7 @@ If a CWE does not map cleanly to an ATT&CK or ATLAS technique, it is explicitly 
 | CWE-502 | T1055, T1190 | AML.T0010 | Deserialization of untrusted data (ML supply chain compromise) |
 | CWE-787 | T1190, T1068 | — | Out-of-bounds write memory corruption |
 | CWE-798 | T1552.001 | — | Hard-coded credentials in source code |
+| CWE-841 | T1190 | — | Improper enforcement of behavioral workflow (smart contract reentrancy) |
 | CWE-862 | T1068 | — | Missing authorization checks |
 | CWE-863 | T1068 | — | Incorrect authorization enforcement |
 | CWE-918 | T1190 | — | Server-side request forgery against backend infrastructure |
