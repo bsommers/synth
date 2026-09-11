@@ -45,6 +45,7 @@ python tools/evaluate_scanner.py \
 | [**BENCHMARK_REPORT**](docs/BENCHMARK_REPORT.md) | Comprehensive real-scanner report covering baseline metrics, depth degradation, flow fidelity, and ATT&CK/ATLAS mappings |
 | [**CHANGELOG**](docs/CHANGELOG.md) | Release history, feature versions, and milestone changelog |
 | [**EXPANSION_PLAN**](docs/EXPANSION_PLAN.md) | Master strategic roadmap and execution plan for corpus expansion |
+| [**ASYNC_EVENT_LOOP_TAINT_TRACKING**](docs/ASYNC_EVENT_LOOP_TAINT_TRACKING.md) | Technical reference guide on why SAST scanners fail on async/await, promises, and channels |
 | [**EXPLAINER_VIDEO_NOTEBOOK**](docs/EXPLAINER_VIDEO_NOTEBOOK.md) | 10-minute deep dive video/audio overview script optimized for Gemini Notebook / NotebookLM |
 | [**PRESENTATION_SLIDE_DECK_NOTEBOOK**](docs/PRESENTATION_SLIDE_DECK_NOTEBOOK.md) | 28-slide comprehensive presentation deck source with diagrams, tables, and speaker notes |
 | [**GLOSSARY**](docs/GLOSSARY.md) | Definitions of terms and acronyms used throughout (SARIF, CWE, TP/FP/FN, etc.) |
