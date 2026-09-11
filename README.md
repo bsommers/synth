@@ -65,6 +65,7 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 | C++ | 23 | ✅ complete | ✅ inter-procedural + cross-file |
 | JavaScript | 17 | ✅ complete | ✅ inter-procedural + cross-file |
 | C# | 20 | ✅ complete | ✅ inter-procedural + cross-file |
+| TypeScript | 17 | ✅ complete | ✅ inter-procedural + cross-file |
 
 ### Companion Framework Mirrors & Defensive Matrices
 
@@ -74,7 +75,7 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 - **Automated CI Benchmark Matrix & Badges** ([`specs/015-ci-benchmark-matrix`](specs/015-ci-benchmark-matrix/)): Zero-dependency SVG/JSON metric badge generator (`tools/generate_badges.py`), static site packager (`scripts/build_site.sh`), and GitHub Actions benchmark workflows.
 
 **Depth samples** separate scanners that genuinely follow data across function and file boundaries
-from those that only pattern-match a sink — covering all nine languages.
+from those that only pattern-match a sink — covering all ten languages.
 `tools/recall_by_shape.py` reports recall per shape — see
 [SCANNER_COMPARISON](docs/SCANNER_COMPARISON.md#analysis-depth-recall-by-sample-shape), which also
 publishes what this design deliberately cannot distinguish.
@@ -87,12 +88,12 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 301 tests: comparator + generator unit tests, self-consistency per
+python -m pytest tests/ -v  # 339 tests: comparator + generator unit tests, self-consistency per
                              # language, gold-file regression pins, flow-fidelity & technique mapping tests,
-                             # dashboard generator tests, and seven false-positive-discipline suites:
+                             # dashboard generator tests, and eight false-positive-discipline suites:
                              # Rust's unsafe-boundary, Zig's safety-boundary, C's dangerous-function axis,
                              # Python's path-sanitized depth axis, C++'s RAII discipline, JS's prototype discipline,
-                             # and C#'s safe-API / parameterization discipline
+                             # C#'s safe-API discipline, and TypeScript's type-guard validation discipline
 ```
 
 Then see [USING](docs/USING.md) to benchmark a scanner, or

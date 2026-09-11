@@ -409,6 +409,7 @@ def main() -> int:
             "cpp",
             "javascript",
             "csharp",
+            "typescript",
             "python-flask",
             "javascript-express",
             "java-spring",
