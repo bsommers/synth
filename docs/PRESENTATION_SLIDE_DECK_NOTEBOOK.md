@@ -507,7 +507,7 @@
 * **Resources & Links**:
   - **Repository**: `https://github.com/nonontic/synth.git`
   - **Authoritative Upstream**: `https://github.com/bsommers/synth.git`
-  - **Documentation**: [PURPOSE.md](docs/PURPOSE.md) · [USING.md](docs/USING.md) · [EXPANSION_PLAN.md](docs/EXPANSION_PLAN.md)
+  - **Documentation**: [PURPOSE.md](PURPOSE.md) · [USING.md](USING.md) · [EXPANSION_PLAN.md](EXPANSION_PLAN.md)
 * **Quickstart Command**:
   ```bash
   git clone https://github.com/nonontic/synth.git

@@ -50,27 +50,36 @@ to produce a byte-identical file — see
 corpus/
 ├── TAXONOMY.md            # pinned CWE Top 25 edition, per-language applicability,
 │                          # and which classes need a 3rd variant
+├── TECHNIQUE_MAPPING.md   # MITRE ATT&CK and ATLAS adversarial technique mapping
 ├── STATUS.md              # append-only rollout completion log
 ├── README.md              # corpus-specific quick reference
-├── java/  go/  python/
+├── c/  cpp/  csharp/  go/  java/  javascript/  php/  python/  rust/  solidity/  typescript/  zig/
 │   └── cwe-<id>-<slug>/
 │       ├── vuln_variant_1.<ext> … vuln_variant_3.<ext>
-│       ├── negative_1.<ext>
-│       └── (language's gold.sarif.json lives one level up)
-│   └── gold.sarif.json    # generated; committed; one per language
+│       ├── negative_1.<ext> (and discipline negatives e.g. negative_2.<ext>)
+│       ├── vuln_interproc_1.<ext> & negative_interproc_1.<ext>
+│       ├── vuln_crossfile_1/ (multi-file dataflow groups)
+│       └── gold.sarif.json    # generated; committed; one per language
+├── csharp-aspnet/  go-gin/  java-spring/  javascript-express/  python-flask/ # framework mirrors
+├── async-python/  async-javascript/  async-go/  async-csharp/              # async & event-loop depth suites
+└── sanitizers/            # 24 defensive guard samples evaluating FP pruning
 
 tools/
-├── generate_gold.py       # markers → gold.sarif.json
-└── evaluate_scanner.py    # gold vs. scanner SARIF → precision/recall/F1
+├── generate_gold.py       # markers → gold.sarif.json (deterministic generator)
+├── evaluate_scanner.py    # gold vs. scanner SARIF → precision/recall/F1 comparator
+├── score_codeflows.py     # SARIF codeFlows / threadFlows graph fidelity scorer
+├── recall_by_shape.py     # recall breakdown across single-func, interproc, cross-file
+├── evaluate_sanitizers.py # sanitizer resistance and attributable FP evaluator
+├── generate_dashboard.py  # interactive standalone HTML/SVG benchmark dashboard generator
+├── generate_badges.py     # zero-dependency SVG & Shields.io JSON metric badge generator
+└── technique_mapping.py   # MITRE ATT&CK/ATLAS validator and matrix mapper
 
 tests/
-├── unit/                  # test-first coverage for both tools' logic
-├── contract/              # per-language self-consistency (gold vs. itself == perfect score)
+├── unit/                  # test-first coverage for tools' logic and site builders
+├── contract/              # self-consistency and 10 language-specific discipline suites
 └── fixtures/              # over-flagging SARIF fixtures proving negative samples are exercised
 
-specs/001-java-go-python-corpus/   # the Spec Kit artifacts this feature was built from:
-                                    # spec.md, plan.md, tasks.md, research.md, data-model.md,
-                                    # contracts/, quickstart.md
+specs/                     # Spec Kit specifications, plans, and tasks for Features 001–019
 ```
 
 ## Design decisions and their rationale

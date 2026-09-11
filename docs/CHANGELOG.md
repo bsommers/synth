@@ -9,11 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [2.1.0] - 2026-09-11
+
 ### Added
-- **Subphase 1.2**: PHP 8.x Modern Web Corpus (`corpus/php/`) covering 17 CWE classes with PDO parameterization and superglobal taint tracking (`specs/017-php-corpus`).
-- **Subphase 1.3**: Solidity Smart Contract Corpus (`corpus/solidity/`) covering 10 smart contract weaknesses including Reentrancy, Unchecked Calls, and OpenZeppelin Guard discipline (`specs/018-solidity-corpus`).
+- **Asynchronous & Event-Loop Dataflow Depth Suites** (`specs/019-async-event-loop-depth`):
+  - 4 dedicated async depth corpora: Python (`corpus/async-python/`), JavaScript/TypeScript (`corpus/async-javascript/`), Go (`corpus/async-go/`), and C# (`corpus/async-csharp/`).
+  - 35 gold findings per suite (140 total findings) with 100% SARIF `codeFlows` / `threadFlows` graph fidelity.
+  - Covers coroutines, `asyncio.gather`/queues, promises/async generators, goroutines/channels/worker pools, and async LINQ/`Task.WhenAll`.
+  - Self-consistency contract test suites: `test_async_python_self_consistency.py`, `test_async_javascript_self_consistency.py`, `test_async_go_self_consistency.py`, and `test_async_csharp_self_consistency.py`.
+  - Comprehensive technical whitepaper in `docs/ASYNC_EVENT_LOOP_TAINT_TRACKING.md`.
+- **PHP 8.x Modern Web Corpus** (`specs/017-php-corpus`):
+  - 17 applicable CWE classes in `corpus/php/` (50 deterministic gold SARIF findings).
+  - Defensive web discipline suite (`tests/contract/test_php_discipline.py`) testing PDO parameterization, `escapeshellarg`, `htmlspecialchars`, and safe JSON decoding.
+- **Solidity Smart Contract Corpus** (`specs/018-solidity-corpus`):
+  - 10 smart contract vulnerability classes in `corpus/solidity/` (32 gold findings) covering SWC-107 Reentrancy, SWC-104 Unchecked Calls, CWE-190 Overflow, CWE-862 Authorization, and CWE-287 `tx.origin`.
+  - OpenZeppelin `ReentrancyGuard`, `Ownable`, and `SafeERC20` discipline suite (`tests/contract/test_solidity_discipline.py`).
+- **Gemini Notebook & Video Explainer Source Notebooks**:
+  - `docs/EXPLAINER_VIDEO_NOTEBOOK.md`: 10-minute explainer podcast/video script.
+  - `docs/PRESENTATION_SLIDE_DECK_NOTEBOOK.md`: 28-slide comprehensive presentation deck.
+- **Architectural Contract #4: Documentation Coherence Invariant**:
+  - Pinned rule requiring documentation, test totals, and cross-references to be kept coherent on every feature addition.
 
 ---
+
 
 ## [2.0.0] - 2026-09-10
 

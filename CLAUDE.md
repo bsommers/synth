@@ -4,15 +4,16 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 
 ## Project Quick Reference
 
-- **Languages Supported (9)**: `java`, `go`, `python`, `rust`, `zig`, `c`, `cpp`, `javascript`, `csharp`.
+- **Languages Supported (12)**: `java`, `go`, `python`, `rust`, `zig`, `c`, `cpp`, `javascript`, `csharp`, `typescript`, `php`, `solidity`.
 - **Companion Mirrors (5)**: `corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`.
+- **Async & Event-Loop Suites (4)**: `corpus/async-python/`, `corpus/async-javascript/`, `corpus/async-go/`, `corpus/async-csharp/`.
 - **Sanitizers Matrix**: `corpus/sanitizers/` (24 defensive guard samples evaluating FP pruning).
 - **Dashboard Generator**: `tools/generate_dashboard.py` and turnkey runner `./run_dashboard.sh`.
 
 ## Essential Commands
 
 ```bash
-# Run all tests (301 tests, ~1s execution)
+# Run all tests (387 tests, ~3s execution)
 pytest tests/ -v
 
 # Regenerate gold SARIF for a language (deterministic, stdlib only)
@@ -31,7 +32,7 @@ python tools/recall_by_shape.py --gold corpus/<language>/gold.sarif.json --scann
 python tools/technique_mapping.py --validate
 
 # Generate HTML benchmark dashboard
-./run_dashboard.sh corpus          # Full 9-language corpus summary
+./run_dashboard.sh corpus          # Full multi-language corpus summary
 ./run_dashboard.sh python          # Python multi-scanner comparison
 # Generate badges (SVG, Shields.io JSON, Markdown)
 python tools/generate_badges.py --corpus-dir corpus --scanners-dir .scanners/out --output-dir site/badges
@@ -50,7 +51,7 @@ python tools/generate_badges.py --corpus-dir corpus --scanners-dir .scanners/out
    - Negative samples: Must **never** contain `GOLD:` markers.
 4. **Depth Sink Discipline**: Sinks in depth samples (`vuln_interproc_1.*`, `vuln_crossfile_1/*`) must never perform string concatenation or composition on the marked sink line itself. Composition belongs in caller/handler functions so the sink receives an opaque parameter.
 5. **Synthetic & Safe**: No real API keys, credentials, or live targets. Use placeholder names (`hunter2_placeholder_password`) and RFC 2606 domain names (`example.com`).
-6. **False-Positive Discipline Suites**:
+6. **False-Positive Discipline Suites (10)**:
    - Rust: Unsafe boundary discipline (`tests/contract/test_rust_unsafe_boundary_discipline.py`)
    - Zig: Safety boundary discipline (`tests/contract/test_zig_safety_boundary_discipline.py`)
    - C: Dangerous-function discipline (`tests/contract/test_c_dangerous_function_discipline.py`)
@@ -58,6 +59,10 @@ python tools/generate_badges.py --corpus-dir corpus --scanners-dir .scanners/out
    - JavaScript: Prototype mutation discipline (`tests/contract/test_js_prototype_discipline.py`)
    - Python: Path sanitized depth discipline (`tests/contract/test_python_path_sanitized_discipline.py`)
    - C#: Safe API / Parameterization discipline (`tests/contract/test_csharp_discipline.py`)
+   - TypeScript: Type-guard & branded validation discipline (`tests/contract/test_ts_type_guard_discipline.py`)
+   - PHP: Web defense & parameterization discipline (`tests/contract/test_php_discipline.py`)
+   - Solidity: ReentrancyGuard & SafeERC20 discipline (`tests/contract/test_solidity_discipline.py`)
+7. **Documentation Coherence Invariant**: Whenever a new feature, corpus, language, or depth suite is added or modified, documentation (`README.md`, `docs/*`, `corpus/STATUS.md`, `CLAUDE.md`, `CHANGELOG.md`, `QUICKSTART_CHEATSHEET.md`) must be refreshed to reflect accurate counts, commands, test totals, and cross-references.
 
 ## Subagent Model Selection & Efficiency Guidelines
 
@@ -84,6 +89,6 @@ Once configured, your workflow on this machine is simple:
 
 ## Current Status & Next Steps
 
-- **Completed**: Features 001 through 015 (all 9 core languages + 5 framework mirrors + sanitizers matrix + HTML dashboard generator + automated CI benchmark matrix & badges).
-- **Active Handoff**: See `.continue-here.md` for session resume context.
+- **Completed**: Features 001 through 019 (12 core languages + 5 framework mirrors + 4 async depth suites + sanitizers matrix + HTML dashboard generator + automated CI benchmark matrix & badges).
+
 

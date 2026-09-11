@@ -5,7 +5,8 @@ artifacts, alphabetically.
 
 **CI/CD** — Continuous Integration / Continuous Delivery. Automated pipelines that build, test,
 and (for CD) deploy code on every change. This project's tests run in CI on every push — see
-[`.github/workflows/tests.yml`](../.github/workflows/tests.yml).
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+
 
 **CLI** — Command-Line Interface. Both of this project's tools (`generate_gold.py`,
 `evaluate_scanner.py`) are CLIs: invoked with arguments, no GUI, scriptable in a pipeline. See

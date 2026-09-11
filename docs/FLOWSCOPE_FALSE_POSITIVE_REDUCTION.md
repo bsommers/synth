@@ -8,7 +8,8 @@
 
 ## 1. Executive Summary & Benchmark Context
 
-In the comprehensive Synth benchmark suite ([`docs/BENCHMARK_REPORT.md`](file:///home/bill/src/synth/docs/BENCHMARK_REPORT.md)), Flowscope demonstrated the highest overall recall (0.5800) and was the **only static analyzer** capable of emitting 100% complete SARIF v2.1.0 `codeFlows` across interprocedural and cross-file boundaries.
+In the comprehensive Synth benchmark suite ([`docs/BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md)), Flowscope demonstrated the highest overall recall (0.5800) and was the **only static analyzer** capable of emitting 100% complete SARIF v2.1.0 `codeFlows` across interprocedural and cross-file boundaries.
+
 
 However, Flowscope produced **56 False Positives** on the 50-finding Python ground truth corpus:
 

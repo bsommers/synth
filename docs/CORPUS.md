@@ -20,10 +20,15 @@ edition), scoped per language. As of the last update to this page:
 | C++ | 23 of 25 | Full CWE coverage across RAII / smart pointer discipline |
 | JavaScript | 17 of 25 | Web/Node.js coverage across prototype mutation discipline |
 | C# | 20 of 25 | 5 memory-corruption CWEs omitted; safe API / parameterization discipline |
+| TypeScript | 17 of 25 | Web/Node.js coverage across type-guard & branded validation discipline |
+| PHP | 17 of 25 | Web coverage across PDO parameterization & superglobal taint discipline |
+| Solidity | 10 classes | Smart contract security: Reentrancy (SWC-107), Unchecked Calls (SWC-104), OpenZeppelin Guard discipline |
 
-### Companion Framework Mirrors & Defensive Suites
+### Companion Framework Mirrors, Async Suites & Defensive Suites
+- **Async & Event-Loop Depth Suites**: Dedicated async flow suites testing coroutines, promises, channels, and worker queues across Python (`corpus/async-python/`), JavaScript/TypeScript (`corpus/async-javascript/`), Go (`corpus/async-go/`), and C# (`corpus/async-csharp/`).
 - **Framework Entrypoint Mirrors**: `python-flask` (10 classes), `javascript-express` (10 classes), `java-spring` (10 classes), `go-gin` (10 classes), `csharp-aspnet` (10 classes).
 - **Sanitizer Resistance Matrix**: 24 defensive guard samples in `corpus/sanitizers/` evaluating false-positive pruning.
+
 
 `corpus/TAXONOMY.md` is the authoritative, current source — read it, don't trust this table if
 they disagree. Current rollout status (which languages are actually complete) is in

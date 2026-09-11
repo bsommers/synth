@@ -67,3 +67,39 @@ This document outlines the planned future evolutionary phases for Synth, expandi
   - Dedicated GitHub Actions benchmark and deployment workflow in `.github/workflows/benchmark.yml` with `workflow_dispatch` manual trigger and GitHub Pages deployment.
   - Comprehensive unit test coverage in `tests/unit/test_generate_badges.py` and `tests/unit/test_build_site.py`.
 
+---
+
+## 8. Feature 016: TypeScript Synthetic Vulnerability Corpus (✅ Complete - 2026-09-10)
+* **Goal**: Expand Synth to TypeScript and strict typed modern runtimes (`corpus/typescript/`).
+* **Deliverables**:
+  - 17 applicable CWE Top 25 classes (50 deterministic gold SARIF findings).
+  - Type-guard and branded nominal validation false-positive discipline axis (`tests/contract/test_ts_type_guard_discipline.py`).
+  - Inter-procedural and cross-file depth samples with 100% SARIF `codeFlows` graph fidelity.
+
+---
+
+## 9. Feature 017: PHP 8.x Modern Web Corpus (✅ Complete - 2026-09-10)
+* **Goal**: Expand Synth to modern PHP 8.x web ecosystems (`corpus/php/`).
+* **Deliverables**:
+  - 17 applicable CWE classes (50 deterministic gold SARIF findings).
+  - Defensive discipline axis (`tests/contract/test_php_discipline.py`) testing PDO parameterization, `escapeshellarg`, `htmlspecialchars`, and safe JSON parsing.
+  - Complete single-function, interprocedural, and cross-file depth coverage.
+
+---
+
+## 10. Feature 018: Solidity Smart Contract Corpus (✅ Complete - 2026-09-10)
+* **Goal**: Expand Synth into Web3 and smart contract security (`corpus/solidity/`).
+* **Deliverables**:
+  - 10 smart contract vulnerability classes (32 gold findings) covering Reentrancy (SWC-107), Unchecked Calls (SWC-104), Integer Overflows (CWE-190), Missing Authorization (CWE-862), and `tx.origin` authentication (CWE-287).
+  - OpenZeppelin `ReentrancyGuard`, `Ownable`, and `SafeERC20` discipline axis (`tests/contract/test_solidity_discipline.py`).
+
+---
+
+## 11. Feature 019: Asynchronous & Event-Loop Depth Suites (✅ Complete - 2026-09-11)
+* **Goal**: Dedicated async flow benchmark evaluating SAST taint engines across coroutines, promises, channels, and worker pools.
+* **Deliverables**:
+  - 4 async corpora: `corpus/async-python/`, `corpus/async-javascript/`, `corpus/async-go/`, and `corpus/async-csharp/` (35 gold findings each, 140 total findings, 100% CodeFlow fidelity).
+  - Contract testing across all 4 async suites (`tests/contract/test_async_*_self_consistency.py`).
+  - Technical whitepaper: `docs/ASYNC_EVENT_LOOP_TAINT_TRACKING.md`.
+
+
