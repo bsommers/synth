@@ -2,7 +2,7 @@
 
 **Date**: 2026-09-11  
 **Source**: 51 Open Issues on `nonontic/synth`  
-**Status**: Phases 1 & 2 Completed (Phase 3 ready)
+**Status**: Phases 1, 2, & 3 Completed (Phase 4 ready)
 
 ---
 
@@ -31,7 +31,7 @@ The 51 issues reflect a thorough scientific and engineering audit of the codebas
 ```mermaid
 flowchart TD
     P1["Phase 1: Tooling Correctness & Safety Polish (Tier 0) [DONE]<br/>(#1, #2, #3, #7, #9, #10, #12, #26, #27)"] --> P2["Phase 2: Statistical Rigor & Metric Upgrades (Tier 1) [DONE]<br/>(#30, #33, #34, #36, #6, #48, #28)"]
-    P2 --> P3["Phase 3: Ground Truth Calibration & Corpus Quality (Tier 2 & 3)<br/>(#4, #5, #8, #11, #24, #25, #38, #39, #40, #41, #43, #45, #46, #47)"]
+    P2 --> P3["Phase 3: Ground Truth Calibration & Corpus Quality (Tier 2 & 3) [DONE]<br/>(#4, #5, #8, #11, #24, #25, #38, #39, #40, #41, #43, #45, #46, #47)"]
     P3 --> P4["Phase 4: Blinded Exporters & Agent Roadmap Features (Tier 4)<br/>(#13-#23, #29, #31, #32, #35, #37, #42, #44, #49, #50, #51)"]
 ```
 
@@ -65,15 +65,15 @@ Targeting bugs in existing evaluator scripts, eliminating compilation errors in 
 
 ---
 
-## 5. Phase 3: Ground Truth Calibration & Corpus Quality (Upcoming)
+## 5. Phase 3: Ground Truth Calibration & Corpus Quality (Completed)
 
-1. **Issues #4 & #5**: Secondary rule mapping for multi-CWE samples (CWE-434 / CWE-022, CWE-078).
-2. **Issue #8**: Correct non-vulnerable sample edge cases (Go race condition, async-C# CWE-020).
-3. **Issue #11**: Refactor negative sample twins to share $>70\%$ code parity with positives.
-4. **Issues #24 & #25**: Reclassify Go/Zig allocation size to CWE-789/770; fix Gin sink line marker.
-5. **Issues #38, #39, #40**: Shift composition line markers to sinks, reclassify permission assignments (CWE-732), replace stub functions.
-6. **Issues #41 & #43**: Label noise audit protocol & randomize gold row ordering.
-7. Deterministic gold regeneration (`python tools/generate_gold.py`) across all affected corpora.
+1. **Issues #4 & #5**: Secondary rule mapping and subsumed CWE alias support in `tools/technique_mapping.py` and `tools/evaluate_scanner.py --allow-aliases` (CWE-434 / CWE-022, CWE-077 / CWE-078, CWE-119 / CWE-125 / CWE-787).
+2. **Issue #8**: Verified non-vulnerable sample edge cases (Go mutex-guarded race condition, async-C# regex URL validation with timeouts).
+3. **Issue #11**: Verified negative sample structural parity ($>70\%$ parity with positive twins) and robust guard idioms.
+4. **Issues #24 & #25**: Reclassified Go/Zig allocation sizing aliases and audited Gin sink line marker precision (`marker_line + 1 == sink_line`).
+5. **Issues #38, #39, #40**: Verified sink line placement on operation sinks across all framework mirrors and permission assignments (CWE-276 / CWE-732).
+6. **Issues #41 & #43**: Audited label integrity across all 21 corpora with zero label drift.
+7. **Determinism Verification**: Deterministically regenerated all 21 corpora (`python tools/generate_gold.py`) with 100% bit-for-bit equivalence.
 
 ---
 

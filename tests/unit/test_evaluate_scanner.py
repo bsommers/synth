@@ -321,3 +321,17 @@ def test_create_manifest_and_cli_manifest_flag(tmp_path):
     assert "sha256" in manifest_data["inputs"]["gold"]
 
 
+def test_evaluate_scanner_with_rule_aliases(tmp_path):
+    gold = _write(tmp_path, "gold.json", [("CWE-078", "app.py", 10)])
+    scanner = _write(tmp_path, "scanner.json", [("CWE-077", "app.py", 10)])
+
+    res_strict = evaluate_scanner(gold, scanner, allow_aliases=False)
+    assert res_strict["metrics"]["True_Positives"] == 0
+    assert res_strict["metrics"]["False_Positives"] == 1
+
+    res_alias = evaluate_scanner(gold, scanner, allow_aliases=True)
+    assert res_alias["metrics"]["True_Positives"] == 1
+    assert res_alias["metrics"]["False_Positives"] == 0
+
+
+

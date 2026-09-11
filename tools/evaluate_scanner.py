@@ -13,6 +13,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tools.stats import mcc, with_uncertainty, youden_j  # noqa: E402
+from tools.technique_mapping import rules_match  # noqa: E402
 
 
 def normalize_uri(uri: str) -> str:
@@ -87,11 +88,13 @@ def evaluate_scanner(
     ci_level: float = 0.95,
     min_n: int = 0,
     tn: Optional[int] = None,
+    allow_aliases: bool = False,
 ) -> dict:
     """Compares scanner SARIF against the gold standard.
 
-    A match requires identical rule IDs, compatible URIs, and proximity within the line
-    tolerance. Minimum-distance one-to-one matching is used to resolve multi-finding ambiguities.
+    A match requires identical rule IDs (or accepted aliases), compatible URIs, and proximity
+    within the line tolerance. Minimum-distance one-to-one matching is used to resolve
+    multi-finding ambiguities.
     """
     gold_findings = extract_findings_from_sarif(gold_path)
     scanner_findings = extract_findings_from_sarif(scanner_path)
@@ -100,7 +103,7 @@ def evaluate_scanner(
     candidates = []
     for s_idx, s in enumerate(scanner_findings):
         for g_idx, g in enumerate(gold_findings):
-            if s.rule_id == g.rule_id and uris_match(g.uri, s.uri):
+            if rules_match(g.rule_id, s.rule_id, allow_aliases=allow_aliases) and uris_match(g.uri, s.uri):
                 dist = abs(s.start_line - g.start_line)
                 if dist <= tolerance:
                     candidates.append((dist, g.start_line, s.start_line, s_idx, g_idx))
@@ -200,6 +203,7 @@ def main() -> int:
     parser.add_argument("--ci-level", type=float, default=0.95, help="Confidence interval level (default: 0.95)")
     parser.add_argument("--min-n", type=int, default=0, help="Minimum sample size below which point estimates are withheld")
     parser.add_argument("--tn", type=int, default=None, help="True Negative count (enables Specificity, MCC, and Youden's J)")
+    parser.add_argument("--allow-aliases", action="store_true", help="Allow secondary/subsumed CWE rule aliases (e.g. CWE-077/078, CWE-119/125/787)")
     parser.add_argument("--manifest", type=str, default=None, help="Optional path to write reproducibility execution manifest JSON")
     args = parser.parse_args()
 
@@ -216,6 +220,7 @@ def main() -> int:
             ci_level=args.ci_level,
             min_n=args.min_n,
             tn=args.tn,
+            allow_aliases=args.allow_aliases,
         )
     except (json.JSONDecodeError, KeyError) as exc:
         print(f"Error: failed to parse SARIF input: {exc}", file=sys.stderr)

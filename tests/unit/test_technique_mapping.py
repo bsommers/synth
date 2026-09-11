@@ -156,3 +156,17 @@ def test_cli_standalone_validate_technique_mapping(tmp_path):
     proc_default = subprocess.run(cmd_default, capture_output=True, text=True)
     assert proc_default.returncode == 0, f"Expected 0, got {proc_default.returncode}, stderr: {proc_default.stderr}"
 
+
+def test_rule_aliases_lookup_and_matching():
+    from tools.technique_mapping import get_rule_aliases, rules_match
+
+    assert "CWE-077" in get_rule_aliases("CWE-078")
+    assert "CWE-078" in get_rule_aliases("CWE-077")
+    assert "CWE-022" in get_rule_aliases("CWE-434")
+
+    assert rules_match("CWE-078", "CWE-078", allow_aliases=False)
+    assert not rules_match("CWE-078", "CWE-077", allow_aliases=False)
+    assert rules_match("CWE-078", "CWE-077", allow_aliases=True)
+    assert rules_match("CWE-434", "CWE-022", allow_aliases=True)
+
+

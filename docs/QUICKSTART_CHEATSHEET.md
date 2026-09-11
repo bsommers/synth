@@ -132,6 +132,6 @@ python tools/evaluate_sanitizers.py \
 
 ### 7. Full Test Suite Execution
 ```bash
-python -m pytest tests/ -v  # 410 tests passing
+python -m pytest tests/ -v  # 412 tests passing
 ```
 

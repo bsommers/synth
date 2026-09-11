@@ -13,6 +13,37 @@ ATTCK_ID_RE = re.compile(r"^T\d{4}(?:\.\d{3})?$")
 ATLAS_ID_RE = re.compile(r"^AML\.T\d{4}(?:\.\d{3})?$")
 CWE_RE = re.compile(r"^CWE-\d{3}\b")
 
+# Secondary & subsumed rule aliases for cross-CWE matching
+RULE_ALIASES: Dict[str, Set[str]] = {
+    "CWE-077": {"CWE-078"},
+    "CWE-078": {"CWE-077"},
+    "CWE-119": {"CWE-125", "CWE-787"},
+    "CWE-125": {"CWE-119"},
+    "CWE-787": {"CWE-119"},
+    "CWE-434": {"CWE-022", "CWE-094", "CWE-078"},
+    "CWE-789": {"CWE-770", "CWE-400"},
+    "CWE-770": {"CWE-789", "CWE-400"},
+    "CWE-276": {"CWE-732"},
+    "CWE-732": {"CWE-276"},
+}
+
+
+def get_rule_aliases(cwe_id: str) -> Set[str]:
+    """Returns valid secondary/alias CWE IDs for a given CWE."""
+    return set(RULE_ALIASES.get(cwe_id, set()))
+
+
+def rules_match(gold_rule: str, scan_rule: str, allow_aliases: bool = False) -> bool:
+    """Checks whether scanner rule matches gold rule, optionally permitting known CWE aliases."""
+    if gold_rule == scan_rule:
+        return True
+    if allow_aliases:
+        if scan_rule in RULE_ALIASES.get(gold_rule, set()):
+            return True
+        if gold_rule in RULE_ALIASES.get(scan_rule, set()):
+            return True
+    return False
+
 
 def _parse_id_list(cell: str) -> List[str]:
     """Parses a comma- or whitespace-separated list of technique IDs, stripping dashes/placeholders."""
