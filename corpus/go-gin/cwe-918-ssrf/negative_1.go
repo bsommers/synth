@@ -7,7 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-var allowedHosts = map[string]bool{"api.github.com": true, "api.weather.com": true}
+var allowedHosts = map[string]bool{"api.example.com": true, "weather.example.com": true}
 
 func SafeFetchHandler(c *gin.Context) {
 	u, err := url.Parse(c.Query("url"))

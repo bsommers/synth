@@ -234,7 +234,7 @@ def score_codeflows(gold_path: str, scanner_path: str, tolerance: int = 3) -> Di
     by_technique: Dict[str, Dict[str, int]] = {}
     mapping = None
     if load_technique_mapping is not None:
-        mapping_path = Path("corpus/TECHNIQUE_MAPPING.md")
+        mapping_path = Path(__file__).resolve().parent.parent / "corpus" / "TECHNIQUE_MAPPING.md"
         if mapping_path.exists():
             try:
                 mapping = load_technique_mapping(str(mapping_path))

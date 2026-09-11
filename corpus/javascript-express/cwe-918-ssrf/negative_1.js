@@ -2,7 +2,7 @@ const express = require("express");
 const https = require("https");
 const { URL } = require("url");
 const app = express();
-const ALLOWED_HOSTS = new Set(["api.github.com", "api.weather.com"]);
+const ALLOWED_HOSTS = new Set(["api.example.com", "weather.example.com"]);
 
 app.get("/safe_fetch", (req, res) => {
     try {

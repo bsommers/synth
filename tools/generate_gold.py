@@ -445,8 +445,9 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    root_dir = f"corpus/{args.language}"
-    needs_3rd_variant = _load_needs_3rd_variant(Path("corpus/TAXONOMY.md"), language=args.language)
+    repo_root = Path(__file__).resolve().parent.parent
+    root_dir = str(repo_root / "corpus" / args.language)
+    needs_3rd_variant = _load_needs_3rd_variant(repo_root / "corpus" / "TAXONOMY.md", language=args.language)
 
     try:
         result = generate_gold(root_dir, needs_3rd_variant=needs_3rd_variant)

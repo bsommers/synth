@@ -17,7 +17,7 @@ namespace Synth.Corpus.Csharp.Cwe918
         {
             if (Uri.TryCreate(untrustedUrl, UriKind.Absolute, out var uri) &&
                 uri.Scheme == Uri.UriSchemeHttps &&
-                uri.Host == "api.trustedservice.com")
+                uri.Host == "trusted.example.com")
             {
                 return await PerformGet(uri);
             }

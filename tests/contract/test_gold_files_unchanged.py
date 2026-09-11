@@ -26,13 +26,13 @@ EXPECTED_SHA256 = {
     # 007: python depth samples annotated with codeFlows (50 findings).
     "python": "cffd94c7d5443fbf29b7155d48c0ea7aaf5d577a89eb264278b1a3ad3c1a8bce",
     # 007: rust depth samples annotated with codeFlows (65 findings).
-    "rust": "6c02233d6a081f11ef2af34bf1aced9e2bd080b94d08151360a23d16acc64964",
+    "rust": "aeb811992580e916ae4657933c98fa78c144e84fed446acfab70c68569929b20",
     # 007: zig depth samples annotated with codeFlows (65 findings).
     "zig": "bfaa1f55b62b576338174d2a3618f2a0ba7cbf291199edca32b92950d276dfbd",
     # 007: c depth samples annotated with codeFlows (65 findings).
-    "c": "296fd26062243c9cf121bf86abda299c5f4dba7fe1865eaa8545b92817711191",
+    "c": "d63daf1c772ed5c07fb2c682f5c6ce66cfbbcffcec3b7f638c1fb4f3ddaf8f51",
     # 008: cpp depth samples annotated with codeFlows (65 findings).
-    "cpp": "0ebb5fa377f01265ee31cc1ab343437c353af60c28250e3d71afc9bfbdf25882",
+    "cpp": "43993ddc765b1614be4d714e301ed9d187760fa569b85f2e4dd5a7f39d8e16ec",
     # 009: javascript depth samples annotated with codeFlows (50 findings).
     "javascript": "02b2e32b8e0794651f15a54a0533bf1b86457ae79a8a145f16892324c1cc61d8",
     # 013: csharp depth samples annotated with codeFlows (57 findings).

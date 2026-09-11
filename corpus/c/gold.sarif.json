@@ -1718,7 +1718,7 @@
                   "uri": "corpus/c/cwe-918-ssrf/vuln_variant_2.c"
                 },
                 "region": {
-                  "startLine": 11
+                  "startLine": 13
                 }
               }
             }

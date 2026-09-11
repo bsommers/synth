@@ -209,3 +209,42 @@ def test_deterministic_repeat_runs_produce_identical_result(tmp_path):
     result2 = evaluate_scanner(gold, scanner, tolerance=3)
 
     assert result1 == result2
+
+
+@pytest.mark.parametrize("scan_uri", [
+    "corpus/python/cwe-089/vuln_1.py",
+    "./corpus/python/cwe-089/vuln_1.py",
+    "file:///home/user/synth/corpus/python/cwe-089/vuln_1.py",
+    "/home/user/synth/corpus/python/cwe-089/vuln_1.py",
+    "cwe-089/vuln_1.py",
+])
+def test_uri_normalization_matches_various_formats(tmp_path, scan_uri):
+    gold = _write(tmp_path, "gold.json", [("CWE-089", "corpus/python/cwe-089/vuln_1.py", 10)])
+    scanner = _write(tmp_path, "scanner.json", [("CWE-089", scan_uri, 10)])
+
+    result = evaluate_scanner(gold, scanner, tolerance=3)
+    assert result["metrics"]["True_Positives"] == 1
+    assert result["metrics"]["False_Positives"] == 0
+    assert result["metrics"]["False_Negatives"] == 0
+
+
+def test_nearest_distance_matching_resolves_multi_finding_competition(tmp_path):
+    # Two gold findings at 10 and 14 in the same file.
+    # Two scanner findings at 13 and 10.
+    # Nearest matching must pair (10, 10) [dist 0] and (13, 14) [dist 1] -> 2 TPs, not 1 TP / 1 FP.
+    gold = _write(
+        tmp_path,
+        "gold.json",
+        [("CWE-089", "app.py", 10), ("CWE-089", "app.py", 14)],
+    )
+    scanner = _write(
+        tmp_path,
+        "scanner.json",
+        [("CWE-089", "app.py", 13), ("CWE-089", "app.py", 10)],
+    )
+
+    result = evaluate_scanner(gold, scanner, tolerance=3)
+    assert result["metrics"]["True_Positives"] == 2
+    assert result["metrics"]["False_Positives"] == 0
+    assert result["metrics"]["False_Negatives"] == 0
+

@@ -125,18 +125,21 @@ def validate_technique_mapping(taxonomy_path: str, mapping_path: str) -> Dict[st
     }
 
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Validate MITRE ATT&CK and ATLAS technique mapping table"
     )
     parser.add_argument(
-        "--validate", action="store_true", required=True, help="Validate mapping against taxonomy"
+        "--validate", action="store_true", default=True, help="Validate mapping against taxonomy (default: True)"
     )
     parser.add_argument(
-        "--taxonomy", default="corpus/TAXONOMY.md", help="Path to corpus/TAXONOMY.md"
+        "--taxonomy", default=str(REPO_ROOT / "corpus" / "TAXONOMY.md"), help="Path to corpus/TAXONOMY.md"
     )
     parser.add_argument(
-        "--mapping", default="corpus/TECHNIQUE_MAPPING.md", help="Path to corpus/TECHNIQUE_MAPPING.md"
+        "--mapping", default=str(REPO_ROOT / "corpus" / "TECHNIQUE_MAPPING.md"), help="Path to corpus/TECHNIQUE_MAPPING.md"
     )
     args = parser.parse_args()
 

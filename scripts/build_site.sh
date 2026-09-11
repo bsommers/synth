@@ -152,7 +152,7 @@ echo "==> Generating global multi-language dashboard: $OUTPUT_DIR/index.html"
     --output-dir "$OUTPUT_DIR"
 
 # Step 3: Generate language-specific comparison dashboards if scanner outputs exist
-LANGUAGES=("python" "javascript" "java" "go" "csharp" "c" "cpp" "rust" "zig")
+LANGUAGES=("python" "javascript" "typescript" "php" "java" "go" "csharp" "solidity" "c" "cpp" "rust" "zig")
 
 get_lang_title() {
     case "$1" in
@@ -160,6 +160,9 @@ get_lang_title() {
         cpp) echo "C++" ;;
         csharp) echo "C#" ;;
         javascript) echo "JavaScript" ;;
+        typescript) echo "TypeScript" ;;
+        php) echo "PHP" ;;
+        solidity) echo "Solidity" ;;
         python) echo "Python" ;;
         go) echo "Go" ;;
         java) echo "Java" ;;
@@ -202,7 +205,7 @@ find_scanner_files() {
         for f in "$SCANNERS_DIR"/*-"${lang}".remapped.sarif.json "$SCANNERS_DIR"/*-"${lang}".sarif.json; do
             [[ -f "$f" ]] || continue
             local already=false
-            for existing in "${scanners[@]}"; do
+            for existing in "${scanners[@]+"${scanners[@]}"}"; do
                 if [[ "${existing#*=}" == "$f" ]]; then
                     already=true
                     break
@@ -219,9 +222,11 @@ find_scanner_files() {
         done
     fi
 
-    for s in "${scanners[@]}"; do
-        echo "$s"
-    done
+    if [[ ${#scanners[@]} -gt 0 ]]; then
+        for s in "${scanners[@]}"; do
+            echo "$s"
+        done
+    fi
 }
 
 for lang in "${LANGUAGES[@]}"; do

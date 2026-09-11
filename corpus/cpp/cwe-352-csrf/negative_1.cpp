@@ -1,6 +1,8 @@
 #include <string>
 #include <stdexcept>
 
+void set_account_email(const std::string&) {}
+
 struct HttpRequest {
     std::string user_email;
     std::string submitted_csrf_token;
@@ -13,5 +15,3 @@ void update_email_endpoint(const HttpRequest& req) {
     }
     set_account_email(req.user_email);
 }
-
-void set_account_email(const std::string&) {}

@@ -10,7 +10,7 @@ namespace Synth.Corpus.AsyncCsharp.Cwe918
         private readonly HttpClient _client = new HttpClient();
         private static readonly HashSet<string> AllowedHosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "partner.api.com"
+            "partner.example.com"
         };
 
         private async Task<string> RequestEndpointAsync(string verifiedUrl)

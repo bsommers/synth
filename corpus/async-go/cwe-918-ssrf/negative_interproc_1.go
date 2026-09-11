@@ -7,8 +7,8 @@ import (
 )
 
 var allowedDomains = map[string]bool{
-	"trusted.api.com":  true,
-	"hooks.slack.com": true,
+	"trusted.example.com":  true,
+	"hooks.example.com": true,
 }
 
 // DispatchSafeWebhook validates target domain before enqueuing to the worker.

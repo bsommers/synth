@@ -2,7 +2,7 @@ from flask import Flask, request
 import urllib.request
 from urllib.parse import urlparse
 app = Flask(__name__)
-ALLOWED_HOSTS = {"api.github.com", "api.weather.com"}
+ALLOWED_HOSTS = {"api.example.com", "weather.example.com"}
 
 @app.route("/safe_fetch")
 def safe_fetch():

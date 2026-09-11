@@ -45,19 +45,21 @@ def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, A
         ldir = SANITIZER_BASE / l
         if not ldir.exists():
             continue
-        for f in ldir.iterdir():
+        for f in sorted(ldir.iterdir()):
             if not f.is_file():
                 continue
-            stem_norm = f.stem.lower().replace("_", "")
+            f_norm = f.stem.lower().replace("_", "")
             for cat in CATEGORIES:
                 cat_norm = cat.lower().replace("_", "")
-                if cat_norm in stem_norm or stem_norm.startswith(cat_norm[:6]):
+                if f_norm == cat_norm or f_norm.startswith(cat_norm):
                     samples_by_category[cat].append(f)
                     break
 
     total_samples = sum(len(flist) for flist in samples_by_category.values())
     fp_findings: list[dict[str, Any]] = []
     category_fps: dict[str, int] = {cat: 0 for cat in CATEGORIES}
+    flagged_samples: set[Path] = set()
+    category_flagged: dict[str, set[Path]] = {cat: set() for cat in CATEGORIES}
 
     # Match scanner findings against sanitizer sample paths
     for sf in scanner_findings:
@@ -65,8 +67,11 @@ def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, A
         for cat, sample_paths in samples_by_category.items():
             for sp in sample_paths:
                 rel_sp = str(sp.relative_to(REPO_ROOT)).replace("\\", "/")
-                if rel_sp in uri_norm or uri_norm.endswith(sp.name):
+                # Check for path match anchored to corpus/sanitizers/
+                if rel_sp in uri_norm or uri_norm.endswith(rel_sp):
                     category_fps[cat] += 1
+                    flagged_samples.add(sp)
+                    category_flagged[cat].add(sp)
                     fp_findings.append({
                         "rule_id": sf.rule_id,
                         "uri": sf.uri,
@@ -76,15 +81,18 @@ def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, A
                     break
 
     total_fps = len(fp_findings)
-    resistance_score = round(max(0.0, (total_samples - total_fps) / total_samples), 4) if total_samples > 0 else 1.0
+    total_flagged_samples = len(flagged_samples)
+    resistance_score = round(max(0.0, (total_samples - total_flagged_samples) / total_samples), 4) if total_samples > 0 else 1.0
 
     breakdown = {}
     for cat in CATEGORIES:
         sample_count = len(samples_by_category[cat])
         fps = category_fps[cat]
-        res = round(max(0.0, (sample_count - fps) / sample_count), 4) if sample_count > 0 else 1.0
+        cat_flagged = len(category_flagged[cat])
+        res = round(max(0.0, (sample_count - cat_flagged) / sample_count), 4) if sample_count > 0 else 1.0
         breakdown[cat] = {
             "samples": sample_count,
+            "flagged_samples": cat_flagged,
             "false_positives": fps,
             "resistance": res,
         }
@@ -93,6 +101,7 @@ def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, A
         "scanner": scanner_p.name,
         "language": language,
         "total_sanitizer_samples": total_samples,
+        "flagged_samples": total_flagged_samples,
         "false_positives": total_fps,
         "sanitizer_resistance_score": resistance_score,
         "by_category": breakdown,

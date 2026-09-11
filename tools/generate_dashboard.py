@@ -332,11 +332,35 @@ tr:hover td {{ background: rgba(255, 255, 255, 0.02); }}
     </thead>
     <tbody>
 """)
+        LANG_DISPLAY_NAMES = {
+            "cpp": "C++",
+            "csharp": "C#",
+            "javascript": "JavaScript",
+            "typescript": "TypeScript",
+            "php": "PHP",
+            "solidity": "Solidity",
+            "c": "C",
+            "go": "Go",
+            "java": "Java",
+            "python": "Python",
+            "rust": "Rust",
+            "zig": "Zig",
+            "python-flask": "Python (Flask)",
+            "javascript-express": "JavaScript (Express)",
+            "java-spring": "Java (Spring)",
+            "go-gin": "Go (Gin)",
+            "csharp-aspnet": "C# (ASP.NET)",
+            "async-python": "Python (Async)",
+            "async-javascript": "JavaScript (Async)",
+            "async-go": "Go (Async)",
+            "async-csharp": "C# (Async)",
+        }
         for lang, ldata in data["languages"].items():
             sh = ldata["shapes"]
+            disp_name = LANG_DISPLAY_NAMES.get(lang.lower(), lang.capitalize())
             html_parts.append(f"""
-      <tr>
-        <td><strong>{html.escape(lang.capitalize())}</strong></td>
+      <tr data-language="{html.escape(lang.lower())}">
+        <td><strong>{html.escape(disp_name)}</strong></td>
         <td>{ldata['classes_count']}</td>
         <td><strong>{ldata['findings_count']}</strong></td>
         <td>{sh.get('single_function', 0)}</td>
@@ -620,7 +644,7 @@ def main() -> int:
     parser.add_argument(
         "--corpus-summary",
         action="store_true",
-        help="Generate a dashboard summarizing all 9 languages across the Synth corpus",
+        help="Generate a dashboard summarizing all supported languages across the Synth corpus",
     )
     parser.add_argument(
         "--corpus-dir",

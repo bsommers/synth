@@ -45,6 +45,9 @@ def test_script_corpus_generation(tmp_path):
 
 
 def test_script_python_generation(tmp_path):
+    scanners_dir = REPO_ROOT / ".scanners" / "out"
+    if not scanners_dir.exists() or not any(scanners_dir.glob("*python*.sarif.json")):
+        pytest.skip("No python scanner outputs found under .scanners/out")
     out_html = tmp_path / "dashboard_python.html"
     result = subprocess.run(
         [str(SCRIPT_PATH), "python", str(out_html)],
@@ -60,8 +63,13 @@ def test_script_python_generation(tmp_path):
 
 
 def test_script_sanitizers():
+    scanners_dir = REPO_ROOT / ".scanners" / "out"
+    cmd = [str(SCRIPT_PATH), "sanitizers"]
+    if not scanners_dir.exists() or not any(scanners_dir.glob("*.sarif.json")):
+        fixture = REPO_ROOT / "corpus" / "python" / "gold.sarif.json"
+        cmd.extend(["--scanner", str(fixture)])
     result = subprocess.run(
-        [str(SCRIPT_PATH), "sanitizers"],
+        cmd,
         capture_output=True,
         text=True,
         cwd=str(REPO_ROOT),

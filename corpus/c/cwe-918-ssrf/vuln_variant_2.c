@@ -1,4 +1,6 @@
 #include <netdb.h>
+#include <stddef.h>
+#include <string.h>
 #include <sys/socket.h>
 
 int deliver_webhook(const char *user_supplied_host, const char *user_supplied_port) {

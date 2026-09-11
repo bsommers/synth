@@ -7,7 +7,7 @@ import java.util.Set;
 
 @RestController
 public class SafeFetchController {
-    private static final Set<String> ALLOWED = Set.of("api.github.com", "api.weather.com");
+    private static final Set<String> ALLOWED = Set.of("api.example.com", "weather.example.com");
 
     @GetMapping("/safe_fetch")
     public String safeFetch(@RequestParam String url) throws Exception {

@@ -218,12 +218,13 @@ def generate_corpus_badges(stats: dict[str, Any]) -> list[Badge]:
     mirror_count = len(stats["framework_mirrors"])
     total_findings = stats["total_findings"]
     total_sanitizers = stats["total_sanitizers"]
-
+    async_count = len(stats.get("async_suites", []))
+    msg = f"{core_count} core + {mirror_count} mirrors" + (f" + {async_count} async" if async_count else "")
     return [
         Badge(
             name="corpus-languages",
             label="languages",
-            message=f"{core_count} core + {mirror_count} mirrors",
+            message=msg,
             color=COLOR_BLUE,
         ),
         Badge(

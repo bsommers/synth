@@ -22,13 +22,13 @@ def main() -> int:
     )
     parser.add_argument(
         "--taxonomy",
-        default="corpus/TAXONOMY.md",
-        help="Path to corpus/TAXONOMY.md (default: corpus/TAXONOMY.md)",
+        default=str(REPO_ROOT / "corpus" / "TAXONOMY.md"),
+        help="Path to corpus/TAXONOMY.md",
     )
     parser.add_argument(
         "--mapping",
-        default="corpus/TECHNIQUE_MAPPING.md",
-        help="Path to corpus/TECHNIQUE_MAPPING.md (default: corpus/TECHNIQUE_MAPPING.md)",
+        default=str(REPO_ROOT / "corpus" / "TECHNIQUE_MAPPING.md"),
+        help="Path to corpus/TECHNIQUE_MAPPING.md",
     )
     args = parser.parse_args()
 

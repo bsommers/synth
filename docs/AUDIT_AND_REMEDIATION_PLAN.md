@@ -1,0 +1,87 @@
+# Synth Comprehensive Audit & Phased Remediation Plan
+
+**Date**: 2026-09-11  
+**Source**: 51 Open Issues on `nonontic/synth`  
+**Status**: In Execution (Phase 1 active)
+
+---
+
+## 1. Executive Summary & Categorization
+
+The 51 issues reflect a thorough scientific and engineering audit of the codebase, covering evaluators, sample quality, statistical power, benchmark reproducibility, and agent roadmap expansions.
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                   Synth Issues Distribution (n = 51)                  │
+├───────────────────┬───────┬────────────────────────────────────────────┤
+│ Category          │ Count │ Focus Area                                 │
+├───────────────────┼───────┼────────────────────────────────────────────┤
+│ 1. [defect]       │  12   │ Evaluator bugs, compile errors, bad labels │
+│ 2. [quick-fix]    │   4   │ Syntax/safety hygiene, CLI paths & UX      │
+│ 3. [docs]         │   1   │ Documentation & arithmetic reconciliation  │
+│ 4. [stats]        │  23   │ Statistical rigor, CIs, power & benchmark  │
+│ 5. [roadmap]      │  11   │ Blinded exports, LLM drivers & new suites  │
+└───────────────────┴───────┴────────────────────────────────────────────┘
+```
+
+---
+
+## 2. Execution Phases & Prioritization
+
+```mermaid
+flowchart TD
+    P1["Phase 1: Tooling Correctness & Safety Polish (Tier 0)<br/>(#1, #2, #3, #7, #9, #10, #12, #26, #27)"] --> P2["Phase 2: Statistical Rigor & Metric Upgrades (Tier 1)<br/>(#30, #33, #34, #36, #6, #48, #28)"]
+    P2 --> P3["Phase 3: Ground Truth Calibration & Corpus Quality (Tier 2 & 3)<br/>(#4, #5, #8, #11, #24, #25, #38, #39, #40, #41, #43, #45, #46, #47)"]
+    P3 --> P4["Phase 4: Blinded Exporters & Agent Roadmap Features (Tier 4)<br/>(#13-#23, #29, #31, #32, #35, #37, #42, #44, #49, #50, #51)"]
+```
+
+---
+
+## 3. Phase 1: Tooling Correctness & Safety Polish (In Execution)
+
+Targeting bugs in existing evaluator scripts, eliminating compilation errors in samples, and ensuring synthetic safety compliance:
+
+1. **Issue #1**: URI matching normalization in `tools/evaluate_scanner.py` (support relative, absolute, and `file://` schemes).
+2. **Issue #2**: Test suite resilience on clean clone (handle absent `.scanners/out` gracefully in contract tests).
+3. **Issue #3**: Rust CWE-787 `vuln_variant_1.rs` gold line fix (shift gold finding to actual pointer sink and regenerate gold SARIF).
+4. **Issue #7**: `tools/evaluate_sanitizers.py` sample-level resistance scoring (count distinct flagged sample files rather than raw alert totals).
+5. **Issue #9**: Fix syntax / header compilation errors in 5 C/C++ samples (`corpus/c/` and `corpus/cpp/`).
+6. **Issue #10**: CI determinism test expansion to all 21 corpora & `scripts/build_site.sh` bash 3.2 compatibility.
+7. **Issue #12**: Replace naive greedy first-fit matching in `tools/evaluate_scanner.py` with minimum-distance bipartite matching.
+8. **Issue #26**: Synthetic safety compliance: replace Stripe-shaped token and registered domain literals with RFC 2606 names (`example.com`).
+9. **Issue #27**: Tooling UX polish (make `tools/technique_mapping.py` paths repo-root relative, validation default mode, display names).
+
+---
+
+## 4. Phase 2: Statistical Engine & Evaluator Upgrades (Upcoming)
+
+1. **Issue #30**: Implement stdlib `tools/stats.py` with Wilson 95% CIs, Clopper-Pearson intervals, McNemar test, and `--ci` flag.
+2. **Issue #33**: Add True Negative (TN), Matthews Correlation Coefficient (MCC), and Youden's J to `evaluate_scanner.py`.
+3. **Issue #34**: Reduce default line tolerance from $\pm 3$ to $\pm 1$.
+4. **Issue #6**: Add precision calculation to `tools/recall_by_shape.py`.
+5. **Issue #36**: Update `tools/score_codeflows.py` denominator and step alignment.
+6. **Issue #48**: Implement reproducibility execution manifest.
+7. **Issue #28**: Refresh documentation arithmetic, taxonomy sums, and cross-references.
+
+---
+
+## 5. Phase 3: Ground Truth Calibration & Corpus Quality (Upcoming)
+
+1. **Issues #4 & #5**: Secondary rule mapping for multi-CWE samples (CWE-434 / CWE-022, CWE-078).
+2. **Issue #8**: Correct non-vulnerable sample edge cases (Go race condition, async-C# CWE-020).
+3. **Issue #11**: Refactor negative sample twins to share $>70\%$ code parity with positives.
+4. **Issues #24 & #25**: Reclassify Go/Zig allocation size to CWE-789/770; fix Gin sink line marker.
+5. **Issues #38, #39, #40**: Shift composition line markers to sinks, reclassify permission assignments (CWE-732), replace stub functions.
+6. **Issues #41 & #43**: Label noise audit protocol & randomize gold row ordering.
+7. Deterministic gold regeneration (`python tools/generate_gold.py`) across all affected corpora.
+
+---
+
+## 6. Phase 4: Blinded Exporters & Agent Roadmap Extensions (Upcoming)
+
+1. **Issue #13**: Implement `tools/export_blinded.py` to strip comments and randomize filenames for unassisted LLM evaluation.
+2. **Issues #14 & #15**: Build multi-run agent benchmark driver and Markdown/JSON to SARIF output adapters.
+3. **Issues #16 & #20**: Partial credit scoring and automated patch fix-quality evaluator.
+4. **Issues #17 & #19**: Prompt-injection-in-code and adversarial distraction test suites.
+5. **Issues #18, #21, #22, #23**: Modern threat test suites (runnable multi-file DAST app, second-order injection, crypto misuse, IaC).
+6. **Issues #29, #31, #32, #35, #37, #42, #44, #49, #50, #51**: Statistical reporting standards ($k/n$, CIs, Rasch item-difficulty modeling, private holdouts).

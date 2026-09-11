@@ -1,6 +1,6 @@
 const http = require("http");
 
-const ALLOWED_HOSTS = new Set(["api.internal.local", "service.internal.local"]);
+const ALLOWED_HOSTS = new Set(["api.example.com", "service.example.com"]);
 
 async function fetchUrl(targetUrl) {
     const parsed = new URL(targetUrl);

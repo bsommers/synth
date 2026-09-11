@@ -6,7 +6,7 @@ function sendHttpRequestSafe(string $url): string|false {
 
 function handleWebhookEventSafe(string $webhookUrl): string|false {
     $host = parse_url($webhookUrl, PHP_URL_HOST);
-    if ($host === 'webhook.trusted.org') {
+    if ($host === 'webhook.example.com') {
         return sendHttpRequestSafe($webhookUrl);
     }
     return false;

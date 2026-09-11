@@ -22,7 +22,7 @@
                   "uri": "corpus/rust/cwe-094-code-injection/vuln_variant_1.rs"
                 },
                 "region": {
-                  "startLine": 3
+                  "startLine": 6
                 }
               }
             }
@@ -58,7 +58,7 @@
                   "uri": "corpus/rust/cwe-125-out-of-bounds-read/vuln_variant_1.rs"
                 },
                 "region": {
-                  "startLine": 3
+                  "startLine": 5
                 }
               }
             }
@@ -94,7 +94,7 @@
                   "uri": "corpus/rust/cwe-362-race-condition/vuln_variant_1.rs"
                 },
                 "region": {
-                  "startLine": 5
+                  "startLine": 8
                 }
               }
             }
@@ -202,7 +202,7 @@
                   "uri": "corpus/rust/cwe-502-deserialization-of-untrusted-data/vuln_variant_1.rs"
                 },
                 "region": {
-                  "startLine": 9
+                  "startLine": 11
                 }
               }
             }
@@ -238,7 +238,7 @@
                   "uri": "corpus/rust/cwe-787-out-of-bounds-write/vuln_variant_1.rs"
                 },
                 "region": {
-                  "startLine": 3
+                  "startLine": 7
                 }
               }
             }

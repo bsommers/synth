@@ -7,6 +7,43 @@ from pathlib import Path
 from typing import List
 
 
+import urllib.parse
+
+
+def normalize_uri(uri: str) -> str:
+    """Normalizes artifactLocation URI for robust comparison across scanner output formats."""
+    if not uri:
+        return ""
+    # Strip file:// URI scheme
+    if uri.startswith("file://"):
+        uri = uri[7:]
+        if len(uri) >= 3 and uri[0] == "/" and uri[2] == ":":
+            uri = uri[1:]
+    # Unquote URL/percent-encoded paths
+    uri = urllib.parse.unquote(uri)
+    # Normalize Windows backslashes
+    uri = uri.replace("\\", "/")
+    # If path contains 'corpus/', anchor to 'corpus/...'
+    idx = uri.find("corpus/")
+    if idx != -1:
+        uri = uri[idx:]
+    else:
+        # Strip leading ./ or /
+        while uri.startswith("./"):
+            uri = uri[2:]
+        uri = uri.lstrip("/")
+    return uri
+
+
+def uris_match(gold_uri: str, scan_uri: str) -> bool:
+    """Checks whether normalized gold and scanner URIs reference the same file."""
+    if gold_uri == scan_uri:
+        return True
+    if gold_uri.endswith("/" + scan_uri) or scan_uri.endswith("/" + gold_uri):
+        return True
+    return False
+
+
 @dataclass
 class VulnerabilityLocation:
     rule_id: str
@@ -26,11 +63,12 @@ def extract_findings_from_sarif(sarif_path: str) -> List[VulnerabilityLocation]:
             rule_id = result.get("ruleId", "UNKNOWN")
             for loc in result.get("locations", []):
                 phys_loc = loc.get("physicalLocation", {})
-                uri = phys_loc.get("artifactLocation", {}).get("uri", "")
+                raw_uri = phys_loc.get("artifactLocation", {}).get("uri", "")
                 region = phys_loc.get("region", {})
                 start_line = region.get("startLine", 0)
-                if uri:
-                    findings.append(VulnerabilityLocation(rule_id, uri, start_line))
+                if raw_uri:
+                    norm_uri = normalize_uri(raw_uri)
+                    findings.append(VulnerabilityLocation(rule_id, norm_uri, start_line))
 
     findings.sort(key=lambda f: (f.uri, f.start_line, f.rule_id))
     return findings
@@ -39,34 +77,36 @@ def extract_findings_from_sarif(sarif_path: str) -> List[VulnerabilityLocation]:
 def evaluate_scanner(gold_path: str, scanner_path: str, tolerance: int = 3) -> dict:
     """Compares scanner SARIF against the gold standard.
 
-    A match requires identical rule IDs, identical URIs, and proximity within the line
-    tolerance. Each gold finding matches at most one scanner finding.
+    A match requires identical rule IDs, compatible URIs, and proximity within the line
+    tolerance. Minimum-distance one-to-one matching is used to resolve multi-finding ambiguities.
     """
     gold_findings = extract_findings_from_sarif(gold_path)
     scanner_findings = extract_findings_from_sarif(scanner_path)
 
-    tp = 0
-    fp = 0
+    # Candidate matches: (distance, gold_line, scan_line, scan_idx, gold_idx)
+    candidates = []
+    for s_idx, s in enumerate(scanner_findings):
+        for g_idx, g in enumerate(gold_findings):
+            if s.rule_id == g.rule_id and uris_match(g.uri, s.uri):
+                dist = abs(s.start_line - g.start_line)
+                if dist <= tolerance:
+                    candidates.append((dist, g.start_line, s.start_line, s_idx, g_idx))
 
-    for scan_find in scanner_findings:
-        match_found = False
-        for gold_find in gold_findings:
-            if gold_find.matched:
-                continue
-            if (
-                scan_find.rule_id == gold_find.rule_id
-                and scan_find.uri == gold_find.uri
-                and abs(scan_find.start_line - gold_find.start_line) <= tolerance
-            ):
-                match_found = True
-                gold_find.matched = True
-                break
-        if match_found:
-            tp += 1
-        else:
-            fp += 1
+    # Sort candidates by distance (ascending), then gold line, then scan line
+    candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
 
-    fn = sum(1 for g in gold_findings if not g.matched)
+    matched_scan = set()
+    matched_gold = set()
+    for dist, g_line, s_line, s_idx, g_idx in candidates:
+        if s_idx not in matched_scan and g_idx not in matched_gold:
+            matched_scan.add(s_idx)
+            matched_gold.add(g_idx)
+            gold_findings[g_idx].matched = True
+            scanner_findings[s_idx].matched = True
+
+    tp = len(matched_scan)
+    fp = len(scanner_findings) - tp
+    fn = len(gold_findings) - len(matched_gold)
 
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0

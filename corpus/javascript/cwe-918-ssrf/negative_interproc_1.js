@@ -7,7 +7,7 @@ function performHttpGet(urlTarget) {
 function handleFetch(untrustedUrl) {
     try {
         const parsed = new URL(untrustedUrl);
-        if (parsed.protocol === "https:" && parsed.hostname === "trusted.api.com") {
+        if (parsed.protocol === "https:" && parsed.hostname === "trusted.example.com") {
             return performHttpGet(untrustedUrl);
         }
     } catch {}

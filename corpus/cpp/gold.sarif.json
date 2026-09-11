@@ -1080,7 +1080,7 @@
                   "uri": "corpus/cpp/cwe-352-csrf/vuln_variant_1.cpp"
                 },
                 "region": {
-                  "startLine": 11
+                  "startLine": 13
                 }
               }
             }
@@ -1098,7 +1098,7 @@
                   "uri": "corpus/cpp/cwe-352-csrf/vuln_variant_2.cpp"
                 },
                 "region": {
-                  "startLine": 11
+                  "startLine": 13
                 }
               }
             }

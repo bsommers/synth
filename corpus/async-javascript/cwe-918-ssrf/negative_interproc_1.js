@@ -8,7 +8,7 @@ async function pollServers(serverIds) {
     for (const id of serverIds) {
         const safeId = parseInt(id, 10);
         if (!isNaN(safeId)) {
-            await performGet(`https://status.internal.local/nodes/${safeId}`);
+            await performGet(`https://status.example.com/nodes/${safeId}`);
         }
     }
 }

@@ -1,5 +1,7 @@
 #include <string>
 
+void set_account_email(const std::string&) {}
+
 struct HttpRequest {
     std::string method;
     std::string user_email;
@@ -10,5 +12,3 @@ void update_email_endpoint(const HttpRequest& req) {
     // GOLD: CWE-352
     set_account_email(req.user_email);
 }
-
-void set_account_email(const std::string&) {}
