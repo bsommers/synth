@@ -12,11 +12,12 @@ Synth's core value proposition is **inspectable ground truth**: providing an obj
 
 This expansion program scales Synth along **4 orthogonal dimensions** without falling into the "Juliet Trap" (combinatorial bloat of trivial pattern matches that destroy human auditability).
 
-### The Four Expansion Axes
+### The Five Expansion Axes
 1. **Axis 1 (Ecosystem Breadth)**: Languages with distinct memory/type safety models (TypeScript, PHP 8+, Rust Async/Wasm, Solidity).
 2. **Axis 2 (Execution Depth & Control Flow)**: Async/await event loops, closures, promises, stream pipelines, and race conditions (TOCTOU).
 3. **Axis 3 (Modern Threat Taxonomies)**: MITRE On-The-Cusp (SSRF, Crypto, Race Conditions), OWASP Top 10 Web/API, and OWASP LLM/GenAI Top 10.
 4. **Axis 4 (Distributed & Polyglot Flows)**: Cross-boundary taint tracing across microservices (e.g. Node.js -> Go gRPC -> Python Worker).
+5. **Axis 5 (Low-Level Binary & Assembly SAST)**: Assembly language suites (x86_64, ARM64, WASM/WAT) evaluating static disassembler/binary taint analyzers.
 
 ---
 
@@ -43,6 +44,7 @@ MITRE catalogues 900+ Common Weakness Enumerations. Synth deliberately **does no
 * **Tier 3 (Domain-Specific Emerging Vulnerabilities)**:
   - **OWASP LLM Top 10**: CWE-1426 (Prompt Injection), CWE-1427 (Insecure Output Handling).
   - **Smart Contract Weaknesses (SWC/DASP)**: Reentrancy (SWC-107), Unchecked Low-Level Calls (SWC-104), Timestamp Dependency.
+  - **Low-Level Assembly & Binary Weaknesses**: Stack-based overflow (CWE-121), ROP gadget clobbering, Unchecked Linear Memory Bounds (CWE-119/125 in WASM).
 
 ---
 
@@ -74,9 +76,16 @@ flowchart TD
         P4B["Subphase 4.2: Polyglot Distributed Microservice Taint Flows"]
     end
 
+    subgraph Phase5["Phase 5: Low-Level Assembly & Binary SAST"]
+        P5A["Subphase 5.1: x86_64 Assembly (AT&T / Intel)"]
+        P5B["Subphase 5.2: ARM64 / AArch64 Assembly"]
+        P5C["Subphase 5.3: WebAssembly (WASM / WAT)"]
+    end
+
     Phase1 --> Phase2
     Phase2 --> Phase3
     Phase3 --> Phase4
+    Phase4 --> Phase5
 ```
 
 ---
@@ -179,6 +188,38 @@ Every task is an atomic unit of work that can be executed independently (via sub
 
 ---
 
+### Phase 5: Low-Level Assembly & Binary SAST Suites
+
+#### Subphase 5.1: x86_64 Assembly (`corpus/x86_64-asm/`)
+* **Discipline Axis**: Stack Frame & Register Integrity vs ROP Gadget / Buffer Overruns (AT&T & Intel syntax).
+* **Tasks**:
+  - `ASM64-001`: Register `.s` / `.asm` comment syntax (`# GOLD:`, `; GOLD:`) in `tools/generate_gold.py`.
+  - `ASM64-002`: Author stack-based overflow (CWE-121 / CWE-787), unchecked syscall args (CWE-078 / CWE-088), and format string register clobbering in x86_64.
+  - `ASM64-003`: Author stack canary guard (`__stack_chk_fail`) and shadow call stack safe discipline counterparts.
+  - `ASM64-004`: Add contract tests in `tests/contract/test_x86_64_asm_corpus.py`.
+
+#### Subphase 5.2: ARM64 / AArch64 Assembly (`corpus/arm64-asm/`)
+* **Discipline Axis**: Pointer Authentication (PAC) & Branch Target Identification (BTI) vs Link Register (X30) Overwriting.
+* **Tasks**:
+  - `ARM64-001`: Author ARM64 stack corruption, unaligned SIMD/NEON memory access, and unchecked SVC syscall argument samples.
+  - `ARM64-002`: Author safe discipline suites: `PACIASP` / `AUTIASP` authenticated returns and `BTI c` instruction landing pads.
+  - `ARM64-003`: Add contract tests in `tests/contract/test_arm64_asm_corpus.py`.
+
+#### Subphase 5.3: WebAssembly Text Format (`corpus/wasm/`)
+* **Discipline Axis**: Linear Memory Bounds & Indirect Table Safety vs Sandboxing Escapes.
+* **Tasks**:
+  - `WASM-001`: Register `.wat` syntax in `tools/generate_gold.py`.
+  - `WASM-002`: Author linear memory out-of-bounds (CWE-119 / CWE-125), `call_indirect` table index hijacking, and dangerous host import samples.
+  - `WASM-003`: Author memory-bounded assertion guards (`memory.size` check) and validated table dispatchers.
+  - `WASM-004`: Add contract tests in `tests/contract/test_wasm_corpus.py`.
+
+#### Subphase 5.4: Binary & Decompiler Output Adapters
+* **Tasks**:
+  - `BIN-001`: Implement `tools/adapt_binary_sast.py` converting Ghidra, angr, and Binary Ninja alert exports into standard SARIF v2.1.0.
+  - `BIN-002`: Add contract test `tests/unit/test_adapt_binary_sast.py`.
+
+---
+
 ## 5. Execution Strategy: Token-Budget & Parallel Agent Allocation
 
 ### Parallel Workstream Matrix
@@ -198,6 +239,9 @@ Because corpus languages and independent CWE additions have **zero cross-depende
 ├────────────────────┼──────────────────┼────────────────┤
 │ Subphase 3.1(Async)│ Subphase 3.2     │ Subphase 4.1   │
 │                    │ (Sanitizer Traps)│ (LLM Security) │
+├────────────────────┼──────────────────┼────────────────┤
+│ Subphase 5.1       │ Subphase 5.2     │ Subphase 5.3   │
+│ (x86_64 Asm)       │ (ARM64 Asm)      │ (WASM / WAT)   │
 └────────────────────┴──────────────────┴────────────────┘
 ```
 

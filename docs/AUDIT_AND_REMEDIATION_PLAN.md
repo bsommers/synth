@@ -85,3 +85,11 @@ Targeting bugs in existing evaluator scripts, eliminating compilation errors in 
 4. **Issue #20**: Built automated patch fix-quality evaluator (`tools/score_fix_quality.py`) scoring syntax integrity, sink remediation, and non-destructive editing.
 5. **Issues #50 & #51**: Implemented Rasch Item Response Theory (1-PL IRT) Joint Maximum Likelihood Estimation and Infit/Outfit MNSQ modeling in `tools/irt_calibration.py`.
 6. **Zero Drift Verification**: Verified all 434 test suites green with 100% standard library compliance.
+
+---
+
+## 7. Future Strategic Expansions (Roadmap)
+
+See [**EXPANSION_PLAN.md**](EXPANSION_PLAN.md) for future expansion phases:
+- **Phase 1-4 Expansions**: Modern CWEs (SSRF, Crypto, Concurrency), Async control flows, OWASP LLM Top 10, and Distributed polyglot microservice flows.
+- **Phase 5 (Low-Level Assembly & Binary SAST)**: x86_64 Assembly (`corpus/x86_64-asm/`), ARM64/AArch64 (`corpus/arm64-asm/`), and WebAssembly text format (`corpus/wasm/`) for evaluating disassembler and binary security analyzers.
