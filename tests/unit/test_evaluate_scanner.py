@@ -1,6 +1,7 @@
 """Unit tests for tools.evaluate_scanner (constitution Principle IV: written before
 tools/evaluate_scanner.py exists). Per contracts/cli-evaluate.md."""
 import json
+import sys
 
 import pytest
 
@@ -247,4 +248,76 @@ def test_nearest_distance_matching_resolves_multi_finding_competition(tmp_path):
     assert result["metrics"]["True_Positives"] == 2
     assert result["metrics"]["False_Positives"] == 0
     assert result["metrics"]["False_Negatives"] == 0
+
+
+def test_default_tolerance_is_one(tmp_path):
+    gold = _write(tmp_path, "gold.json", [("CWE-089", "app.py", 10)])
+    scanner_hit = _write(tmp_path, "scanner_hit.json", [("CWE-089", "app.py", 11)])
+    scanner_miss = _write(tmp_path, "scanner_miss.json", [("CWE-089", "app.py", 12)])
+
+    hit_res = evaluate_scanner(gold, scanner_hit)
+    miss_res = evaluate_scanner(gold, scanner_miss)
+
+    assert hit_res["config"]["Line_Tolerance"] == 1
+    assert hit_res["metrics"]["True_Positives"] == 1
+
+    assert miss_res["config"]["Line_Tolerance"] == 1
+    assert miss_res["metrics"]["True_Positives"] == 0
+    assert miss_res["metrics"]["False_Positives"] == 1
+
+
+def test_evaluate_scanner_with_ci(tmp_path):
+    gold = _write(tmp_path, "gold.json", [("CWE-089", f"file_{i}.py", 10) for i in range(12)])
+    scanner = _write(tmp_path, "scanner.json", [("CWE-089", f"file_{i}.py", 10) for i in range(10)])
+
+    res = evaluate_scanner(gold, scanner, include_ci=True)
+    assert "confidence_intervals" in res
+    ci = res["confidence_intervals"]
+    assert "Precision" in ci
+    assert "Recall" in ci
+    assert "F1_Score" in ci
+    assert ci["Recall"]["estimate"] == round(10 / 12, 4)
+    assert ci["Recall"]["ci_low"] <= ci["Recall"]["estimate"] <= ci["Recall"]["ci_high"]
+
+
+def test_evaluate_scanner_with_tn_and_correlation_metrics(tmp_path):
+    gold = _write(tmp_path, "gold.json", [("CWE-089", "vuln.py", 10)])
+    scanner = _write(tmp_path, "scanner.json", [("CWE-089", "vuln.py", 10)])
+
+    res = evaluate_scanner(gold, scanner, tn=5)
+    metrics = res["metrics"]
+    assert metrics["True_Positives"] == 1
+    assert metrics["False_Positives"] == 0
+    assert metrics["False_Negatives"] == 0
+    assert metrics["True_Negatives"] == 5
+    assert metrics["Specificity"] == 1.0
+    assert metrics["MCC"] == 1.0
+    assert metrics["Youdens_J"] == 1.0
+
+
+def test_create_manifest_and_cli_manifest_flag(tmp_path):
+    import subprocess
+    gold = _write(tmp_path, "gold.json", [("CWE-089", "app.py", 10)])
+    scanner = _write(tmp_path, "scanner.json", [("CWE-089", "app.py", 10)])
+    manifest_file = tmp_path / "manifest.json"
+
+    cmd = [
+        sys.executable,
+        "-m",
+        "tools.evaluate_scanner",
+        "--gold",
+        gold,
+        "--scanner",
+        scanner,
+        "--manifest",
+        str(manifest_file),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    assert proc.returncode == 0
+    assert manifest_file.exists()
+    manifest_data = json.loads(manifest_file.read_text())
+    assert manifest_data["manifest_version"] == "1.0.0"
+    assert manifest_data["results"]["metrics"]["True_Positives"] == 1
+    assert "sha256" in manifest_data["inputs"]["gold"]
+
 

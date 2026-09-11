@@ -2,7 +2,7 @@
 
 **Date**: 2026-09-11  
 **Source**: 51 Open Issues on `nonontic/synth`  
-**Status**: In Execution (Phase 1 active)
+**Status**: Phases 1 & 2 Completed (Phase 3 ready)
 
 ---
 
@@ -30,14 +30,14 @@ The 51 issues reflect a thorough scientific and engineering audit of the codebas
 
 ```mermaid
 flowchart TD
-    P1["Phase 1: Tooling Correctness & Safety Polish (Tier 0)<br/>(#1, #2, #3, #7, #9, #10, #12, #26, #27)"] --> P2["Phase 2: Statistical Rigor & Metric Upgrades (Tier 1)<br/>(#30, #33, #34, #36, #6, #48, #28)"]
+    P1["Phase 1: Tooling Correctness & Safety Polish (Tier 0) [DONE]<br/>(#1, #2, #3, #7, #9, #10, #12, #26, #27)"] --> P2["Phase 2: Statistical Rigor & Metric Upgrades (Tier 1) [DONE]<br/>(#30, #33, #34, #36, #6, #48, #28)"]
     P2 --> P3["Phase 3: Ground Truth Calibration & Corpus Quality (Tier 2 & 3)<br/>(#4, #5, #8, #11, #24, #25, #38, #39, #40, #41, #43, #45, #46, #47)"]
     P3 --> P4["Phase 4: Blinded Exporters & Agent Roadmap Features (Tier 4)<br/>(#13-#23, #29, #31, #32, #35, #37, #42, #44, #49, #50, #51)"]
 ```
 
 ---
 
-## 3. Phase 1: Tooling Correctness & Safety Polish (In Execution)
+## 3. Phase 1: Tooling Correctness & Safety Polish (Completed)
 
 Targeting bugs in existing evaluator scripts, eliminating compilation errors in samples, and ensuring synthetic safety compliance:
 
@@ -53,15 +53,15 @@ Targeting bugs in existing evaluator scripts, eliminating compilation errors in 
 
 ---
 
-## 4. Phase 2: Statistical Engine & Evaluator Upgrades (Upcoming)
+## 4. Phase 2: Statistical Engine & Evaluator Upgrades (Completed)
 
 1. **Issue #30**: Implement stdlib `tools/stats.py` with Wilson 95% CIs, Clopper-Pearson intervals, McNemar test, and `--ci` flag.
-2. **Issue #33**: Add True Negative (TN), Matthews Correlation Coefficient (MCC), and Youden's J to `evaluate_scanner.py`.
-3. **Issue #34**: Reduce default line tolerance from $\pm 3$ to $\pm 1$.
-4. **Issue #6**: Add precision calculation to `tools/recall_by_shape.py`.
-5. **Issue #36**: Update `tools/score_codeflows.py` denominator and step alignment.
-6. **Issue #48**: Implement reproducibility execution manifest.
-7. **Issue #28**: Refresh documentation arithmetic, taxonomy sums, and cross-references.
+2. **Issue #33**: Add True Negative (TN), Specificity, Matthews Correlation Coefficient (MCC), and Youden's J to `evaluate_scanner.py`.
+3. **Issue #34**: Reduce default line tolerance from $\pm 3$ to $\pm 1$ across all evaluation and dashboard tooling.
+4. **Issue #6**: Add precision, alert, and false positive calculation partitioned by shape to `tools/recall_by_shape.py`.
+5. **Issue #36**: Update `tools/score_codeflows.py` with URI normalization, bipartite matching, and tolerance 1.
+6. **Issue #48**: Implement reproducibility execution manifest generation via `--manifest` in `tools/evaluate_scanner.py`.
+7. **Issue #28**: Refresh documentation arithmetic, taxonomy sums, test totals (410 tests), and cross-references.
 
 ---
 

@@ -35,7 +35,7 @@ def collect_scanner_data(
     gold_path: str,
     scanner_name: str,
     scanner_path: str,
-    tolerance: int = 3,
+    tolerance: int = 1,
 ) -> dict[str, Any]:
     """Evaluates a scanner against gold SARIF and collects all metric dimensions."""
     eval_res = evaluate_scanner(gold_path, scanner_path, tolerance=tolerance)
@@ -668,8 +668,8 @@ def main() -> int:
     parser.add_argument(
         "--tolerance",
         type=int,
-        default=3,
-        help="Proximity line tolerance for matching (default: 3)",
+        default=1,
+        help="Proximity line tolerance for matching (default: 1)",
     )
     parser.add_argument(
         "--json",

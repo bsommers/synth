@@ -100,31 +100,38 @@ python tools/generate_dashboard.py \
 python tools/evaluate_scanner.py \
   --gold corpus/python/gold.sarif.json \
   --scanner .scanners/out/flowscope-python.sarif.json \
-  --tolerance 3
+  --tolerance 1 \
+  --ci
 ```
 
-### 3. Depth & Shape Recall Breakdown
+### 3. Statistical Rigor & Uncertainty CLI
+```bash
+python tools/stats.py --k 35 --n 40
+python tools/stats.py --mcnemar 8 2
+```
+
+### 4. Depth & Shape Recall Breakdown
 ```bash
 python tools/recall_by_shape.py \
   --gold corpus/python/gold.sarif.json \
   --scanner .scanners/out/flowscope-python.sarif.json
 ```
 
-### 4. CodeFlow Source-to-Sink Fidelity Scoring
+### 5. CodeFlow Source-to-Sink Fidelity Scoring
 ```bash
 python tools/score_codeflows.py \
   --gold corpus/python/gold.sarif.json \
   --scanner .scanners/out/flowscope-python.sarif.json
 ```
 
-### 5. Sanitizer Guard Resistance Evaluation
+### 6. Sanitizer Guard Resistance Evaluation
 ```bash
 python tools/evaluate_sanitizers.py \
   --scanner .scanners/out/flowscope-python.sarif.json
 ```
 
-### 6. Full Test Suite Execution
+### 7. Full Test Suite Execution
 ```bash
-python -m pytest tests/ -v  # 387 tests passing
+python -m pytest tests/ -v  # 410 tests passing
 ```
 

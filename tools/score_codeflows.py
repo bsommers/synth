@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from tools.evaluate_scanner import normalize_uri, uris_match  # noqa: E402
 from tools.recall_by_shape import shape_of_uri  # noqa: E402
 
 try:
@@ -61,10 +62,11 @@ def _extract_gold_findings(gold_path: str) -> List[GoldFinding]:
             if not locs:
                 continue
             phys = locs[0].get("physicalLocation", {})
-            uri = phys.get("artifactLocation", {}).get("uri", "")
+            raw_uri = phys.get("artifactLocation", {}).get("uri", "")
             start_line = phys.get("region", {}).get("startLine", 0)
-            if not uri:
+            if not raw_uri:
                 continue
+            uri = normalize_uri(raw_uri)
 
             source_uri = None
             source_line = None
@@ -75,7 +77,9 @@ def _extract_gold_findings(gold_path: str) -> List[GoldFinding]:
                     tf_locs = tfs[0].get("locations", [])
                     if len(tf_locs) >= 2:
                         src_phys = tf_locs[0].get("location", {}).get("physicalLocation", {})
-                        source_uri = src_phys.get("artifactLocation", {}).get("uri")
+                        raw_src_uri = src_phys.get("artifactLocation", {}).get("uri")
+                        if raw_src_uri:
+                            source_uri = normalize_uri(raw_src_uri)
                         source_line = src_phys.get("region", {}).get("startLine")
 
             shape = shape_of_uri(uri)
@@ -114,19 +118,19 @@ def _extract_scanner_findings(scanner_path: str) -> List[ScannerFinding]:
                             u = phys.get("artifactLocation", {}).get("uri", "")
                             l = phys.get("region", {}).get("startLine", 0)
                             if u:
-                                locs.append((u, l))
+                                locs.append((normalize_uri(u), l))
                         if locs:
                             thread_flows.append(locs)
 
             for loc in result.get("locations", []):
                 phys = loc.get("physicalLocation", {})
-                uri = phys.get("artifactLocation", {}).get("uri", "")
+                raw_uri = phys.get("artifactLocation", {}).get("uri", "")
                 start_line = phys.get("region", {}).get("startLine", 0)
-                if uri:
+                if raw_uri:
                     findings.append(
                         ScannerFinding(
                             rule_id=rule_id,
-                            uri=uri,
+                            uri=normalize_uri(raw_uri),
                             start_line=start_line,
                             has_code_flows=has_code_flows,
                             thread_flows=thread_flows,
@@ -137,7 +141,7 @@ def _extract_scanner_findings(scanner_path: str) -> List[ScannerFinding]:
     return findings
 
 
-def score_codeflows(gold_path: str, scanner_path: str, tolerance: int = 3) -> Dict[str, Any]:
+def score_codeflows(gold_path: str, scanner_path: str, tolerance: int = 1) -> Dict[str, Any]:
     gold_findings = _extract_gold_findings(gold_path)
     scanner_findings = _extract_scanner_findings(scanner_path)
 
@@ -161,68 +165,72 @@ def score_codeflows(gold_path: str, scanner_path: str, tolerance: int = 3) -> Di
     class_tp: Dict[str, int] = {}
     class_fp: Dict[str, int] = {}
 
-    for scan_find in scanner_findings:
-        matched_gold: Optional[GoldFinding] = None
-        for gold_find in gold_findings:
-            if gold_find.matched:
-                continue
-            if (
-                scan_find.rule_id == gold_find.rule_id
-                and scan_find.uri == gold_find.uri
-                and abs(scan_find.start_line - gold_find.start_line) <= tolerance
-            ):
-                gold_find.matched = True
-                matched_gold = gold_find
-                break
+    candidates = []
+    for s_idx, s in enumerate(scanner_findings):
+        for g_idx, g in enumerate(gold_findings):
+            if s.rule_id == g.rule_id and uris_match(g.uri, s.uri):
+                dist = abs(s.start_line - g.start_line)
+                if dist <= tolerance:
+                    candidates.append((dist, g.start_line, s.start_line, s_idx, g_idx))
 
-        if matched_gold is not None:
+    candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
+
+    matched_scan = set()
+    matched_gold = set()
+    scan_to_gold: Dict[int, int] = {}
+    for dist, g_line, s_line, s_idx, g_idx in candidates:
+        if s_idx not in matched_scan and g_idx not in matched_gold:
+            matched_scan.add(s_idx)
+            matched_gold.add(g_idx)
+            gold_findings[g_idx].matched = True
+            scan_to_gold[s_idx] = g_idx
+
+    for s_idx, scan_find in enumerate(scanner_findings):
+        if s_idx in scan_to_gold:
+            g_idx = scan_to_gold[s_idx]
+            matched_gold_find = gold_findings[g_idx]
             class_tp[scan_find.rule_id] = class_tp.get(scan_find.rule_id, 0) + 1
+
+            if matched_gold_find.source_uri is None or matched_gold_find.source_line is None:
+                continue
+
+            shape = matched_gold_find.shape
+            cwe = matched_gold_find.rule_id
+
+            if not scan_find.has_code_flows or not scan_find.thread_flows:
+                outcome = "no_flow_reported"
+            else:
+                matched_source = False
+                for tf in scan_find.thread_flows:
+                    first_uri, first_line = tf[0]
+                    if (
+                        uris_match(matched_gold_find.source_uri, first_uri)
+                        and abs(first_line - matched_gold_find.source_line) <= tolerance
+                    ):
+                        matched_source = True
+                        break
+                if matched_source:
+                    outcome = "flow_matched"
+                else:
+                    outcome = "flow_wrong_source"
+
+            overall["eligible"] += 1
+            overall[outcome] += 1
+
+            if shape in by_shape:
+                by_shape[shape]["eligible"] += 1
+                by_shape[shape][outcome] += 1
+
+            if cwe not in by_class:
+                by_class[cwe] = {
+                    "interprocedural": _empty_bucket(),
+                    "cross_file": _empty_bucket(),
+                }
+            if shape in by_class[cwe]:
+                by_class[cwe][shape]["eligible"] += 1
+                by_class[cwe][shape][outcome] += 1
         else:
             class_fp[scan_find.rule_id] = class_fp.get(scan_find.rule_id, 0) + 1
-
-        if matched_gold is None:
-            continue
-
-        # Flow fidelity applies ONLY to findings with a defined Gold Flow
-        if matched_gold.source_uri is None or matched_gold.source_line is None:
-            continue
-
-        shape = matched_gold.shape
-        cwe = matched_gold.rule_id
-
-        # Determine flow outcome
-        if not scan_find.has_code_flows or not scan_find.thread_flows:
-            outcome = "no_flow_reported"
-        else:
-            matched_source = False
-            for tf in scan_find.thread_flows:
-                first_uri, first_line = tf[0]
-                if (
-                    first_uri == matched_gold.source_uri
-                    and abs(first_line - matched_gold.source_line) <= tolerance
-                ):
-                    matched_source = True
-                    break
-            if matched_source:
-                outcome = "flow_matched"
-            else:
-                outcome = "flow_wrong_source"
-
-        overall["eligible"] += 1
-        overall[outcome] += 1
-
-        if shape in by_shape:
-            by_shape[shape]["eligible"] += 1
-            by_shape[shape][outcome] += 1
-
-        if cwe not in by_class:
-            by_class[cwe] = {
-                "interprocedural": _empty_bucket(),
-                "cross_file": _empty_bucket(),
-            }
-        if shape in by_class[cwe]:
-            by_class[cwe][shape]["eligible"] += 1
-            by_class[cwe][shape][outcome] += 1
 
     # Per-class False Negatives
     class_fn: Dict[str, int] = {}
@@ -280,7 +288,7 @@ def main() -> int:
     )
     parser.add_argument("--gold", required=True, help="Path to gold.sarif.json")
     parser.add_argument("--scanner", required=True, help="Path to scanner SARIF output")
-    parser.add_argument("--tolerance", type=int, default=3, help="Line number tolerance window")
+    parser.add_argument("--tolerance", type=int, default=1, help="Line number tolerance window (default: 1)")
     args = parser.parse_args()
 
     gold_path = Path(args.gold)

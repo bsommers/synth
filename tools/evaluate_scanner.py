@@ -1,13 +1,18 @@
 """Gold-vs-scanner SARIF comparator CLI. See contracts/cli-evaluate.md."""
 import argparse
+import hashlib
 import json
 import sys
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import List
-
-
 import urllib.parse
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import List, Optional
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from tools.stats import mcc, with_uncertainty, youden_j  # noqa: E402
 
 
 def normalize_uri(uri: str) -> str:
@@ -74,7 +79,15 @@ def extract_findings_from_sarif(sarif_path: str) -> List[VulnerabilityLocation]:
     return findings
 
 
-def evaluate_scanner(gold_path: str, scanner_path: str, tolerance: int = 3) -> dict:
+def evaluate_scanner(
+    gold_path: str,
+    scanner_path: str,
+    tolerance: int = 1,
+    include_ci: bool = False,
+    ci_level: float = 0.95,
+    min_n: int = 0,
+    tn: Optional[int] = None,
+) -> dict:
     """Compares scanner SARIF against the gold standard.
 
     A match requires identical rule IDs, compatible URIs, and proximity within the line
@@ -112,15 +125,24 @@ def evaluate_scanner(gold_path: str, scanner_path: str, tolerance: int = 3) -> d
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
     f1_score = (2 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
 
-    return {
-        "metrics": {
-            "True_Positives": tp,
-            "False_Positives": fp,
-            "False_Negatives": fn,
-            "Precision": round(precision, 4),
-            "Recall": round(recall, 4),
-            "F1_Score": round(f1_score, 4),
-        },
+    metrics = {
+        "True_Positives": tp,
+        "False_Positives": fp,
+        "False_Negatives": fn,
+        "Precision": round(precision, 4),
+        "Recall": round(recall, 4),
+        "F1_Score": round(f1_score, 4),
+    }
+
+    if tn is not None:
+        specificity = tn / (tn + fp) if (tn + fp) > 0 else 0.0
+        metrics["True_Negatives"] = tn
+        metrics["Specificity"] = round(specificity, 4)
+        metrics["MCC"] = round(mcc(tp, fp, fn, tn), 4)
+        metrics["Youdens_J"] = round(youden_j(tp, fp, fn, tn), 4)
+
+    output = {
+        "metrics": metrics,
         "config": {
             "Line_Tolerance": tolerance,
             "Total_Ground_Truth": len(gold_findings),
@@ -128,12 +150,57 @@ def evaluate_scanner(gold_path: str, scanner_path: str, tolerance: int = 3) -> d
         },
     }
 
+    if include_ci:
+        output["confidence_intervals"] = with_uncertainty(
+            metrics, level=ci_level, min_n=min_n
+        )
+
+    return output
+
+
+def create_manifest(
+    gold_path: str,
+    scanner_path: str,
+    results: dict,
+    tolerance: int,
+) -> dict:
+    """Generates an execution manifest for reproducibility."""
+    def _hash(p: str) -> str:
+        try:
+            return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+        except Exception:
+            return ""
+
+    return {
+        "manifest_version": "1.0.0",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "inputs": {
+            "gold": {
+                "path": str(gold_path),
+                "sha256": _hash(gold_path),
+            },
+            "scanner": {
+                "path": str(scanner_path),
+                "sha256": _hash(scanner_path),
+            },
+        },
+        "config": {
+            "Line_Tolerance": tolerance,
+        },
+        "results": results,
+    }
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate Scanner SARIF against Gold Standard")
     parser.add_argument("--gold", required=True, help="Path to gold_standard.sarif")
     parser.add_argument("--scanner", required=True, help="Path to scanner_output.sarif")
-    parser.add_argument("--tolerance", type=int, default=3, help="Line number tolerance window")
+    parser.add_argument("--tolerance", type=int, default=1, help="Line number tolerance window (default: 1)")
+    parser.add_argument("--ci", action="store_true", help="Include 95%% confidence intervals for precision, recall, and F1")
+    parser.add_argument("--ci-level", type=float, default=0.95, help="Confidence interval level (default: 0.95)")
+    parser.add_argument("--min-n", type=int, default=0, help="Minimum sample size below which point estimates are withheld")
+    parser.add_argument("--tn", type=int, default=None, help="True Negative count (enables Specificity, MCC, and Youden's J)")
+    parser.add_argument("--manifest", type=str, default=None, help="Optional path to write reproducibility execution manifest JSON")
     args = parser.parse_args()
 
     if not Path(args.gold).exists() or not Path(args.scanner).exists():
@@ -141,10 +208,22 @@ def main() -> int:
         return 1
 
     try:
-        results = evaluate_scanner(args.gold, args.scanner, args.tolerance)
+        results = evaluate_scanner(
+            args.gold,
+            args.scanner,
+            tolerance=args.tolerance,
+            include_ci=args.ci,
+            ci_level=args.ci_level,
+            min_n=args.min_n,
+            tn=args.tn,
+        )
     except (json.JSONDecodeError, KeyError) as exc:
         print(f"Error: failed to parse SARIF input: {exc}", file=sys.stderr)
         return 1
+
+    if args.manifest:
+        manifest_data = create_manifest(args.gold, args.scanner, results, args.tolerance)
+        Path(args.manifest).write_text(json.dumps(manifest_data, indent=2), encoding="utf-8")
 
     print(json.dumps(results, indent=2))
     return 0

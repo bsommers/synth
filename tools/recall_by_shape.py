@@ -22,11 +22,11 @@ from pathlib import Path, PurePosixPath
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from tools.evaluate_scanner import extract_findings_from_sarif  # noqa: E402
+from tools.evaluate_scanner import extract_findings_from_sarif, uris_match  # noqa: E402
 
 SHAPES = ("single_function", "interprocedural", "cross_file")
 
-DEFAULT_TOLERANCE = 3
+DEFAULT_TOLERANCE = 1
 
 
 def shape_of_uri(uri: str) -> str:
@@ -42,15 +42,26 @@ def shape_of_uri(uri: str) -> str:
 
 
 def _empty_bucket():
-    return {"gold": 0, "matched": 0}
+    return {"gold": 0, "matched": 0, "alerts": 0}
 
 
 def _finalize(bucket: dict) -> dict:
-    """Recall is None — not 0.0 — for an empty partition. A corpus with no depth samples has no
+    """Recall and Precision are None — not 0.0 — for an empty partition. A corpus with no depth samples has no
     depth recall to report, and reporting zero would read as a failure rather than an absence."""
     gold = bucket["gold"]
-    recall = round(bucket["matched"] / gold, 4) if gold else None
-    return {"gold": gold, "matched": bucket["matched"], "recall": recall}
+    alerts = bucket.get("alerts", 0)
+    matched = bucket["matched"]
+    fp = alerts - matched
+    recall = round(matched / gold, 4) if gold else None
+    precision = round(matched / alerts, 4) if alerts else None
+    return {
+        "gold": gold,
+        "matched": matched,
+        "alerts": alerts,
+        "fp": fp,
+        "recall": recall,
+        "precision": precision,
+    }
 
 
 def recall_by_shape(gold_path: str, scanner_path: str, tolerance: int = DEFAULT_TOLERANCE) -> dict:
@@ -60,21 +71,40 @@ def recall_by_shape(gold_path: str, scanner_path: str, tolerance: int = DEFAULT_
     gold_findings = extract_findings_from_sarif(gold_path)
     scanner_findings = extract_findings_from_sarif(scanner_path)
 
-    for scan_find in scanner_findings:
-        for gold_find in gold_findings:
-            if gold_find.matched:
-                continue
-            if (
-                scan_find.rule_id == gold_find.rule_id
-                and scan_find.uri == gold_find.uri
-                and abs(scan_find.start_line - gold_find.start_line) <= tolerance
-            ):
-                gold_find.matched = True
-                break
+    # Candidate matches: (distance, gold_line, scan_line, scan_idx, gold_idx)
+    candidates = []
+    for s_idx, s in enumerate(scanner_findings):
+        for g_idx, g in enumerate(gold_findings):
+            if s.rule_id == g.rule_id and uris_match(g.uri, s.uri):
+                dist = abs(s.start_line - g.start_line)
+                if dist <= tolerance:
+                    candidates.append((dist, g.start_line, s.start_line, s_idx, g_idx))
+
+    # Sort candidates by distance (ascending), then gold line, then scan line
+    candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
+
+    matched_scan = set()
+    matched_gold = set()
+    for dist, g_line, s_line, s_idx, g_idx in candidates:
+        if s_idx not in matched_scan and g_idx not in matched_gold:
+            matched_scan.add(s_idx)
+            matched_gold.add(g_idx)
+            gold_findings[g_idx].matched = True
+            scanner_findings[s_idx].matched = True
 
     by_shape = {shape: _empty_bucket() for shape in SHAPES}
     by_class: dict = {}
     overall = _empty_bucket()
+
+    for scan_find in scanner_findings:
+        shape = shape_of_uri(scan_find.uri)
+        buckets = [
+            by_shape[shape],
+            by_class.setdefault(scan_find.rule_id, {s: _empty_bucket() for s in SHAPES})[shape],
+            overall,
+        ]
+        for bucket in buckets:
+            bucket["alerts"] += 1
 
     for gold_find in gold_findings:
         shape = shape_of_uri(gold_find.uri)

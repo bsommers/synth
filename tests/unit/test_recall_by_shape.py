@@ -137,8 +137,31 @@ def test_totals_reconcile_with_evaluate_scanner(tmp_path):
 def test_line_tolerance_matches_the_comparators_default(tmp_path):
     """A near-miss inside the tolerance window still counts, exactly as evaluate_scanner does."""
     gold = _write(tmp_path, "gold.json", [("CWE-089", f"{CLASS}/vuln_interproc_1.py", 10)])
-    scanner = _write(tmp_path, "scanner.json", [("CWE-089", f"{CLASS}/vuln_interproc_1.py", 12)])
+    scanner = _write(tmp_path, "scanner.json", [("CWE-089", f"{CLASS}/vuln_interproc_1.py", 11)])
 
     result = recall_by_shape(gold, scanner)
 
     assert result["by_shape"]["interprocedural"]["recall"] == 1.0
+
+
+def test_precision_and_false_positives_by_shape(tmp_path):
+    gold = _write(tmp_path, "gold.json", [("CWE-089", f"{CLASS}/vuln_interproc_1.py", 10)])
+    scanner = _write(
+        tmp_path,
+        "scanner.json",
+        [
+            ("CWE-089", f"{CLASS}/vuln_interproc_1.py", 10),
+            ("CWE-089", f"{CLASS}/vuln_interproc_1.py", 50),
+        ],
+    )
+
+    result = recall_by_shape(gold, scanner)
+    interproc = result["by_shape"]["interprocedural"]
+
+    assert interproc["gold"] == 1
+    assert interproc["matched"] == 1
+    assert interproc["alerts"] == 2
+    assert interproc["fp"] == 1
+    assert interproc["recall"] == 1.0
+    assert interproc["precision"] == 0.5
+
