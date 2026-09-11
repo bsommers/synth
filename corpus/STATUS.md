@@ -48,3 +48,11 @@ go-gin: complete (2026-09-09)
 
 csharp-aspnet: complete (2026-09-10)
 
+<!-- async & event-loop depth suites (specs/019-async-event-loop-depth) -->
+
+async-python: complete (2026-09-11)
+async-javascript: complete (2026-09-11)
+async-go: complete (2026-09-11)
+async-csharp: complete (2026-09-11)
+
+

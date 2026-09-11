@@ -69,8 +69,9 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 [`specs/014-aspnet-mirror/`](specs/014-aspnet-mirror/),
 [`specs/015-ci-benchmark-matrix/`](specs/015-ci-benchmark-matrix/),
 [`specs/016-typescript-corpus/`](specs/016-typescript-corpus/),
-[`specs/017-php-corpus/`](specs/017-php-corpus/), and
-[`specs/018-solidity-corpus/`](specs/018-solidity-corpus/).
+[`specs/017-php-corpus/`](specs/017-php-corpus/),
+[`specs/018-solidity-corpus/`](specs/018-solidity-corpus/), and
+[`specs/019-async-event-loop-depth/`](specs/019-async-event-loop-depth/).
 
 ## Status
 
@@ -89,8 +90,9 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 | PHP | 17 | ✅ complete | ✅ inter-procedural + cross-file |
 | Solidity | 10 | ✅ complete | ✅ inter-procedural + cross-file |
 
-### Companion Framework Mirrors & Defensive Matrices
+### Companion Framework Mirrors, Async Suites & Defensive Matrices
 
+- **Asynchronous & Event-Loop Depth Suites** ([`specs/019-async-event-loop-depth`](specs/019-async-event-loop-depth/)): Dedicated async depth suites testing coroutines, promises, channels, and event loops across Python (`corpus/async-python/`), JavaScript/TypeScript (`corpus/async-javascript/`), Go (`corpus/async-go/`), and C# (`corpus/async-csharp/`).
 - **Framework-Annotated Mirrors** ([`specs/010-framework-mirrors`](specs/010-framework-mirrors/), [`specs/014-aspnet-mirror`](specs/014-aspnet-mirror/)): Companion web entrypoint suites for enterprise SAST/DAST benchmarking (`corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`).
 - **Advanced Sanitizer & Defensive Guard Matrix** ([`specs/011-sanitizer-matrix`](specs/011-sanitizer-matrix/)): 24 defensive idiom samples across Python, JS, Java, and Go evaluating sanitizer resistance and false-positive pruning.
 - **Interactive Benchmark Dashboard Generator** ([`specs/012-benchmark-dashboard`](specs/012-benchmark-dashboard/)): Turnkey HTML/CSS/SVG dashboard generator (`tools/generate_dashboard.py` and `run_dashboard.sh`).
@@ -110,9 +112,9 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 370 tests: comparator + generator unit tests, self-consistency per
+python -m pytest tests/ -v  # 387 tests: comparator + generator unit tests, self-consistency per
                              # language, gold-file regression pins, flow-fidelity & technique mapping tests,
-                             # dashboard generator tests, and ten false-positive-discipline suites:
+                             # dashboard generator tests, async depth suite contract tests, and ten discipline suites:
                              # Rust's unsafe-boundary, Zig's safety-boundary, C's dangerous-function axis,
                              # Python's path-sanitized depth axis, C++'s RAII discipline, JS's prototype discipline,
                              # C#'s safe-API discipline, TypeScript's type-guard discipline,

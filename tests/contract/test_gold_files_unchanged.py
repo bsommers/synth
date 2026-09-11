@@ -43,6 +43,11 @@ EXPECTED_SHA256 = {
     "php": "4e10bedc1e6d68b5e19b7481c97a76b51d22675ddcbb00a8926b57fbd061dbb0",
     # 018: solidity depth samples annotated with codeFlows (32 findings).
     "solidity": "5d1736fb9deafb2132621ed14f58d69aafe86923da9c2bb66fffb3d0354ca82f",
+    # 019: async depth suites annotated with codeFlows (35 findings each).
+    "async-python": "b3cbac822ebca7b240c956c6c3834942873eb9f0e3de1206a179428b89ab11dc",
+    "async-javascript": "c6351bdc0f0fbe1169ad4a16a3448a88fae1bd2e9017c4bb4b834ad271f30d44",
+    "async-go": "e3e29957ab422d5988e86f815d08b3c3a37a6f84401eb3aa607cbb9d8b3542c1",
+    "async-csharp": "c788735e19a968713b18e450d13a6ce2fc0121f682d0da6e73bdc3a44b7eaecb",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

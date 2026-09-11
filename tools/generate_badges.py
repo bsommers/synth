@@ -174,6 +174,7 @@ def compute_corpus_stats(corpus_dir: Path) -> dict[str, Any]:
 
     core_found: list[str] = []
     mirrors_found: list[str] = []
+    async_found: list[str] = []
     total_findings = 0
 
     for d in sorted(corpus_dir.iterdir()):
@@ -183,7 +184,9 @@ def compute_corpus_stats(corpus_dir: Path) -> dict[str, Any]:
         if not gold_path.is_file():
             continue
 
-        if d.name in FRAMEWORK_MIRRORS or "-" in d.name:
+        if d.name.startswith("async-"):
+            async_found.append(d.name)
+        elif d.name in FRAMEWORK_MIRRORS or "-" in d.name:
             mirrors_found.append(d.name)
         else:
             core_found.append(d.name)
@@ -203,6 +206,7 @@ def compute_corpus_stats(corpus_dir: Path) -> dict[str, Any]:
     return {
         "core_languages": core_found,
         "framework_mirrors": mirrors_found,
+        "async_suites": async_found,
         "total_findings": total_findings,
         "total_sanitizers": total_sanitizers,
     }
