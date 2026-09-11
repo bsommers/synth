@@ -112,7 +112,7 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 441 tests: comparator + generator unit tests, self-consistency per
+python -m pytest tests/ -v  # 453 tests: comparator + generator unit tests, self-consistency per
                              # language, gold-file regression pins, flow-fidelity & technique mapping tests,
                              # dashboard generator tests, stats & uncertainty tests, async depth suite contract tests,
                              # prompt-injection & adversarial suites, stored-injection & crypto/SSRF suites, IaC supply-chain,

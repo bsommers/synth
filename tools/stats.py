@@ -338,6 +338,134 @@ def with_uncertainty(metrics: dict, level: float = 0.95, method: str = "auto", m
     }
 
 
+def cluster_effective_n(
+    total_n: int = 0,
+    cluster_size: float = 2.24,
+    icc: float = 0.45,
+    n_nominal: int | None = None,
+    avg_cluster_size: float | None = None,
+) -> dict:
+    """Calculates cluster-adjusted effective sample size (Issue #42).
+
+    Args:
+        total_n: Nominal total sample count N
+        cluster_size: Average cluster size m (e.g. variants sharing AST structure per class)
+        icc: Intra-class correlation coefficient rho (default: 0.45 based on structural template reuse)
+    """
+    if n_nominal is not None:
+        total_n = n_nominal
+    if avg_cluster_size is not None:
+        cluster_size = avg_cluster_size
+
+    if total_n <= 0:
+        return {
+            "n_nominal": total_n,
+            "nominal_n": total_n,
+            "n_effective": 0.0,
+            "effective_n": 0.0,
+            "design_effect": 1.0,
+            "icc": icc,
+            "cluster_size": cluster_size,
+        }
+    design_effect = 1.0 + max(0.0, (cluster_size - 1.0)) * icc
+    effective_n = total_n / design_effect
+    eff_val = round(effective_n, 1)
+    if eff_val.is_integer():
+        eff_val = int(eff_val)
+    return {
+        "n_nominal": total_n,
+        "nominal_n": total_n,
+        "n_effective": eff_val,
+        "effective_n": eff_val,
+        "design_effect": round(design_effect, 3),
+        "icc": round(icc, 3),
+        "cluster_size": round(cluster_size, 2),
+    }
+
+
+def power_two_proportions(
+    p1: float,
+    p2: float,
+    n_per_arm: int = 0,
+    alpha: float = 0.05,
+    n1: int | None = None,
+    n2: int | None = None,
+    n: int | None = None,
+) -> dict:
+    """Calculates statistical power (1 - beta) to detect difference between two proportions (Issue #29)."""
+    if n1 is not None:
+        n_per_arm = n1
+    elif n is not None:
+        n_per_arm = n
+
+    if n_per_arm <= 0 or p1 == p2:
+        return {
+            "p1": p1,
+            "p2": p2,
+            "n_per_arm": n_per_arm,
+            "alpha": alpha,
+            "power": 0.0,
+            "statistical_power": 0.0,
+        }
+    z_alpha = z_for(alpha)
+    p_bar = (p1 + p2) / 2.0
+    q_bar = 1.0 - p_bar
+    se_null = math.sqrt(2.0 * p_bar * q_bar / n_per_arm)
+    se_alt = math.sqrt((p1 * (1.0 - p1) + p2 * (1.0 - p2)) / n_per_arm)
+    if se_alt == 0:
+        pwr = 1.0
+    else:
+        delta = abs(p1 - p2)
+        z_beta = (delta - z_alpha * se_null) / se_alt
+        pwr = _ND.cdf(z_beta)
+    return {
+        "p1": p1,
+        "p2": p2,
+        "n_per_arm": n_per_arm,
+        "alpha": alpha,
+        "power": round(pwr, 4),
+        "statistical_power": round(pwr, 4),
+    }
+
+
+def macro_average_metrics(per_class_metrics: dict[str, dict[str, Any]]) -> dict:
+    """Computes unweighted macro-averaged precision, recall, and F1 across CWE classes (Issue #37)."""
+    if not per_class_metrics:
+        return {
+            "macro_precision": 0.0,
+            "macro_recall": 0.0,
+            "macro_f1": 0.0,
+            "class_count": 0,
+            "Macro_Precision": 0.0,
+            "Macro_Recall": 0.0,
+            "Macro_F1_Score": 0.0,
+            "num_families": 0,
+        }
+    
+    recalls = []
+    precisions = []
+    for cls, m in per_class_metrics.items():
+        rec = m.get("recall", m.get("Recall", 0.0))
+        prec = m.get("precision", m.get("Precision", 0.0))
+        recalls.append(rec)
+        precisions.append(prec)
+
+    macro_rec = sum(recalls) / len(recalls) if recalls else 0.0
+    macro_prec = sum(precisions) / len(precisions) if precisions else 0.0
+    macro_f1 = (2 * macro_prec * macro_rec / (macro_prec + macro_rec)) if (macro_prec + macro_rec) > 0 else 0.0
+
+    return {
+        "macro_precision": round(macro_prec, 4),
+        "macro_recall": round(macro_rec, 4),
+        "macro_f1": round(macro_f1, 4),
+        "class_count": len(per_class_metrics),
+        "Macro_Precision": round(macro_prec, 4),
+        "Macro_Recall": round(macro_rec, 4),
+        "Macro_F1_Score": round(macro_f1, 4),
+        "num_families": len(per_class_metrics),
+    }
+
+
 def main() -> int:
     import argparse
     import json
@@ -348,6 +476,8 @@ def main() -> int:
     parser.add_argument("--n", type=int, help="Sample size")
     parser.add_argument("--alpha", type=float, default=0.05, help="Significance level (default: 0.05 for 95%% CI)")
     parser.add_argument("--mcnemar", nargs=2, type=int, metavar=("B", "C"), help="Compute McNemar exact test for B, C discordant pairs")
+    parser.add_argument("--effective-n", nargs="+", type=float, metavar="ARGS", help="Compute cluster-adjusted effective sample size (N [cluster_size] [icc])")
+    parser.add_argument("--power", nargs="+", type=float, metavar="ARGS", help="Compute power for p1, p2 with N samples per arm")
     args = parser.parse_args()
 
     if args.k is not None and args.n is not None:
@@ -375,6 +505,28 @@ def main() -> int:
         }
         print(json.dumps(res, indent=2))
         return 0
+    elif args.effective_n:
+        vals = args.effective_n
+        total_n = int(vals[0])
+        cluster_size = float(vals[1]) if len(vals) > 1 else 2.24
+        icc = float(vals[2]) if len(vals) > 2 else 0.45
+        res = cluster_effective_n(total_n, cluster_size, icc)
+        print(json.dumps(res, indent=2))
+        return 0
+    elif args.power:
+        vals = args.power
+        p1 = float(vals[0])
+        p2 = float(vals[1])
+        n = int(vals[2])
+        alpha = args.alpha
+        if len(vals) > 3:
+            if vals[3] < 1.0:
+                alpha = float(vals[3])
+            else:
+                n = int((int(vals[2]) + int(vals[3])) / 2)
+        res = power_two_proportions(p1, p2, n, alpha=alpha)
+        print(json.dumps(res, indent=2))
+        return 0
     else:
         parser.print_help()
         return 0
@@ -383,3 +535,4 @@ def main() -> int:
 if __name__ == "__main__":
     import sys
     sys.exit(main())
+

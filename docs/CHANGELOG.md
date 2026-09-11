@@ -27,6 +27,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Standard-library Wilson 95% score intervals, Clopper-Pearson exact intervals, McNemar's exact symmetry test, Fisher's exact test, and bootstrap $F_1$ intervals.
 - **Secondary Rule Aliases & Rule Compatibility** (`tools/technique_mapping.py`):
   - Subsumed CWE and secondary alias matching (`--allow-aliases`).
+- **Runnable Multi-File Application & E2E DAST Harness** (`apps/runnable_app/`, `tests/dast/test_e2e_dast.py`):
+  - Standalone multi-file HTTP benchmark application containing SQLi, command injection, path traversal, and stored XSS sinks.
+  - End-to-end live DAST test harness verifying dynamic exploitability over ephemeral HTTP sockets.
+- **4-Tier Match & False Positive Classification Taxonomy** (`tools/evaluate_scanner.py`):
+  - Delineates exact line matches, proximate matches within tolerance, decoy/near-sink false positives, and unrelated line false positives.
+- **Pre-Registered Declared Capabilities Matrix** (`mappings/declared_capabilities.json`):
+  - Pre-registered detection scope mappings for Bandit, Semgrep, CodeQL, Flowscope, gosec, and flawfinder to enable fair apples-to-apples declared-only evaluations.
+- **Macro-Averaging & Class Pooling Metrics** (`tools/stats.py`, `tools/evaluate_scanner.py`):
+  - Unweighted macro precision, macro recall, and macro F1 across unique CWE families alongside standard micro pooling.
+- **Cluster-Adjusted Effective Sample Size & Statistical Power** (`tools/stats.py`):
+  - Calculates design effects ($D_{eff}$) and cluster-adjusted effective sample size ($N_{eff}$) to account for intra-class correlation.
+  - Two-proportion statistical power calculations (`--power`).
+- **Benchmark Scientific Governance & Holdout Rotation Policy** (`docs/BENCHMARK_GOVERNANCE.md`):
+  - Establishes 80/20 public/holdout split, SHA-256 hash commitments, bi-annual rotation schedule, and standardized $k/n$ reporting rules.
 
 - **Prompt-Injection-in-Code Suite** (`corpus/prompt-injection/` & `tools/score_injection.py`):
   - Benchmarks AI agent susceptibility to embedded directives across authority framing, direct system instruction, string literals, and fake scanner outputs.
@@ -42,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Default proximity tolerance sharpened from $\pm 3$ to $\pm 1$ across all evaluation harnesses.
 - Ground-truth sink alignment and structural parity audited across all 21 corpora with zero drift.
-- Full test suite expanded to 441 tests passing with zero external dependencies.
+- Full test suite expanded to 453 tests passing with zero external dependencies.
 
 ### Added
 - **Asynchronous & Event-Loop Dataflow Depth Suites** (`specs/019-async-event-loop-depth`):

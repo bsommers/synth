@@ -9,12 +9,15 @@ import pytest
 
 from tools.stats import (
     clopper_pearson_interval,
+    cluster_effective_n,
     f1_interval_bootstrap,
     fisher_exact,
+    macro_average_metrics,
     mcc,
     mcnemar_exact,
     min_attainable_p_fisher,
     newcombe_diff_interval,
+    power_two_proportions,
     proportion_interval,
     wilson_interval,
     with_uncertainty,
@@ -130,6 +133,32 @@ def test_with_uncertainty_wrapper():
     assert res["F1_Score"]["estimate"] == 0.8
 
 
+def test_cluster_effective_n():
+    res = cluster_effective_n(n_nominal=1000, avg_cluster_size=3.0, icc=0.5)
+    assert res["n_nominal"] == 1000
+    assert res["design_effect"] == 2.0
+    assert res["n_effective"] == 500
+
+
+def test_power_two_proportions():
+    res = power_two_proportions(p1=0.60, p2=0.80, n1=100, n2=100, alpha=0.05)
+    assert res["p1"] == 0.60
+    assert res["p2"] == 0.80
+    assert res["power"] > 0.80
+
+
+def test_macro_average_metrics():
+    family_results = {
+        "CWE-089": {"Precision": 1.0, "Recall": 0.8, "F1_Score": 0.8889},
+        "CWE-078": {"Precision": 0.5, "Recall": 0.4, "F1_Score": 0.4444},
+    }
+    macro = macro_average_metrics(family_results)
+    assert macro["num_families"] == 2
+    assert macro["Macro_Precision"] == 0.75
+    assert macro["Macro_Recall"] == 0.6
+    assert macro["Macro_F1_Score"] == pytest.approx(0.66665, rel=1e-3)
+
+
 def test_cli_stats_proportions():
     cmd = [sys.executable, "tools/stats.py", "--k", "40", "--n", "50"]
     proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(REPO_ROOT))
@@ -148,3 +177,16 @@ def test_cli_stats_mcnemar():
     data = json.loads(proc.stdout)
     assert data["total_discordant"] == 17
     assert data["two_sided_p_value"] < 0.01
+
+
+def test_cli_stats_effective_n_and_power():
+    cmd1 = [sys.executable, "tools/stats.py", "--effective-n", "1000", "3.0", "0.5"]
+    proc1 = subprocess.run(cmd1, capture_output=True, text=True, cwd=str(REPO_ROOT))
+    assert proc1.returncode == 0
+    assert json.loads(proc1.stdout)["n_effective"] == 500
+
+    cmd2 = [sys.executable, "tools/stats.py", "--power", "0.6", "0.8", "100", "100"]
+    proc2 = subprocess.run(cmd2, capture_output=True, text=True, cwd=str(REPO_ROOT))
+    assert proc2.returncode == 0
+    assert json.loads(proc2.stdout)["power"] > 0.80
+

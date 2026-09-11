@@ -334,4 +334,59 @@ def test_evaluate_scanner_with_rule_aliases(tmp_path):
     assert res_alias["metrics"]["False_Positives"] == 0
 
 
+def test_evaluate_scanner_4tier_taxonomy(tmp_path):
+    # exact match at line 10, proximate match within tolerance (gold 20, scanner 22)
+    # false positive near gold at line 50 (gold 50, scanner 60 > tol 3 -> decoy/near FP)
+    # false positive on unrelated line at line 100
+    gold = _write(
+        tmp_path,
+        "gold.json",
+        [("CWE-089", "app.py", 10), ("CWE-089", "app.py", 20), ("CWE-089", "app.py", 50)],
+    )
+    scanner = _write(
+        tmp_path,
+        "scanner.json",
+        [
+            ("CWE-089", "app.py", 10),   # Exact match
+            ("CWE-089", "app.py", 22),   # Proximate match (dist=2 <= tol=3)
+            ("CWE-089", "app.py", 58),   # Decoy sink FP (dist=8 <= 15)
+            ("CWE-089", "app.py", 150),  # Unrelated line FP (dist=100 > 15)
+        ],
+    )
+
+    res = evaluate_scanner(gold, scanner, tolerance=3)
+    metrics = res["metrics"]
+    assert metrics["True_Positives"] == 2
+    assert metrics["Exact_Matches"] == 1
+    assert metrics["Proximate_Matches"] == 1
+    assert metrics["Decoy_Sink_FPs"] == 1
+    assert metrics["Unrelated_Line_FPs"] == 1
+    assert metrics["False_Positives"] == 2
+
+
+def test_evaluate_scanner_macro_recall(tmp_path):
+    gold = _write(
+        tmp_path,
+        "gold.json",
+        [
+            ("CWE-089", "app1.py", 10),
+            ("CWE-089", "app2.py", 10),
+            ("CWE-078", "app3.py", 10),
+        ],
+    )
+    # Hits 2 of 2 for CWE-089 (recall 1.0), 0 of 1 for CWE-078 (recall 0.0)
+    # Micro recall = 2/3 = 0.6667, Macro recall = (1.0 + 0.0) / 2 = 0.5000
+    scanner = _write(
+        tmp_path,
+        "scanner.json",
+        [("CWE-089", "app1.py", 10), ("CWE-089", "app2.py", 10)],
+    )
+
+    res = evaluate_scanner(gold, scanner, tolerance=1)
+    assert res["metrics"]["True_Positives"] == 2
+    assert res["metrics"]["Recall"] == round(2 / 3, 4)
+    assert res["metrics"]["Macro_Recall"] == 0.5
+
+
+
 

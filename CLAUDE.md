@@ -13,7 +13,7 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 ## Essential Commands
 
 ```bash
-# Run all tests (441 tests, ~3.2s execution)
+# Run all tests (453 tests, ~3.5s execution)
 pytest tests/ -v
 
 # Regenerate gold SARIF for a language (deterministic, stdlib only)

@@ -1,0 +1,60 @@
+{
+  "scanners": {
+    "flowscope": {
+      "python": [
+        "CWE-020", "CWE-022", "CWE-078", "CWE-079", "CWE-089",
+        "CWE-094", "CWE-434", "CWE-502", "CWE-798", "CWE-918"
+      ]
+    },
+    "bandit": {
+      "python": [
+        "CWE-022", "CWE-078", "CWE-089", "CWE-094", "CWE-276",
+        "CWE-327", "CWE-502", "CWE-798"
+      ]
+    },
+    "semgrep": {
+      "python": [
+        "CWE-022", "CWE-078", "CWE-079", "CWE-089", "CWE-094",
+        "CWE-327", "CWE-502", "CWE-798", "CWE-918"
+      ],
+      "go": [
+        "CWE-022", "CWE-078", "CWE-079", "CWE-089", "CWE-276",
+        "CWE-327", "CWE-798"
+      ],
+      "java": [
+        "CWE-022", "CWE-078", "CWE-079", "CWE-089", "CWE-094",
+        "CWE-276", "CWE-327", "CWE-502", "CWE-798"
+      ]
+    },
+    "codeql": {
+      "python": [
+        "CWE-020", "CWE-022", "CWE-078", "CWE-079", "CWE-089",
+        "CWE-094", "CWE-502", "CWE-798", "CWE-918"
+      ],
+      "c": [
+        "CWE-119", "CWE-120", "CWE-125", "CWE-190", "CWE-416",
+        "CWE-476", "CWE-787"
+      ],
+      "cpp": [
+        "CWE-119", "CWE-120", "CWE-125", "CWE-190", "CWE-416",
+        "CWE-476", "CWE-787"
+      ],
+      "java": [
+        "CWE-022", "CWE-078", "CWE-079", "CWE-089", "CWE-094",
+        "CWE-502", "CWE-798"
+      ]
+    },
+    "gosec": {
+      "go": [
+        "CWE-022", "CWE-078", "CWE-079", "CWE-089", "CWE-276",
+        "CWE-327", "CWE-798"
+      ]
+    },
+    "flawfinder": {
+      "c": [
+        "CWE-078", "CWE-119", "CWE-120", "CWE-125", "CWE-134",
+        "CWE-190", "CWE-676"
+      ]
+    }
+  }
+}

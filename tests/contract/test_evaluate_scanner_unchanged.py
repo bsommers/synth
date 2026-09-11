@@ -14,8 +14,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
-# sha256 of tools/evaluate_scanner.py (updated in Phase 3 for secondary/alias rule mapping).
-EXPECTED_SHA256 = "1e954294ca65571e1e30daa3bf7c33da30805e02b447bc83bdf4cc81ca4391c0"
+# sha256 of tools/evaluate_scanner.py (updated for 4-tier match reporting & macro metrics).
+EXPECTED_SHA256 = "33c6c4126d6e625291e8cf3d83f4bce6845e16432b2d8865d91ab190d63f3855"
 
 
 def test_evaluate_scanner_unchanged():

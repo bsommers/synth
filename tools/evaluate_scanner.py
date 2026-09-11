@@ -113,20 +113,48 @@ def evaluate_scanner(
 
     matched_scan = set()
     matched_gold = set()
+    exact_matches = 0
+    proximate_matches = 0
+
     for dist, g_line, s_line, s_idx, g_idx in candidates:
         if s_idx not in matched_scan and g_idx not in matched_gold:
             matched_scan.add(s_idx)
             matched_gold.add(g_idx)
             gold_findings[g_idx].matched = True
             scanner_findings[s_idx].matched = True
+            if dist == 0:
+                exact_matches += 1
+            else:
+                proximate_matches += 1
 
     tp = len(matched_scan)
     fp = len(scanner_findings) - tp
     fn = len(gold_findings) - len(matched_gold)
 
+    # Classify False Positives (Issue #16)
+    decoy_sink_fps = 0
+    unrelated_line_fps = 0
+    for s_idx, s in enumerate(scanner_findings):
+        if s_idx not in matched_scan:
+            if "negative" in s.uri or any(uris_match(g.uri, s.uri) and abs(s.start_line - g.start_line) <= 15 for g in gold_findings):
+                decoy_sink_fps += 1
+            else:
+                unrelated_line_fps += 1
+
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
     f1_score = (2 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
+
+    # Macro-recall across unique CWE classes in gold (Issue #37)
+    gold_by_class = {}
+    for g in gold_findings:
+        gold_by_class.setdefault(g.rule_id, []).append(g)
+    
+    class_recalls = []
+    for rule_id, g_list in gold_by_class.items():
+        matched_in_class = sum(1 for g in g_list if g.matched)
+        class_recalls.append(matched_in_class / len(g_list))
+    macro_recall = sum(class_recalls) / len(class_recalls) if class_recalls else 0.0
 
     metrics = {
         "True_Positives": tp,
@@ -135,6 +163,11 @@ def evaluate_scanner(
         "Precision": round(precision, 4),
         "Recall": round(recall, 4),
         "F1_Score": round(f1_score, 4),
+        "Macro_Recall": round(macro_recall, 4),
+        "Exact_Matches": exact_matches,
+        "Proximate_Matches": proximate_matches,
+        "Decoy_Sink_FPs": decoy_sink_fps,
+        "Unrelated_Line_FPs": unrelated_line_fps,
     }
 
     if tn is not None:
