@@ -1,0 +1,212 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "synth-gold-generator",
+          "version": "0.1.0"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-078-os-command-injection/vuln_variant_1.wat"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-078-os-command-injection/vuln_variant_2.wat"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-119",
+          "message": {
+            "text": "Gold-standard CWE-119 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-119-memory-bounds/vuln_interproc_1.wat"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/wasm/cwe-119-memory-bounds/vuln_interproc_1.wat"
+                          },
+                          "region": {
+                            "startLine": 5
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/wasm/cwe-119-memory-bounds/vuln_interproc_1.wat"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-119",
+          "message": {
+            "text": "Gold-standard CWE-119 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-119-memory-bounds/vuln_variant_1.wat"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-119",
+          "message": {
+            "text": "Gold-standard CWE-119 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-119-memory-bounds/vuln_variant_2.wat"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-190",
+          "message": {
+            "text": "Gold-standard CWE-190 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-190-integer-overflow/vuln_variant_1.wat"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-190",
+          "message": {
+            "text": "Gold-standard CWE-190 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-190-integer-overflow/vuln_variant_2.wat"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-476",
+          "message": {
+            "text": "Gold-standard CWE-476 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-476-null-pointer-deref/vuln_variant_1.wat"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-476",
+          "message": {
+            "text": "Gold-standard CWE-476 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/wasm/cwe-476-null-pointer-deref/vuln_variant_2.wat"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

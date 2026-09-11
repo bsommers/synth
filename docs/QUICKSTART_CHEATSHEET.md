@@ -161,8 +161,17 @@ python tools/irt_calibration.py \
   --out /path/to/calibration_report.json
 ```
 
-### 11. Full Test Suite Execution
+### 11. Adapt Binary SAST Outputs (Ghidra / angr / Binary Ninja)
 ```bash
-python -m pytest tests/ -v  # 453 tests passing
+python tools/adapt_binary_sast.py \
+  --input findings.json \
+  --output report.sarif.json \
+  --tool ghidra
 ```
+
+### 12. Full Test Suite Execution
+```bash
+python -m pytest tests/ -v  # 463 tests passing
+```
+
 

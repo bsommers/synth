@@ -4,16 +4,18 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 
 ## Project Quick Reference
 
-- **Languages Supported (12)**: `java`, `go`, `python`, `rust`, `zig`, `c`, `cpp`, `javascript`, `csharp`, `typescript`, `php`, `solidity`.
+- **Languages Supported (15)**: `java`, `go`, `python`, `rust`, `zig`, `c`, `cpp`, `javascript`, `csharp`, `typescript`, `php`, `solidity`, `x86_64-asm`, `arm64-asm`, `wasm`.
 - **Companion Mirrors (5)**: `corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`.
 - **Async & Event-Loop Suites (4)**: `corpus/async-python/`, `corpus/async-javascript/`, `corpus/async-go/`, `corpus/async-csharp/`.
+- **Companion Threat Suites (5)**: `corpus/prompt-injection/`, `corpus/adversarial/`, `corpus/stored-injection/`, `corpus/crypto-jwt-ssrf/`, `corpus/iac-supply-chain/`.
+- **Low-Level Assembly Suites (3)**: `corpus/x86_64-asm/`, `corpus/arm64-asm/`, `corpus/wasm/`.
 - **Sanitizers Matrix**: `corpus/sanitizers/` (24 defensive guard samples evaluating FP pruning).
 - **Dashboard Generator**: `tools/generate_dashboard.py` and turnkey runner `./run_dashboard.sh`.
 
 ## Essential Commands
 
 ```bash
-# Run all tests (453 tests, ~3.5s execution)
+# Run all tests (463 tests, ~3.9s execution)
 pytest tests/ -v
 
 # Regenerate gold SARIF for a language (deterministic, stdlib only)
@@ -21,6 +23,9 @@ python tools/generate_gold.py --language <language>
 
 # Evaluate scanner output against gold SARIF (with Wilson 95% CIs and MCC/Youden's J)
 python tools/evaluate_scanner.py --gold corpus/<language>/gold.sarif.json --scanner /path/to/output.sarif.json --ci
+
+# Adapt Binary SAST / Decompiler tool output (Ghidra, angr, Binary Ninja) to standard SARIF v2.1.0
+python tools/adapt_binary_sast.py --input findings.json --output report.sarif.json --tool ghidra
 
 # Export blinded corpus for unassisted LLM benchmark (strips comments, preserves line numbers)
 python tools/export_blinded.py --corpus corpus/<language> --out-dir /tmp/blinded

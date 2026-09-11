@@ -23,8 +23,12 @@ edition), scoped per language. As of the last update to this page:
 | TypeScript | 17 of 25 | Web/Node.js coverage across type-guard & branded validation discipline |
 | PHP | 17 of 25 | Web coverage across PDO parameterization & superglobal taint discipline |
 | Solidity | 10 classes | Smart contract security: Reentrancy (SWC-107), Unchecked Calls (SWC-104), OpenZeppelin Guard discipline |
+| x86_64 Assembly | 4 classes | Low-level stack buffer overflow (CWE-121), OS command injection (CWE-078), integer overflow (CWE-190), NULL deref (CWE-476) |
+| ARM64 Assembly | 4 classes | AArch64 stack corruption, link register preservation, SVC command injection, NULL pointer deref |
+| WebAssembly | 4 classes | Linear memory bounds (CWE-119), host proc_exec injection, integer overflow, table lookup NULL deref |
 
 ### Companion Framework Mirrors, Async Suites & Threat Suites
+- **Low-Level Assembly & Binary SAST Suites**: Dedicated assembly suites for evaluating binary decompilers and disassemblers across x86_64 (`corpus/x86_64-asm/`), ARM64 (`corpus/arm64-asm/`), and WebAssembly (`corpus/wasm/`).
 - **Async & Event-Loop Depth Suites**: Dedicated async flow suites testing coroutines, promises, channels, and worker queues across Python (`corpus/async-python/`), JavaScript/TypeScript (`corpus/async-javascript/`), Go (`corpus/async-go/`), and C# (`corpus/async-csharp/`).
 - **Companion Threat Suites**: Prompt-Injection (`corpus/prompt-injection/`), Adversarial Distraction (`corpus/adversarial/`), Stored Injection (`corpus/stored-injection/`), Crypto/JWT/SSRF (`corpus/crypto-jwt-ssrf/`), and IaC Supply Chain (`corpus/iac-supply-chain/`).
 - **Framework Entrypoint Mirrors**: `python-flask` (10 classes), `javascript-express` (10 classes), `java-spring` (10 classes), `go-gin` (10 classes), `csharp-aspnet` (10 classes).

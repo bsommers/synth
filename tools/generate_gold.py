@@ -370,7 +370,16 @@ def _load_needs_3rd_variant(taxonomy_path: Path, language: Optional[str] = None)
     since this was first written, and a fixed index would silently read the wrong column instead
     of failing loudly (specs/002-rust-corpus/tasks.md T004)."""
     needs: Set[str] = set()
-    if language in ("prompt-injection", "adversarial", "crypto-jwt-ssrf", "stored-injection", "iac-supply-chain"):
+    if language in (
+        "prompt-injection",
+        "adversarial",
+        "crypto-jwt-ssrf",
+        "stored-injection",
+        "iac-supply-chain",
+        "x86_64-asm",
+        "arm64-asm",
+        "wasm",
+    ):
         return needs
     if not taxonomy_path.exists():
         return needs
@@ -448,6 +457,9 @@ def main() -> int:
             "crypto-jwt-ssrf",
             "stored-injection",
             "iac-supply-chain",
+            "x86_64-asm",
+            "arm64-asm",
+            "wasm",
         ],
     )
     args = parser.parse_args()

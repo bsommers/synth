@@ -63,4 +63,10 @@ stored-injection: complete (2026-09-11)
 crypto-jwt-ssrf: complete (2026-09-11)
 iac-supply-chain: complete (2026-09-11)
 
+<!-- low-level assembly & binary sast suites (Phase 5) -->
+
+x86_64-asm: complete (2026-09-11)
+arm64-asm: complete (2026-09-11)
+wasm: complete (2026-09-11)
+
 

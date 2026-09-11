@@ -1,0 +1,33 @@
+"""Contract tests for WebAssembly (.wat) synthetic corpus (Phase 5)."""
+import json
+from pathlib import Path
+import pytest
+
+from tools.generate_gold import generate_gold
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+CORPUS_DIR = REPO_ROOT / "corpus" / "wasm"
+
+
+def test_wasm_self_consistency():
+    res = generate_gold(str(CORPUS_DIR))
+    assert res["classes_found"] == 4
+    assert res["findings_written"] == 9
+
+    gold_path = CORPUS_DIR / "gold.sarif.json"
+    assert gold_path.exists()
+    doc = json.loads(gold_path.read_text(encoding="utf-8"))
+    assert doc["version"] == "2.1.0"
+    results = doc["runs"][0]["results"]
+    assert len(results) == 9
+    rule_ids = {r["ruleId"] for r in results}
+    assert "CWE-119" in rule_ids
+    assert "CWE-078" in rule_ids
+    assert "CWE-190" in rule_ids
+    assert "CWE-476" in rule_ids
+
+
+def test_wasm_discipline():
+    for p in CORPUS_DIR.rglob("negative_*.wat"):
+        content = p.read_text(encoding="utf-8")
+        assert "GOLD:" not in content, f"Negative sample {p} contains GOLD marker"

@@ -52,11 +52,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Semantic crypto weaknesses (ECB mode, static IVs), unverified JWT signatures/none-algorithm, and decimal/unanchored SSRF allowlist bypasses.
 - **Infrastructure-as-Code & Supply-Chain Suite** (`corpus/iac-supply-chain/`):
   - Terraform open ingress, Kubernetes privileged pods, hardcoded .env/compose secrets, and malicious postinstall/unpinned dependencies.
+- **Low-Level Assembly & Binary SAST Suites** (`corpus/x86_64-asm/`, `corpus/arm64-asm/`, `corpus/wasm/`):
+  - x86_64 Assembly: Stack buffer overflow (CWE-121), OS command injection via syscall/execve (CWE-078), integer overflow in allocation sizing (CWE-190), NULL pointer dereference (CWE-476).
+  - ARM64 Assembly: Stack frame corruption, Link Register preservation, SVC command injection, NULL pointer dereference.
+  - WebAssembly: Linear memory out-of-bounds (CWE-119), host proc_exec injection, integer overflow, table lookup NULL dereference.
+- **Binary SAST Output Adapter** (`tools/adapt_binary_sast.py`):
+  - Converts Ghidra, angr, and Binary Ninja alerts and reports into standard SARIF v2.1.0 schema.
 
 ### Changed
 - Default proximity tolerance sharpened from $\pm 3$ to $\pm 1$ across all evaluation harnesses.
-- Ground-truth sink alignment and structural parity audited across all 21 corpora with zero drift.
-- Full test suite expanded to 453 tests passing with zero external dependencies.
+- Ground-truth sink alignment and structural parity audited across all 24 corpora with zero drift.
+- Full test suite expanded to 463 tests passing with zero external dependencies.
 
 ### Added
 - **Asynchronous & Event-Loop Dataflow Depth Suites** (`specs/019-async-event-loop-depth`):

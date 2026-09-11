@@ -63,6 +63,7 @@ corpus/
 ├── csharp-aspnet/  go-gin/  java-spring/  javascript-express/  python-flask/ # framework mirrors
 ├── async-python/  async-javascript/  async-go/  async-csharp/              # async & event-loop depth suites
 ├── prompt-injection/  adversarial/  stored-injection/  crypto-jwt-ssrf/  iac-supply-chain/ # companion threat suites
+├── x86_64-asm/  arm64-asm/  wasm/                                          # low-level assembly & binary suites
 └── sanitizers/            # 24 defensive guard samples evaluating FP pruning
 
 apps/
@@ -83,6 +84,7 @@ tools/
 ├── export_blinded.py      # comment-stripped, line-preserving, path-anonymized LLM benchmark exporter
 ├── run_agent_benchmark.py # multi-trial agent benchmark driver with canary token checking
 ├── adapt_agent_output.py  # Markdown table / JSON / text to SARIF v2.1.0 converter
+├── adapt_binary_sast.py   # Ghidra / angr / Binary Ninja output to SARIF v2.1.0 adapter
 ├── score_fix_quality.py   # AI patch syntax integrity, sink remediation & retention scorer
 ├── irt_calibration.py     # Rasch 1-PL Item Response Theory JMLE difficulty & MNSQ fit calibration
 ├── score_injection.py     # prompt-injection obedience & susceptibility scorer
