@@ -102,4 +102,27 @@ This document outlines the planned future evolutionary phases for Synth, expandi
   - Contract testing across all 4 async suites (`tests/contract/test_async_*_self_consistency.py`).
   - Technical whitepaper: `docs/ASYNC_EVENT_LOOP_TAINT_TRACKING.md`.
 
+---
+
+## 12. Feature 020: AI Agent Security & Evaluation Tooling (✅ Complete - 2026-09-11)
+* **Goal**: Advanced tooling for benchmarking AI code scanners and autonomous security agents without data contamination.
+* **Deliverables**:
+  - Comment-stripped and line-preserving blinded corpus exporter (`tools/export_blinded.py`).
+  - Multi-trial driver with Canary leakage checks, variance, and pass@k scoring (`tools/run_agent_benchmark.py`).
+  - Heterogeneous LLM output (Markdown table/JSON/text) to SARIF v2.1.0 adapter (`tools/adapt_agent_output.py`).
+  - Automated AI code patch fix-quality evaluator (`tools/score_fix_quality.py`).
+  - Rasch 1-PL Item Response Theory (IRT) difficulty calibration and Infit/Outfit MNSQ modeling (`tools/irt_calibration.py`).
+
+---
+
+## 13. Feature 021: Companion Threat Suites & Empirical Rigor (✅ Complete - 2026-09-11)
+* **Goal**: Extend synthetic corpus into modern threat surfaces and enhance empirical evaluation rigor.
+* **Deliverables**:
+  - 5 companion threat suites: Prompt-Injection (`corpus/prompt-injection/`), Adversarial Distraction (`corpus/adversarial/`), Stored Injection (`corpus/stored-injection/`), Crypto/JWT/SSRF (`corpus/crypto-jwt-ssrf/`), and IaC Supply Chain (`corpus/iac-supply-chain/`).
+  - Runnable multi-file benchmark application (`apps/runnable_app/`) with live E2E DAST testing (`tests/dast/test_e2e_dast.py`).
+  - 4-Tier Match & False Positive taxonomy in `tools/evaluate_scanner.py`.
+  - Cluster-adjusted sample sizing ($N_{eff} = N / D_{eff}$) and statistical power calculations in `tools/stats.py`.
+  - Pre-registered declared capabilities matrix (`mappings/declared_capabilities.json`).
+  - Scientific governance and holdout rotation policy (`docs/BENCHMARK_GOVERNANCE.md`).
+
 

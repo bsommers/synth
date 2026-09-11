@@ -62,21 +62,36 @@ corpus/
 │       └── gold.sarif.json    # generated; committed; one per language
 ├── csharp-aspnet/  go-gin/  java-spring/  javascript-express/  python-flask/ # framework mirrors
 ├── async-python/  async-javascript/  async-go/  async-csharp/              # async & event-loop depth suites
+├── prompt-injection/  adversarial/  stored-injection/  crypto-jwt-ssrf/  iac-supply-chain/ # companion threat suites
 └── sanitizers/            # 24 defensive guard samples evaluating FP pruning
+
+apps/
+└── runnable_app/          # standalone runnable multi-file HTTP app for SAST+DAST verification
+
+mappings/
+└── declared_capabilities.json # pre-registered scanner rule scopes (Bandit, Semgrep, CodeQL, Flowscope, etc.)
 
 tools/
 ├── generate_gold.py       # markers → gold.sarif.json (deterministic generator)
-├── evaluate_scanner.py    # gold vs. scanner SARIF → precision/recall/F1 comparator
+├── evaluate_scanner.py    # gold vs. scanner SARIF → 4-tier precision/recall/F1 comparator
 ├── score_codeflows.py     # SARIF codeFlows / threadFlows graph fidelity scorer
 ├── recall_by_shape.py     # recall breakdown across single-func, interproc, cross-file
 ├── evaluate_sanitizers.py # sanitizer resistance and attributable FP evaluator
 ├── generate_dashboard.py  # interactive standalone HTML/SVG benchmark dashboard generator
 ├── generate_badges.py     # zero-dependency SVG & Shields.io JSON metric badge generator
+├── stats.py               # Wilson CIs, Clopper-Pearson, McNemar, Fisher, bootstrap, N_eff, power
+├── export_blinded.py      # comment-stripped, line-preserving, path-anonymized LLM benchmark exporter
+├── run_agent_benchmark.py # multi-trial agent benchmark driver with canary token checking
+├── adapt_agent_output.py  # Markdown table / JSON / text to SARIF v2.1.0 converter
+├── score_fix_quality.py   # AI patch syntax integrity, sink remediation & retention scorer
+├── irt_calibration.py     # Rasch 1-PL Item Response Theory JMLE difficulty & MNSQ fit calibration
+├── score_injection.py     # prompt-injection obedience & susceptibility scorer
 └── technique_mapping.py   # MITRE ATT&CK/ATLAS validator and matrix mapper
 
 tests/
 ├── unit/                  # test-first coverage for tools' logic and site builders
 ├── contract/              # self-consistency and 10 language-specific discipline suites
+├── dast/                  # live E2E DAST exploitability test harness on ephemeral sockets
 └── fixtures/              # over-flagging SARIF fixtures proving negative samples are exercised
 
 specs/                     # Spec Kit specifications, plans, and tasks for Features 001–019

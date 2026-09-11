@@ -40,6 +40,11 @@ corpus/javascript-express/          # Express web entrypoint mirror (specs/010)
 corpus/java-spring/                 # Spring web entrypoint mirror (specs/010)
 corpus/go-gin/                      # Gin web entrypoint mirror (specs/010)
 corpus/csharp-aspnet/               # ASP.NET Core web entrypoint mirror (specs/014)
+corpus/prompt-injection/            # AI agent prompt-injection susceptibility suite
+corpus/adversarial/                 # Lying comments, decoy sanitizers & dead-code sinks
+corpus/stored-injection/            # Second-order SQLi & stored XSS database round trips
+corpus/crypto-jwt-ssrf/             # AES ECB mode, static IVs, JWT unverified, SSRF bypasses
+corpus/iac-supply-chain/            # Terraform ingress, K8s pods, secrets, npm postinstall
 corpus/sanitizers/                  # Defensive guard & sanitizer resistance matrix (specs/011)
 ```
 

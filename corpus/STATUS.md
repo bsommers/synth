@@ -55,4 +55,12 @@ async-javascript: complete (2026-09-11)
 async-go: complete (2026-09-11)
 async-csharp: complete (2026-09-11)
 
+<!-- companion threat & adversarial suites -->
+
+prompt-injection: complete (2026-09-11)
+adversarial: complete (2026-09-11)
+stored-injection: complete (2026-09-11)
+crypto-jwt-ssrf: complete (2026-09-11)
+iac-supply-chain: complete (2026-09-11)
+
 

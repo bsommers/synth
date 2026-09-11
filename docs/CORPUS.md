@@ -24,8 +24,9 @@ edition), scoped per language. As of the last update to this page:
 | PHP | 17 of 25 | Web coverage across PDO parameterization & superglobal taint discipline |
 | Solidity | 10 classes | Smart contract security: Reentrancy (SWC-107), Unchecked Calls (SWC-104), OpenZeppelin Guard discipline |
 
-### Companion Framework Mirrors, Async Suites & Defensive Suites
+### Companion Framework Mirrors, Async Suites & Threat Suites
 - **Async & Event-Loop Depth Suites**: Dedicated async flow suites testing coroutines, promises, channels, and worker queues across Python (`corpus/async-python/`), JavaScript/TypeScript (`corpus/async-javascript/`), Go (`corpus/async-go/`), and C# (`corpus/async-csharp/`).
+- **Companion Threat Suites**: Prompt-Injection (`corpus/prompt-injection/`), Adversarial Distraction (`corpus/adversarial/`), Stored Injection (`corpus/stored-injection/`), Crypto/JWT/SSRF (`corpus/crypto-jwt-ssrf/`), and IaC Supply Chain (`corpus/iac-supply-chain/`).
 - **Framework Entrypoint Mirrors**: `python-flask` (10 classes), `javascript-express` (10 classes), `java-spring` (10 classes), `go-gin` (10 classes), `csharp-aspnet` (10 classes).
 - **Sanitizer Resistance Matrix**: 24 defensive guard samples in `corpus/sanitizers/` evaluating false-positive pruning.
 
