@@ -27,6 +27,8 @@ SARIF_SCHEMA_URL = (
     "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
 )
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
 
 class GeneratorError(Exception):
     pass
@@ -186,10 +188,16 @@ def _reject_markers_in_group(group: Path):
 
 
 def _uri_for(path: Path) -> str:
-    try:
-        return str(path.relative_to(Path.cwd()))
-    except ValueError:
-        return str(path)
+    for base in (REPO_ROOT, Path.cwd()):
+        try:
+            return str(path.relative_to(base)).replace("\\", "/")
+        except ValueError:
+            pass
+        try:
+            return str(path.resolve().relative_to(base)).replace("\\", "/")
+        except ValueError:
+            pass
+    return str(path).replace("\\", "/")
 
 
 def validate_sarif_structure(doc: dict) -> None:
@@ -424,51 +432,37 @@ def _load_needs_3rd_variant(taxonomy_path: Path, language: Optional[str] = None)
     return needs
 
 
-def main() -> int:
+def discover_languages(corpus_dir: Optional[Path] = None) -> list:
+    if corpus_dir is None:
+        corpus_dir = REPO_ROOT / "corpus"
+    if not corpus_dir.is_dir():
+        return []
+    return sorted(
+        d.name
+        for d in corpus_dir.iterdir()
+        if d.is_dir() and not d.name.startswith(".") and d.name != "sanitizers"
+    )
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Generate gold-standard SARIF from in-source GOLD markers"
     )
+    languages = discover_languages()
     parser.add_argument(
         "--language",
         required=True,
-        choices=[
-            "java",
-            "go",
-            "python",
-            "rust",
-            "zig",
-            "c",
-            "cpp",
-            "javascript",
-            "csharp",
-            "typescript",
-            "solidity",
-            "php",
-            "python-flask",
-            "javascript-express",
-            "java-spring",
-            "go-gin",
-            "csharp-aspnet",
-            "async-javascript",
-            "async-python",
-            "async-go",
-            "async-csharp",
-            "prompt-injection",
-            "adversarial",
-            "crypto-jwt-ssrf",
-            "stored-injection",
-            "iac-supply-chain",
-            "x86_64-asm",
-            "arm64-asm",
-            "wasm",
-            "polyglot-microservices",
-        ],
+        choices=languages if languages else None,
     )
-    args = parser.parse_args()
+    return parser
 
-    repo_root = Path(__file__).resolve().parent.parent
-    root_dir = str(repo_root / "corpus" / args.language)
-    needs_3rd_variant = _load_needs_3rd_variant(repo_root / "corpus" / "TAXONOMY.md", language=args.language)
+
+def main(argv: Optional[list] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    root_dir = str(REPO_ROOT / "corpus" / args.language)
+    needs_3rd_variant = _load_needs_3rd_variant(REPO_ROOT / "corpus" / "TAXONOMY.md", language=args.language)
 
     try:
         result = generate_gold(root_dir, needs_3rd_variant=needs_3rd_variant)

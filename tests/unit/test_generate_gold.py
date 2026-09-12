@@ -1,6 +1,7 @@
 """Unit tests for tools.generate_gold (constitution Principle IV: written before
 tools/generate_gold.py exists). Per contracts/marker-format.md and contracts/cli-generate.md."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -585,4 +586,50 @@ def test_depth_samples_emit_codeflows_in_sarif(tmp_path):
     assert src_cross["region"]["startLine"] == 3
     assert sink_cross["artifactLocation"]["uri"].endswith("database.py")
     assert sink_cross["region"]["startLine"] == 3
+
+
+def test_generate_gold_from_nested_cwd(monkeypatch, tmp_path):
+    # Test that running generator from nested directory produces relative URIs anchored to repo root (#52)
+    from tools.generate_gold import _load_needs_3rd_variant
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    corpus_py = repo_root / "corpus" / "python"
+    gold_path = corpus_py / "gold.sarif.json"
+    original_content = gold_path.read_text(encoding="utf-8")
+    needs_3rd = _load_needs_3rd_variant(repo_root / "corpus" / "TAXONOMY.md", language="python")
+    monkeypatch.chdir(tmp_path)
+    try:
+        generate_gold(str(corpus_py), needs_3rd_variant=needs_3rd)
+        doc = json.loads(gold_path.read_text(encoding="utf-8"))
+        for run in doc["runs"]:
+            for r in run["results"]:
+                uri = r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+                assert not uri.startswith("/"), f"URI must be relative, got: {uri}"
+                assert not ":\\" in uri, f"URI must not contain Windows drive letter: {uri}"
+                assert uri.startswith("corpus/python/"), f"URI must start with corpus/python/, got: {uri}"
+                if "codeFlows" in r:
+                    for cf in r["codeFlows"]:
+                        for tf in cf.get("threadFlows", []):
+                            for loc in tf.get("locations", []):
+                                flow_uri = loc["location"]["physicalLocation"]["artifactLocation"]["uri"]
+                                assert not flow_uri.startswith("/"), f"Flow URI must be relative, got: {flow_uri}"
+                                assert not ":\\" in flow_uri, f"Flow URI must not contain Windows drive letter: {flow_uri}"
+                                assert flow_uri.startswith("corpus/python/"), f"Flow URI must start with corpus/python/, got: {flow_uri}"
+    finally:
+        gold_path.write_text(original_content, encoding="utf-8")
+
+
+def test_cli_language_discovery():
+    # Test that CLI dynamically discovers languages from corpus/ excluding sanitizers (#63)
+    from tools.generate_gold import build_parser, discover_languages
+    repo_corpus = Path(__file__).resolve().parent.parent.parent / "corpus"
+    expected = sorted(
+        d.name for d in repo_corpus.iterdir()
+        if d.is_dir() and not d.name.startswith(".") and d.name != "sanitizers"
+    )
+    assert discover_languages() == expected
+    assert "sanitizers" not in discover_languages()
+    parser = build_parser()
+    args = parser.parse_args(["--language", "python"])
+    assert args.language == "python"
+
 
