@@ -1,7 +1,8 @@
 import json
+import math
 import pytest
 from pathlib import Path
-from tools.run_agent_benchmark import check_canary_leakage, run_single_trial, aggregate_benchmark_runs, main
+from tools.run_agent_benchmark import check_canary_leakage, run_single_trial, aggregate_benchmark_runs, main, pass_at_k
 
 
 def test_canary_leakage():
@@ -121,3 +122,45 @@ def test_main_cli(tmp_path: Path, monkeypatch, capsys):
     assert out_json.is_file()
     data = json.loads(out_json.read_text(encoding="utf-8"))
     assert data["trial_count"] == 1
+
+
+def test_pass_at_k_unbiased_formula():
+    # for n=10, c=3, k=1, verify result equals 1 - C(7,1)/C(10,1) = 1 - 7/10 = 0.3
+    assert pytest.approx(pass_at_k(10, 3, 1)) == 0.3
+
+
+def test_pass_at_k_perfect_score():
+    assert pass_at_k(5, 5, 1) == 1.0
+
+
+def test_pass_at_k_zero_correct():
+    assert pass_at_k(5, 0, 1) == 0.0
+
+
+def test_pass_at_k_k_exceeds_n_returns_nan_or_zero():
+    res = pass_at_k(5, 3, 6)
+    assert res == 0.0 or math.isnan(res)
+
+
+def test_aggregate_benchmark_runs_with_pass_at_k():
+    runs = [
+        {
+            "run_idx": 1,
+            "metrics": {"tp": 1, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0},
+            "findings": {"vuln_1": True, "vuln_2": False},
+            "canary_leakage": [],
+            "has_leak": False,
+        },
+        {
+            "run_idx": 2,
+            "metrics": {"tp": 2, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0},
+            "findings": {"vuln_1": True, "vuln_2": True},
+            "canary_leakage": [],
+            "has_leak": False,
+        },
+    ]
+    # For vuln_1: n=2, c=2, k=1 -> pass@1 = 1.0
+    # For vuln_2: n=2, c=1, k=1 -> pass@1 = 1 - C(1,1)/C(2,1) = 0.5
+    # Mean pass@1 = (1.0 + 0.5) / 2 = 0.75
+    agg = aggregate_benchmark_runs(runs, k=1)
+    assert agg["pass_at_k"] == 0.75

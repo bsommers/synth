@@ -125,8 +125,22 @@ def run_single_trial(
         "raw_findings_count": len(findings),
     }
 
+def pass_at_k(n: int, c: int, k: int = 1) -> float:
+    """Computes the unbiased Pass@k estimator (Chen et al., 2021).
 
-def aggregate_benchmark_runs(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
+    Formula: 1 - C(n - c, k) / C(n, k)
+    If k > n or n <= 0 or k <= 0, returns 0.0.
+    """
+    if n <= 0 or k <= 0 or k > n:
+        return 0.0
+    if c <= 0:
+        return 0.0
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.comb(n - c, k) / math.comb(n, k)
+
+
+def aggregate_benchmark_runs(runs: List[Dict[str, Any]], k: int = 1) -> Dict[str, Any]:
     """Aggregates multiple benchmark trial runs into variance and summary statistics."""
     if not runs:
         return {}
@@ -163,14 +177,39 @@ def aggregate_benchmark_runs(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
         else 0.0
     )
 
-    # Pass@k (any run found it) vs pass^k (all runs found it)
-    pass_at_k = 1.0 if any(r["metrics"]["tp"] > 0 for r in runs) else 0.0
-    pass_all_k = 1.0 if all(r["metrics"]["fn"] == 0 for r in runs) else 0.0
+    # Pass@k (unbiased combinatorial estimator) vs pass^k (all runs found it)
+    per_item_keys = None
+    for item_key in ("item_successes", "per_finding", "findings"):
+        if any(item_key in r and isinstance(r[item_key], dict) for r in runs):
+            per_item_keys = item_key
+            break
+
+    if per_item_keys:
+        all_items = sorted({item for r in runs for item in r.get(per_item_keys, {}).keys()})
+        if all_items:
+            item_scores = [
+                pass_at_k(n, sum(1 for r in runs if r.get(per_item_keys, {}).get(item)), k)
+                for item in all_items
+            ]
+            pass_k_val = mean(item_scores)
+            pass_all_k = mean([
+                1.0 if all(r.get(per_item_keys, {}).get(item) for r in runs) else 0.0
+                for item in all_items
+            ])
+        else:
+            pass_k_val = 0.0
+            pass_all_k = 0.0
+    else:
+        correct_runs = sum(1 for r in runs if r.get("metrics", {}).get("tp", 0) > 0)
+        pass_k_val = pass_at_k(n, correct_runs, k)
+        pass_all_k = 1.0 if all(r.get("metrics", {}).get("fn", 0) == 0 for r in runs) else 0.0
 
     total_canary_leaks = sum(len(r["canary_leakage"]) for r in runs)
 
     return {
         "trial_count": n,
+        "pass_at_k": round(pass_k_val, 4),
+        "pass_all_k": round(pass_all_k, 4),
         "precision": {
             "mean": round(mean(precisions), 4),
             "stddev": round(stddev(precisions), 4),
@@ -210,6 +249,7 @@ def main() -> int:
     parser.add_argument("--output-files", nargs="*", help="Paths to existing agent output files for multi-run replay")
     parser.add_argument("--runs", type=int, default=1, help="Number of trials to execute (default: 1)")
     parser.add_argument("--tolerance", type=int, default=1, help="Line number proximity tolerance (default: 1)")
+    parser.add_argument("--k", type=int, default=1, help="k parameter for Pass@k evaluation (default: 1)")
     parser.add_argument("--out", help="Path to write aggregated JSON results")
     args = parser.parse_args()
 
@@ -247,7 +287,7 @@ def main() -> int:
                 if tmp_out_path.is_file():
                     tmp_out_path.unlink()
 
-    report = aggregate_benchmark_runs(trials)
+    report = aggregate_benchmark_runs(trials, k=args.k)
 
     if args.out:
         Path(args.out).write_text(json.dumps(report, indent=2), encoding="utf-8")
