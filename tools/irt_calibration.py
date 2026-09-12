@@ -54,8 +54,13 @@ def rasch_jmle_calibration(
     matrix: Dict[str, Dict[str, int]],
     max_iter: int = 100,
     convergence: float = 1e-4,
+    l2_regularization: float = 0.1,
+    clip_bounds: Tuple[float, float] = (-4.0, 4.0),
 ) -> Tuple[Dict[str, float], Dict[str, float], Dict[str, Dict[str, float]]]:
-    """Fits a 1-parameter logistic (1-PL) Rasch model using Joint Maximum Likelihood Estimation (JMLE).
+    """Fits a 1-parameter logistic (1-PL) Rasch model using Regularized Joint Maximum Likelihood Estimation (JMLE).
+
+    Employs Firth penalization / L2 ridge regularization and parameter bounding to guarantee
+    convergence in the presence of extreme response patterns (0% or 100% pass rates).
 
     Returns:
         (item_difficulties, subject_abilities, item_fit_stats)
@@ -68,21 +73,23 @@ def rasch_jmle_calibration(
     if n_subj == 0 or n_items == 0:
         return {}, {}, {}
 
-    # Initialize abilities and difficulties via PROX logit approximations
+    # Initialize abilities and difficulties via PROX logit approximations (with Firth half-observation prior)
     abilities = {}
     for sub in subjects:
         r = sum(matrix[sub].get(item, 0) for item in all_items)
         r_adj = (r + 0.5) / (n_items + 1.0)
-        abilities[sub] = math.log(r_adj / (1.0 - r_adj))
+        init_ab = math.log(r_adj / (1.0 - r_adj))
+        abilities[sub] = max(clip_bounds[0], min(clip_bounds[1], init_ab))
 
     difficulties = {}
     for item in all_items:
         k = sum(matrix[sub].get(item, 0) for sub in subjects)
         p_adj = (k + 0.5) / (n_subj + 1.0)
         # Higher difficulty = lower pass rate
-        difficulties[item] = math.log((1.0 - p_adj) / p_adj)
+        init_diff = math.log((1.0 - p_adj) / p_adj)
+        difficulties[item] = max(clip_bounds[0], min(clip_bounds[1], init_diff))
 
-    # Iterative Newton-Raphson JMLE refinement
+    # Iterative Newton-Raphson regularized JMLE refinement
     for _ in range(max_iter):
         max_delta = 0.0
 
@@ -90,32 +97,42 @@ def rasch_jmle_calibration(
         for sub in subjects:
             score = sum(matrix[sub].get(item, 0) for item in all_items)
             theta = abilities[sub]
-            exp_p = [1.0 / (1.0 + math.exp(-(theta - difficulties[item]))) for item in all_items]
+            exp_p = [
+                1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, theta - difficulties[item]))))
+                for item in all_items
+            ]
             expected_score = sum(exp_p)
             variance = sum(p * (1.0 - p) for p in exp_p)
-            if variance > 1e-6:
-                delta = (score - expected_score) / variance
-                abilities[sub] += delta
-                max_delta = max(max_delta, abs(delta))
+            denom = variance + l2_regularization
+            if denom > 1e-6:
+                delta = (score - expected_score - l2_regularization * theta) / denom
+                new_theta = max(clip_bounds[0], min(clip_bounds[1], theta + delta))
+                max_delta = max(max_delta, abs(new_theta - theta))
+                abilities[sub] = new_theta
 
         # Update item difficulties (anchoring mean difficulty to 0.0)
         for item in all_items:
             k = sum(matrix[sub].get(item, 0) for sub in subjects)
             b = difficulties[item]
-            exp_p = [1.0 / (1.0 + math.exp(-(abilities[sub] - b))) for sub in subjects]
+            exp_p = [
+                1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, abilities[sub] - b))))
+                for sub in subjects
+            ]
             expected_k = sum(exp_p)
             variance = sum(p * (1.0 - p) for p in exp_p)
-            if variance > 1e-6:
-                delta = -(k - expected_k) / variance
-                difficulties[item] += delta
-                max_delta = max(max_delta, abs(delta))
+            denom = variance + l2_regularization
+            if denom > 1e-6:
+                delta = (-(k - expected_k) - l2_regularization * b) / denom
+                new_b = max(clip_bounds[0], min(clip_bounds[1], b + delta))
+                max_delta = max(max_delta, abs(new_b - b))
+                difficulties[item] = new_b
 
         # Center difficulties around 0.0
         mean_b = sum(difficulties.values()) / len(difficulties)
         for item in all_items:
-            difficulties[item] -= mean_b
+            difficulties[item] = max(clip_bounds[0], min(clip_bounds[1], difficulties[item] - mean_b))
         for sub in subjects:
-            abilities[sub] -= mean_b
+            abilities[sub] = max(clip_bounds[0], min(clip_bounds[1], abilities[sub] - mean_b))
 
         if max_delta < convergence:
             break

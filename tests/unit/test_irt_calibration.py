@@ -1,4 +1,5 @@
 import json
+import math
 import pytest
 from pathlib import Path
 from tools.irt_calibration import (
@@ -79,3 +80,30 @@ def test_main_cli(tmp_path: Path, monkeypatch, capsys):
     assert out_file.is_file()
     data = json.loads(out_file.read_text(encoding="utf-8"))
     assert data["item_count"] == 2
+
+
+def test_rasch_jmle_extreme_response_patterns_firth_regularized():
+    # Extreme response pattern: all pass, all fail, subject all correct, subject all fail
+    matrix = {
+        "perfect_subject": {"all_pass_item": 1, "all_fail_item": 1, "split_item": 1},
+        "zero_subject": {"all_pass_item": 0, "all_fail_item": 0, "split_item": 0},
+        "average_subject": {"all_pass_item": 1, "all_fail_item": 0, "split_item": 1},
+    }
+    # Regularized JMLE must converge without diverging to inf/nan and stay within [-4.0, 4.0]
+    diffs, abilities, fit = rasch_jmle_calibration(matrix, l2_regularization=0.1, clip_bounds=(-4.0, 4.0))
+
+    for item, diff in diffs.items():
+        assert not math.isnan(diff)
+        assert not math.isinf(diff)
+        assert -4.0 <= diff <= 4.0
+
+    for subj, ability in abilities.items():
+        assert not math.isnan(ability)
+        assert not math.isinf(ability)
+        assert -4.0 <= ability <= 4.0
+
+    # all_fail_item should have higher difficulty than all_pass_item
+    assert diffs["all_fail_item"] > diffs["all_pass_item"]
+    # perfect_subject should have higher ability than zero_subject
+    assert abilities["perfect_subject"] > abilities["zero_subject"]
+

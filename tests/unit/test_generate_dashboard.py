@@ -163,3 +163,53 @@ def test_dashboard_corpus_summary(tmp_path):
     assert "Synth Polyglot Corpus Overview" in content
     for lang in ["Java", "Go", "Python", "Rust", "Zig", "C", "Cpp", "Javascript"]:
         assert lang.lower() in content.lower()
+
+
+def test_dashboard_renders_confidence_intervals(tmp_path):
+    out_html = tmp_path / "ci_dashboard.html"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "tools/generate_dashboard.py",
+            "--gold",
+            str(GOLD_PYTHON),
+            "--scanner",
+            f"FlowScanner={FIXTURE_PYTHON_FLOW}",
+            "--output",
+            str(out_html),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=str(REPO_ROOT),
+    )
+    assert result.returncode == 0
+    content = out_html.read_text(encoding="utf-8")
+    assert "95% CI" in content or "CI:" in content or "ci-interval" in content
+    assert "[" in content and "]" in content
+
+
+def test_dashboard_json_contains_uncertainty():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "tools/generate_dashboard.py",
+            "--gold",
+            str(GOLD_PYTHON),
+            "--scanner",
+            f"FlowScanner={FIXTURE_PYTHON_FLOW}",
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=str(REPO_ROOT),
+    )
+    assert result.returncode == 0
+    data = json.loads(result.stdout)
+    scanner_entry = data["scanners"][0]
+    assert "uncertainty" in scanner_entry
+    assert "Precision" in scanner_entry["uncertainty"]
+    assert "Recall" in scanner_entry["uncertainty"]
+    assert "F1_Score" in scanner_entry["uncertainty"]
+    assert "ci_low" in scanner_entry["uncertainty"]["Precision"]
+    assert "ci_high" in scanner_entry["uncertainty"]["Precision"]
+

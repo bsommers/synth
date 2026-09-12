@@ -24,6 +24,7 @@ if str(REPO_ROOT) not in sys.path:
 try:
     from tools.evaluate_scanner import evaluate_scanner, extract_findings_from_sarif
     from tools.recall_by_shape import recall_by_shape
+    from tools.stats import with_uncertainty
 except ImportError:
     # Inline fallback for standard-library standalone execution
     def extract_findings_from_sarif(sarif_path: str) -> list[Any]:
@@ -37,6 +38,7 @@ except ImportError:
 
     evaluate_scanner = None  # type: ignore
     recall_by_shape = None  # type: ignore
+    with_uncertainty = None  # type: ignore
 
 CORE_LANGUAGES = ["c", "cpp", "csharp", "go", "java", "javascript", "php", "python", "rust", "solidity", "typescript", "zig"]
 FRAMEWORK_MIRRORS = ["csharp-aspnet", "go-gin", "java-spring", "javascript-express", "python-flask"]
@@ -58,6 +60,8 @@ class Badge:
     label: str
     message: str
     color: str
+    ci_95: tuple[float, float] | None = None
+    uncertainty: dict[str, Any] | None = None
 
 
 def get_metric_color(percentage: float) -> str:
@@ -137,14 +141,27 @@ def render_svg_badge(label: str, message: str, color: str) -> str:
     return svg
 
 
-def generate_shields_json(label: str, message: str, color: str) -> dict[str, Any]:
+def generate_shields_json(
+    label: str,
+    message: str,
+    color: str,
+    ci_95: tuple[float, float] | None = None,
+    uncertainty: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Constructs Shields.io custom endpoint schema v1 payload."""
-    return {
+    payload: dict[str, Any] = {
         "schemaVersion": 1,
         "label": label,
         "message": message,
         "color": color,
     }
+    if ci_95 is not None:
+        payload["ci_95"] = [round(ci_95[0], 4), round(ci_95[1], 4)]
+        payload["ci_low"] = round(ci_95[0], 4)
+        payload["ci_high"] = round(ci_95[1], 4)
+    if uncertainty is not None:
+        payload["uncertainty"] = uncertainty
+    return payload
 
 
 def compute_depth_resilience(shape_res: dict[str, Any]) -> float:
@@ -306,7 +323,7 @@ def find_scanner_sarif_files(
 def evaluate_scanners(
     corpus_dir: Path,
     scanners_dir: Path,
-) -> list[tuple[str, str, dict[str, float]]]:
+) -> list[tuple[str, str, dict[str, Any]]]:
     """Evaluates all discovered scanner outputs against corpus gold files."""
     if evaluate_scanner is None or recall_by_shape is None:
         return []
@@ -324,6 +341,10 @@ def evaluate_scanners(
         metrics = eval_res["metrics"]
         shape_res = recall_by_shape(str(gold_path), str(sarif_path))
         resilience = compute_depth_resilience(shape_res)
+        uncertainty = with_uncertainty(metrics) if with_uncertainty is not None else {}
+        p_u = uncertainty.get("Precision", {})
+        r_u = uncertainty.get("Recall", {})
+        f1_u = uncertainty.get("F1_Score", {})
 
         results.append((
             scanner,
@@ -333,6 +354,10 @@ def evaluate_scanners(
                 "recall": metrics.get("Recall", 0.0),
                 "f1": metrics.get("F1_Score", 0.0),
                 "resilience": resilience,
+                "precision_ci": (p_u.get("ci_low"), p_u.get("ci_high")) if "ci_low" in p_u else None,
+                "recall_ci": (r_u.get("ci_low"), r_u.get("ci_high")) if "ci_low" in r_u else None,
+                "f1_ci": (f1_u.get("ci_low"), f1_u.get("ci_high")) if "ci_low" in f1_u else None,
+                "uncertainty": uncertainty,
             },
         ))
 
@@ -340,7 +365,8 @@ def evaluate_scanners(
 
 
 def generate_scanner_badges(
-    eval_results: list[tuple[str, str, dict[str, float]]],
+    eval_results: list[tuple[str, str, dict[str, Any]]],
+    include_ci: bool = False,
 ) -> list[Badge]:
     """Generates precision, recall, f1, and resilience badges for each scanner result."""
     badges = []
@@ -349,39 +375,88 @@ def generate_scanner_badges(
         r = metrics["recall"]
         f1 = metrics["f1"]
         res = metrics["resilience"]
+        p_ci = metrics.get("precision_ci")
+        r_ci = metrics.get("recall_ci")
+        f1_ci = metrics.get("f1_ci")
+        u = metrics.get("uncertainty", {})
+
+        p_msg = format_percentage(p)
+        r_msg = format_percentage(r)
+        f1_msg = format_percentage(f1)
+        res_msg = format_percentage(res)
 
         badges.extend([
             Badge(
                 name=f"{scanner}-{lang}-precision",
                 label=f"{scanner} precision",
-                message=format_percentage(p),
+                message=p_msg,
                 color=get_metric_color(p),
+                ci_95=p_ci,
+                uncertainty=u.get("Precision"),
             ),
             Badge(
                 name=f"{scanner}-{lang}-recall",
                 label=f"{scanner} recall",
-                message=format_percentage(r),
+                message=r_msg,
                 color=get_metric_color(r),
+                ci_95=r_ci,
+                uncertainty=u.get("Recall"),
             ),
             Badge(
                 name=f"{scanner}-{lang}-f1",
                 label=f"{scanner} f1",
-                message=format_percentage(f1),
+                message=f1_msg,
                 color=get_metric_color(f1),
+                ci_95=f1_ci,
+                uncertainty=u.get("F1_Score"),
             ),
             Badge(
                 name=f"{scanner}-{lang}-resilience",
                 label=f"{scanner} resilience",
-                message=format_percentage(res),
+                message=res_msg,
                 color=get_metric_color(res),
             ),
         ])
+
+        if include_ci and p_ci and p_ci[0] is not None and p_ci[1] is not None:
+            badges.append(
+                Badge(
+                    name=f"{scanner}-{lang}-precision-ci",
+                    label=f"{scanner} precision (95% CI)",
+                    message=f"{p_msg} [{format_percentage(p_ci[0])}, {format_percentage(p_ci[1])}]",
+                    color=get_metric_color(p),
+                    ci_95=p_ci,
+                    uncertainty=u.get("Precision"),
+                )
+            )
+        if include_ci and r_ci and r_ci[0] is not None and r_ci[1] is not None:
+            badges.append(
+                Badge(
+                    name=f"{scanner}-{lang}-recall-ci",
+                    label=f"{scanner} recall (95% CI)",
+                    message=f"{r_msg} [{format_percentage(r_ci[0])}, {format_percentage(r_ci[1])}]",
+                    color=get_metric_color(r),
+                    ci_95=r_ci,
+                    uncertainty=u.get("Recall"),
+                )
+            )
+        if include_ci and f1_ci and f1_ci[0] is not None and f1_ci[1] is not None:
+            badges.append(
+                Badge(
+                    name=f"{scanner}-{lang}-f1-ci",
+                    label=f"{scanner} f1 (95% CI)",
+                    message=f"{f1_msg} [{format_percentage(f1_ci[0])}, {format_percentage(f1_ci[1])}]",
+                    color=get_metric_color(f1),
+                    ci_95=f1_ci,
+                    uncertainty=u.get("F1_Score"),
+                )
+            )
     return badges
 
 
 def generate_badges_markdown(
     corpus_badges: list[Badge],
-    scanner_results: list[tuple[str, str, dict[str, float]]],
+    scanner_results: list[tuple[str, str, dict[str, Any]]],
 ) -> str:
     """Creates a comprehensive badges.md documentation file with preview tables."""
     lines = [
@@ -406,7 +481,7 @@ def generate_badges_markdown(
             "| Scanner | Target | Precision | Recall | F1 Score | Depth Resilience |",
             "|---|---|---|---|---|---|",
         ])
-        for scanner, lang, _ in scanner_results:
+        for scanner, lang, metrics in scanner_results:
             p_badge = f"![{scanner} precision]({scanner}-{lang}-precision.svg)"
             r_badge = f"![{scanner} recall]({scanner}-{lang}-recall.svg)"
             f1_badge = f"![{scanner} f1]({scanner}-{lang}-f1.svg)"
@@ -445,7 +520,7 @@ def write_badges(
 
         if fmt in ("json", "all"):
             json_path = output_dir / f"{b.name}.json"
-            payload = generate_shields_json(b.label, b.message, b.color)
+            payload = generate_shields_json(b.label, b.message, b.color, ci_95=b.ci_95, uncertainty=b.uncertainty)
             json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
             created.append(json_path)
 
@@ -483,6 +558,11 @@ def main(argv: list[str] | None = None) -> int:
         default="all",
         help="Output format to generate: svg, json, markdown, or all (default: all)",
     )
+    parser.add_argument(
+        "--include-ci",
+        action="store_true",
+        help="Generate dedicated confidence interval badges and formatting",
+    )
 
     args = parser.parse_args(argv)
 
@@ -503,7 +583,7 @@ def main(argv: list[str] | None = None) -> int:
     scanner_badges: list[Badge] = []
     if scanners_dir.is_dir():
         scanner_results = evaluate_scanners(corpus_dir, scanners_dir)
-        scanner_badges = generate_scanner_badges(scanner_results)
+        scanner_badges = generate_scanner_badges(scanner_results, include_ci=args.include_ci)
     else:
         print(f"Notice: Scanners directory '{scanners_dir}' does not exist. Skipping scanner badges.")
 

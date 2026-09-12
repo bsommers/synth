@@ -51,6 +51,7 @@ __all__ = [
     "min_attainable_p_fisher",
     "min_attainable_p_mcnemar",
     "f1_interval_bootstrap",
+    "firth_penalized_mle",
 ]
 
 _ND = NormalDist()
@@ -245,6 +246,23 @@ def min_attainable_p_fisher(n1: int, n2: int) -> float:
     such comparison can ever be declared significant at alpha = 0.05.
     """
     return fisher_exact(n1, 0, 0, n2)
+
+
+def firth_penalized_mle(k: int, n: int, penalty: float = 0.5) -> float:
+    """Computes Firth-penalized log-odds estimate for binomial proportions.
+
+    Firth's penalization (equivalent to Jeffreys prior Beta(1/2, 1/2) for binomial)
+    adds a half-observation pseudo-count: (k + penalty) / (n + 2*penalty), preventing divergence
+    at boundary counts k=0 or k=n.
+
+    Returns logit(p_adj) = log(p_adj / (1.0 - p_adj)).
+    """
+    if n <= 0:
+        raise ValueError("n must be positive")
+    if not 0 <= k <= n:
+        raise ValueError("need 0 <= k <= n")
+    p_adj = (k + penalty) / (n + 2.0 * penalty)
+    return math.log(p_adj / (1.0 - p_adj))
 
 
 def f1_interval_bootstrap(tp, fp, fn, alpha=0.05, iters=20000, seed=0):

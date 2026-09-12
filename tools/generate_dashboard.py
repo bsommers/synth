@@ -25,6 +25,7 @@ from tools.evaluate_scanner import evaluate_scanner, extract_findings_from_sarif
 from tools.evaluate_sanitizers import evaluate_sanitizers  # noqa: E402
 from tools.recall_by_shape import recall_by_shape, shape_of_uri  # noqa: E402
 from tools.score_codeflows import score_codeflows  # noqa: E402
+from tools.stats import with_uncertainty  # noqa: E402
 from tools.technique_mapping import load_technique_mapping  # noqa: E402
 
 ALL_LANGUAGES = ["java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp", "typescript", "php", "solidity"]
@@ -81,11 +82,13 @@ def collect_scanner_data(
     flow_fidelity = round(flow_matched / eligible, 4) if eligible > 0 else None
 
     sanitizer_res = evaluate_sanitizers(scanner_path)
+    uncertainty_res = with_uncertainty(metrics)
 
     return {
         "name": scanner_name,
         "sarif_path": scanner_path,
         "metrics": metrics,
+        "uncertainty": uncertainty_res,
         "shapes": shape_res["by_shape"],
         "overall_shape": shape_res["overall"],
         "by_class_shape": shape_res.get("by_class", {}),
@@ -419,22 +422,42 @@ tr:hover td {{ background: rgba(255, 255, 255, 0.02); }}
 """)
         for s in scanners:
             m = s["metrics"]
+            u = s.get("uncertainty") or with_uncertainty(m)
             p_pct = round(m["Precision"] * 100, 1)
             r_pct = round(m["Recall"] * 100, 1)
             f1_pct = round(m["F1_Score"] * 100, 1)
+
+            p_u = u.get("Precision", {})
+            r_u = u.get("Recall", {})
+            f1_u = u.get("F1_Score", {})
+
+            p_lo = p_u.get("ci_low")
+            p_hi = p_u.get("ci_high")
+            r_lo = r_u.get("ci_low")
+            r_hi = r_u.get("ci_high")
+            f1_lo = f1_u.get("ci_low")
+            f1_hi = f1_u.get("ci_high")
+
+            p_ci_str = f"[{round(p_lo * 100, 1):.1f}%, {round(p_hi * 100, 1):.1f}%]" if p_lo is not None and p_hi is not None else ""
+            r_ci_str = f"[{round(r_lo * 100, 1):.1f}%, {round(r_hi * 100, 1):.1f}%]" if r_lo is not None and r_hi is not None else ""
+            f1_ci_str = f"[{round(f1_lo * 100, 1):.1f}%, {round(f1_hi * 100, 1):.1f}%]" if f1_lo is not None and f1_hi is not None else ""
+
             html_parts.append(f"""
       <tr>
         <td><strong>{html.escape(s['name'])}</strong></td>
         <td>
           <div><strong>{m['Precision']:.4f}</strong> ({p_pct}%)</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">95% CI: {p_ci_str}</div>
           <div class="progress-bar-container"><div class="progress-bar-fill" style="width: {p_pct}%; background: var(--accent-primary);"></div></div>
         </td>
         <td>
           <div><strong>{m['Recall']:.4f}</strong> ({r_pct}%)</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">95% CI: {r_ci_str}</div>
           <div class="progress-bar-container"><div class="progress-bar-fill" style="width: {r_pct}%; background: var(--accent-secondary);"></div></div>
         </td>
         <td>
           <div><strong>{m['F1_Score']:.4f}</strong> ({f1_pct}%)</div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">95% CI: {f1_ci_str}</div>
           <div class="progress-bar-container"><div class="progress-bar-fill" style="width: {f1_pct}%; background: var(--success);"></div></div>
         </td>
         <td><span class="badge badge-success">{m['True_Positives']}</span></td>

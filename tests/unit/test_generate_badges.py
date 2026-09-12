@@ -26,6 +26,7 @@ try:
         generate_shields_json,
         compute_depth_resilience,
         compute_corpus_stats,
+        generate_scanner_badges,
         Badge,
         CORE_LANGUAGES,
         main,
@@ -308,3 +309,51 @@ def test_cli_missing_scanners_dir_graceful(tmp_path):
     )
     assert result.returncode == 0
     assert (out_dir / "corpus-languages.svg").exists()
+
+
+def test_shields_json_with_uncertainty():
+    """Verify Shields.io JSON endpoint payload supports confidence interval metadata."""
+    payload = generate_shields_json(
+        "precision",
+        "80.0%",
+        COLOR_BRIGHTGREEN,
+        ci_95=(0.65, 0.90),
+        uncertainty={"ci_low": 0.65, "ci_high": 0.90, "method": "wilson"},
+    )
+    assert payload["label"] == "precision"
+    assert payload["message"] == "80.0%"
+    assert "ci_95" in payload
+    assert payload["ci_95"] == [0.65, 0.90]
+    assert "uncertainty" in payload
+    assert payload["uncertainty"]["ci_low"] == 0.65
+
+
+def test_scanner_badges_with_confidence_intervals():
+    """Verify scanner badges can include confidence bounds and uncertainty metadata."""
+    eval_results = [
+        (
+            "test_scanner",
+            "python",
+            {
+                "precision": 0.80,
+                "recall": 0.60,
+                "f1": 0.6857,
+                "resilience": 0.75,
+                "precision_ci": (0.65, 0.90),
+                "recall_ci": (0.45, 0.73),
+                "f1_ci": (0.55, 0.80),
+                "uncertainty": {
+                    "level": 0.95,
+                    "Precision": {"ci_low": 0.65, "ci_high": 0.90},
+                    "Recall": {"ci_low": 0.45, "ci_high": 0.73},
+                    "F1_Score": {"ci_low": 0.55, "ci_high": 0.80},
+                },
+            },
+        )
+    ]
+    badges = generate_scanner_badges(eval_results, include_ci=True)
+    # Check that CI badges or messages with CI are present
+    names = [b.name for b in badges]
+    assert "test_scanner-python-precision" in names
+    assert any("test_scanner-python-precision-ci" == b.name or "[" in b.message for b in badges)
+

@@ -23,6 +23,7 @@ from tools.stats import (
     with_uncertainty,
     youden_j,
     z_for,
+    firth_penalized_mle,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -189,4 +190,20 @@ def test_cli_stats_effective_n_and_power():
     proc2 = subprocess.run(cmd2, capture_output=True, text=True, cwd=str(REPO_ROOT))
     assert proc2.returncode == 0
     assert json.loads(proc2.stdout)["power"] > 0.80
+
+
+def test_firth_penalized_mle():
+    # 0 successes out of 10 trials - unpenalized log-odds diverges to -inf
+    # Firth / L2 penalized MLE produces bounded estimate
+    estimate = firth_penalized_mle(k=0, n=10, penalty=0.5)
+    assert not math.isinf(estimate)
+    assert not math.isnan(estimate)
+    assert -5.0 <= estimate <= 0.0
+
+    # 10 successes out of 10 trials
+    estimate_all = firth_penalized_mle(k=10, n=10, penalty=0.5)
+    assert not math.isinf(estimate_all)
+    assert not math.isnan(estimate_all)
+    assert 0.0 <= estimate_all <= 5.0
+
 
