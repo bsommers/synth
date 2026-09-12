@@ -20,7 +20,9 @@ if __package__ in (None, ""):
 
 from tools.evaluate_scanner import extract_findings_from_sarif, normalize_uri  # noqa: E402
 
-MARKER_LINE_RE = re.compile(r"^\s*(?://|#)\s*(?:GOLD|SOURCE|GOLD_SOURCE):\s*CWE-\d{3}.*$")
+MARKER_LINE_RE = re.compile(
+    r"^\s*(?://|#|/\*)\s*(?:GOLD|SOURCE|GOLD_SOURCE):\s*CWE-\d{3,5}.*?(?:\*/)?$"
+)
 
 
 def strip_markers_from_source(source_text: str) -> str:
@@ -42,11 +44,15 @@ def export_blinded_corpus(
     languages: Optional[List[str]] = None,
     mode: str = "anonymize",
     seed: int = 42,
+    metadata_dir: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Exports a blinded corpus workspace without markers or disclosing filenames."""
     corpus_path = Path(corpus_root).resolve()
     out_path = Path(output_dir).resolve()
     out_path.mkdir(parents=True, exist_ok=True)
+    meta_path = Path(metadata_dir).resolve() if metadata_dir else out_path
+    meta_path.mkdir(parents=True, exist_ok=True)
+
 
     if languages:
         lang_dirs = [corpus_path / l for l in languages if (corpus_path / l).is_dir()]
@@ -132,7 +138,7 @@ def export_blinded_corpus(
         ],
     }
 
-    sarif_out_path = out_path / "gold.blinded.sarif.json"
+    sarif_out_path = meta_path / "gold.blinded.sarif.json"
     sarif_out_path.write_text(json.dumps(blinded_sarif, indent=2), encoding="utf-8")
 
     manifest_data = {
@@ -145,11 +151,12 @@ def export_blinded_corpus(
         "entries": manifest_entries,
     }
 
-    manifest_out_path = out_path / "manifest.json"
+    manifest_out_path = meta_path / "manifest.json"
     manifest_out_path.write_text(json.dumps(manifest_data, indent=2), encoding="utf-8")
 
     return {
         "output_dir": str(out_path),
+        "metadata_dir": str(meta_path),
         "files_exported": len(manifest_entries),
         "gold_findings": len(blinded_gold_results),
         "manifest": str(manifest_out_path),
@@ -161,6 +168,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Export blinded Synth corpus for LLM evaluation")
     parser.add_argument("--corpus-dir", default=str(Path(__file__).resolve().parent.parent / "corpus"), help="Path to corpus directory")
     parser.add_argument("--output-dir", required=True, help="Destination directory for blinded workspace")
+    parser.add_argument("--metadata-dir", default=None, help="Destination directory for metadata and gold SARIF (default: same as output-dir)")
     parser.add_argument("--language", nargs="+", default=None, help="Optional language filter (e.g. python go java)")
     parser.add_argument("--mode", choices=["anonymize", "strip_only"], default="anonymize", help="Export mode (default: anonymize)")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for path anonymization (default: 42)")
@@ -173,6 +181,7 @@ def main() -> int:
             languages=args.language,
             mode=args.mode,
             seed=args.seed,
+            metadata_dir=args.metadata_dir,
         )
         print(json.dumps(res, indent=2))
         return 0

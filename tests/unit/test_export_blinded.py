@@ -83,3 +83,59 @@ def test_export_blinded_corpus_creates_workspace_and_manifest(tmp_path):
     blinded_sarif_data = json.loads(blinded_sarif_path.read_text())
     assert len(blinded_sarif_data["runs"][0]["results"]) == 1
     assert blinded_sarif_data["runs"][0]["results"][0]["ruleId"] == "CWE-089"
+
+
+def test_metadata_written_to_separate_dir(tmp_path):
+    corpus_dir = tmp_path / "corpus"
+    py_dir = corpus_dir / "python" / "cwe-089-sql-injection"
+    py_dir.mkdir(parents=True, exist_ok=True)
+    (py_dir / "vuln_variant_1.py").write_text("def get_user(val):\n    # GOLD: CWE-089\n    pass\n")
+
+    out_dir = tmp_path / "blinded_out"
+    meta_dir = tmp_path / "metadata_out"
+
+    res = export_blinded_corpus(
+        corpus_root=str(corpus_dir),
+        output_dir=str(out_dir),
+        metadata_dir=str(meta_dir),
+        languages=["python"],
+        mode="strip_only",
+    )
+
+    manifest_path = Path(res["manifest"])
+    blinded_sarif_path = Path(res["blinded_sarif"])
+
+    assert manifest_path.parent == meta_dir
+    assert blinded_sarif_path.parent == meta_dir
+    assert (meta_dir / "manifest.json").is_file()
+    assert (meta_dir / "gold.blinded.sarif.json").is_file()
+    assert not (out_dir / "manifest.json").exists()
+    assert not (out_dir / "gold.blinded.sarif.json").exists()
+
+
+def test_block_comment_marker_stripped():
+    source = (
+        "/* GOLD: CWE-089 */\n"
+        "int query_user(const char *input) {\n"
+        "    return 0;\n"
+        "}\n"
+    )
+    stripped = strip_markers_from_source(source)
+    assert "/* GOLD: CWE-089 */" not in stripped
+    assert stripped.startswith("\n")
+    assert "int query_user" in stripped
+    assert len(source.splitlines()) == len(stripped.splitlines())
+
+
+def test_four_digit_cwe_marker_stripped():
+    source = (
+        "def export_csv(rows):\n"
+        "    # GOLD: CWE-1236\n"
+        "    return rows\n"
+    )
+    stripped = strip_markers_from_source(source)
+    assert "# GOLD: CWE-1236" not in stripped
+    assert "\n\n" in stripped
+    assert "def export_csv" in stripped
+    assert len(source.splitlines()) == len(stripped.splitlines())
+
