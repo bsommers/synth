@@ -23,6 +23,14 @@ def normalize_cwe(raw_rule: str) -> str:
     return raw_rule.strip() or "CWE-UNKNOWN"
 
 
+def parse_line_number(raw_line: Any, default: int = 1) -> int:
+    """Safely parses line number or address offset using base-0 auto-detection."""
+    try:
+        return int(str(raw_line), 0)
+    except (ValueError, TypeError):
+        return default
+
+
 def adapt_ghidra_findings(data: Any) -> List[Dict[str, Any]]:
     """Converts Ghidra decompiler script JSON alerts to SARIF results."""
     results = []
@@ -30,7 +38,8 @@ def adapt_ghidra_findings(data: Any) -> List[Dict[str, Any]]:
     for item in items:
         rule_id = normalize_cwe(item.get("cwe", item.get("rule_id", item.get("vuln_type", "CWE-121"))))
         uri = item.get("file", item.get("source_file", item.get("function_name", "binary.s")))
-        line = int(item.get("line", item.get("line_number", item.get("address_offset", 1))))
+        raw_line = item.get("line") if item.get("line") is not None else item.get("line_number", item.get("address_offset", 1))
+        line = parse_line_number(raw_line)
         msg = item.get("message", item.get("description", f"Ghidra alert for {rule_id}"))
         results.append({
             "ruleId": rule_id,
@@ -54,7 +63,8 @@ def adapt_angr_findings(data: Any) -> List[Dict[str, Any]]:
     for item in items:
         rule_id = normalize_cwe(item.get("bug_type", item.get("cwe_id", "CWE-119")))
         uri = item.get("source", item.get("binary", "target.s"))
-        line = int(item.get("source_line", item.get("line", 1)))
+        raw_line = item.get("source_line") if item.get("source_line") is not None else item.get("line", item.get("address_offset", 1))
+        line = parse_line_number(raw_line)
         msg = item.get("details", item.get("error", f"angr unconstrained symbolic state leading to {rule_id}"))
         results.append({
             "ruleId": rule_id,
@@ -78,7 +88,8 @@ def adapt_binja_findings(data: Any) -> List[Dict[str, Any]]:
     for item in items:
         rule_id = normalize_cwe(item.get("name", item.get("tag", "CWE-787")))
         uri = item.get("file_path", item.get("module", "decompiled.s"))
-        line = int(item.get("hlil_line", item.get("line", 1)))
+        raw_line = item.get("hlil_line") if item.get("hlil_line") is not None else item.get("line", item.get("address_offset", 1))
+        line = parse_line_number(raw_line)
         msg = item.get("comment", item.get("data", f"Binary Ninja high-level IL alert {rule_id}"))
         results.append({
             "ruleId": rule_id,

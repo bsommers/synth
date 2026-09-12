@@ -76,3 +76,67 @@ def test_adapt_cli_execution(tmp_path):
     assert out_file.exists()
     doc = json.loads(out_file.read_text())
     assert doc["runs"][0]["results"][0]["ruleId"] == "CWE-190"
+
+
+def test_adapt_binja_json():
+    binja_input = json.dumps({
+        "tags": [
+            {
+                "file_path": "lib.s",
+                "hlil_line": 25,
+                "name": "CWE-787",
+                "comment": "Out of bounds write",
+            }
+        ]
+    })
+    sarif = convert_binary_output_to_sarif(binja_input, tool_type="binja")
+    results = sarif["runs"][0]["results"]
+    assert len(results) == 1
+    assert results[0]["ruleId"] == "CWE-787"
+    assert results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == "lib.s"
+    assert results[0]["locations"][0]["physicalLocation"]["region"]["startLine"] == 25
+
+
+@pytest.mark.parametrize("tool_type", ["ghidra", "angr", "binja"])
+def test_adapt_hex_address_offsets(tool_type):
+    cases = [
+        ("0x4010a0", 0x4010A0),
+        ("0X00401122", 0x401122),
+        ("0x0", 1),
+    ]
+    for hex_val, expected_line in cases:
+        payload = json.dumps([{
+            "file": "target.s",
+            "source": "target.s",
+            "file_path": "target.s",
+            "address_offset": hex_val,
+            "line": hex_val,
+            "source_line": hex_val,
+            "hlil_line": hex_val,
+            "cwe": "CWE-121",
+        }])
+        sarif = convert_binary_output_to_sarif(payload, tool_type=tool_type)
+        results = sarif["runs"][0]["results"]
+        assert len(results) == 1
+        assert results[0]["locations"][0]["physicalLocation"]["region"]["startLine"] == expected_line
+
+
+@pytest.mark.parametrize("tool_type", ["ghidra", "angr", "binja"])
+def test_adapt_invalid_line_offsets(tool_type):
+    invalid_cases = ["invalid", "", "0xZZZ", None, "not_a_hex"]
+    for inv in invalid_cases:
+        payload = json.dumps([{
+            "file": "target.s",
+            "source": "target.s",
+            "file_path": "target.s",
+            "address_offset": inv,
+            "line": inv,
+            "source_line": inv,
+            "hlil_line": inv,
+            "cwe": "CWE-121",
+        }])
+        sarif = convert_binary_output_to_sarif(payload, tool_type=tool_type)
+        results = sarif["runs"][0]["results"]
+        assert len(results) == 1
+        assert results[0]["locations"][0]["physicalLocation"]["region"]["startLine"] == 1
+
