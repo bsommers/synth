@@ -48,6 +48,8 @@ EXPECTED_SHA256 = {
     "async-javascript": "c6351bdc0f0fbe1169ad4a16a3448a88fae1bd2e9017c4bb4b834ad271f30d44",
     "async-go": "e3e29957ab422d5988e86f815d08b3c3a37a6f84401eb3aa607cbb9d8b3542c1",
     "async-csharp": "c788735e19a968713b18e450d13a6ce2fc0121f682d0da6e73bdc3a44b7eaecb",
+    # Task 13: iac-supply-chain gold suite (6 findings).
+    "iac-supply-chain": "8fc2a95be6adfd8de11811d6990a32b75a1c3bf542caf1c751d5562d92e2a184",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

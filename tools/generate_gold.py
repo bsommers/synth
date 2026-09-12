@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 from typing import Optional, Set
 
-MARKER_RE = re.compile(r"GOLD: (CWE-\d{3})\b")
-SOURCE_MARKER_RE = re.compile(r"SOURCE: (CWE-\d{3})\b")
+# In-source markers can appear in line comments (#, //, /*) or JSON string property values (e.g. "_gold_comment": "GOLD: CWE-NNN").
+MARKER_RE = re.compile(r'(?:GOLD:\s*|"[^"]*GOLD:\s*)(CWE-\d{3})\b')
+SOURCE_MARKER_RE = re.compile(r'(?:SOURCE:\s*|"[^"]*SOURCE:\s*)(CWE-\d{3})\b')
 VULN_FILE_RE = re.compile(r"^vuln_variant_(\d+)\.\w+$")
 NEG_FILE_RE = re.compile(r"^negative_(\d+)\.\w+$")
 CLASS_DIR_RE = re.compile(r"^cwe-(\d{3})-")

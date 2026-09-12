@@ -94,7 +94,7 @@
                   "uri": "corpus/iac-supply-chain/cwe-829-untrusted-dependencies/vuln_variant_1.json"
                 },
                 "region": {
-                  "startLine": 8
+                  "startLine": 7
                 }
               }
             }
