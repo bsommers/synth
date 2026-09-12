@@ -1,8 +1,13 @@
+import os
+import uuid
+
 ALLOWED_EXTENSIONS = (".png", ".jpg", ".jpeg", ".pdf")
 
 
 def save_upload(upload_dir, filename, content):
-    if not filename.lower().endswith(ALLOWED_EXTENSIONS):
+    ext = os.path.splitext(filename.lower())[1]
+    if ext not in ALLOWED_EXTENSIONS:
         raise ValueError("file type not allowed")
-    with open(upload_dir + "/" + filename, "wb") as f:
+    safe_name = str(uuid.uuid4()) + ext
+    with open(os.path.join(upload_dir, safe_name), "wb") as f:
         f.write(content)

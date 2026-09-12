@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { v4 as uuidv4 } from "uuid";
+import * as crypto from "crypto";
 
 export function saveUploadSafe(originalName: string, content: Buffer): void {
     const ext = path.extname(originalName).toLowerCase();
@@ -8,6 +8,6 @@ export function saveUploadSafe(originalName: string, content: Buffer): void {
     if (!allowed.includes(ext)) {
         throw new Error("Disallowed file extension");
     }
-    const safeName = uuidv4() + ext;
+    const safeName = crypto.randomUUID() + ext;
     fs.writeFileSync(path.join("/var/www/uploads", safeName), content);
 }

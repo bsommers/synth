@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const char *const ALLOWED_EXTENSIONS[] = { ".png", ".jpg", ".jpeg", ".gif" };
@@ -18,11 +19,14 @@ static int extension_allowed(const char *filename) {
 }
 
 int save_upload(const char *upload_dir, const char *filename, const char *data, size_t len) {
-    if (!extension_allowed(filename)) {
+    const char *dot = strrchr(filename, '.');
+    if (dot == NULL || !extension_allowed(filename)) {
         return -1;
     }
     char path[512];
-    snprintf(path, sizeof path, "%s/%s", upload_dir, filename);
+    unsigned int r1 = (unsigned int)rand();
+    unsigned int r2 = (unsigned int)rand();
+    snprintf(path, sizeof path, "%s/%08x%08x%s", upload_dir, r1, r2, dot);
     FILE *f = fopen(path, "wb");
     if (f == NULL) {
         return -1;
