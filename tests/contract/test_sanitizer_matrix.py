@@ -4,6 +4,7 @@ Validates that all sanitizer defense samples contain genuine sink operations,
 carry zero gold-standard findings (100% negative ground truth), and properly
 penalize naive sink-matching scanners while rewarding sanitizer-aware taint engines.
 """
+import json
 from pathlib import Path
 import pytest
 
@@ -77,3 +78,48 @@ def test_sanitizer_aware_scanner_rewarded():
     for cat, data in res["by_category"].items():
         assert data["false_positives"] == 0
         assert data["resistance"] == 1.0
+
+
+def test_relative_scanner_uris_penalized(tmp_path):
+    """Acceptance Scenario 5: Scanners emitting suite-relative or corpus-relative URIs are penalized (#54)."""
+    sarif_data = {
+        "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {"driver": {"name": "relative-scanner", "version": "1.0.0"}},
+                "results": [
+                    {
+                        "ruleId": "SINK-001",
+                        "message": {"text": "Finding on suite-relative path"},
+                        "locations": [
+                            {
+                                "physicalLocation": {
+                                    "artifactLocation": {"uri": "python/allowlist_lookup.py"},
+                                    "region": {"startLine": 1},
+                                }
+                            }
+                        ],
+                    },
+                    {
+                        "ruleId": "SINK-001",
+                        "message": {"text": "Finding on corpus-relative path"},
+                        "locations": [
+                            {
+                                "physicalLocation": {
+                                    "artifactLocation": {"uri": "sanitizers/go/allowlist_lookup.go"},
+                                    "region": {"startLine": 1},
+                                }
+                            }
+                        ],
+                    },
+                ],
+            }
+        ],
+    }
+    sarif_file = tmp_path / "relative_scanner.sarif.json"
+    sarif_file.write_text(json.dumps(sarif_data), encoding="utf-8")
+    res = evaluate_sanitizers(str(sarif_file), language="all")
+    assert res["false_positives"] == 2
+    assert res["flagged_samples"] == 2
+

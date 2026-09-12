@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import sys
 from typing import Any
+import urllib.parse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -27,6 +28,66 @@ CATEGORIES = [
     "crypto_verification",
 ]
 LANGUAGES = ["python", "javascript", "java", "go"]
+
+
+def normalize_candidate_path(uri: str) -> str:
+    """Normalize URI or file path for consistent matching across scanner output formats."""
+    if not uri:
+        return ""
+    uri_clean = urllib.parse.unquote(uri)
+    uri_clean = uri_clean.replace("\\", "/").strip()
+    if uri_clean.startswith("file://"):
+        uri_clean = uri_clean[7:]
+        if len(uri_clean) >= 3 and uri_clean[0] == "/" and uri_clean[2] == ":":
+            uri_clean = uri_clean[1:]
+    while uri_clean.startswith("./"):
+        uri_clean = uri_clean[2:]
+    return uri_clean.lstrip("/")
+
+
+def matches_sanitizer_path(candidate_uri: str, sample_path: Path) -> bool:
+    """Checks whether a scanner finding URI matches a sanitizer sample path.
+
+    Supports paths relative to repo root (corpus/sanitizers/python/foo.py),
+    relative to corpus root (sanitizers/python/foo.py),
+    relative to sanitizer root (python/foo.py),
+    single filenames (foo.py),
+    and absolute paths.
+    """
+    clean_uri = normalize_candidate_path(candidate_uri)
+    if not clean_uri:
+        return False
+
+    rel_repo = normalize_candidate_path(str(sample_path.relative_to(REPO_ROOT)))
+    rel_corpus = normalize_candidate_path(str(sample_path.relative_to(REPO_ROOT / "corpus")))
+    rel_sanitizers = normalize_candidate_path(str(sample_path.relative_to(SANITIZER_BASE)))
+    abs_norm = normalize_candidate_path(str(sample_path.resolve()))
+    filename = sample_path.name
+
+    candidate_forms = {abs_norm, rel_repo, rel_corpus, rel_sanitizers, filename}
+    if clean_uri in candidate_forms:
+        return True
+
+    # Case-insensitive match (for Java and case-insensitive scanners)
+    clean_uri_lower = clean_uri.lower()
+    candidate_forms_lower = {c.lower() for c in candidate_forms}
+    if clean_uri_lower in candidate_forms_lower:
+        return True
+
+    # Suffix check for paths prefixed by external workspace/runner roots
+    if (
+        clean_uri.endswith("/" + rel_repo)
+        or clean_uri.endswith("/" + rel_corpus)
+        or clean_uri_lower.endswith("/" + rel_repo.lower())
+        or clean_uri_lower.endswith("/" + rel_corpus.lower())
+    ):
+        return True
+
+    # Suffix check for finding URIs anchored inside the repo structure (e.g. at directory boundary)
+    if rel_repo.endswith("/" + clean_uri) or rel_repo.lower().endswith("/" + clean_uri_lower):
+        return True
+
+    return False
 
 
 def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, Any]:
@@ -63,12 +124,10 @@ def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, A
 
     # Match scanner findings against sanitizer sample paths
     for sf in scanner_findings:
-        uri_norm = sf.uri.replace("\\", "/")
+        matched = False
         for cat, sample_paths in samples_by_category.items():
             for sp in sample_paths:
-                rel_sp = str(sp.relative_to(REPO_ROOT)).replace("\\", "/")
-                # Check for path match anchored to corpus/sanitizers/
-                if rel_sp in uri_norm or uri_norm.endswith(rel_sp):
+                if matches_sanitizer_path(sf.uri, sp):
                     category_fps[cat] += 1
                     flagged_samples.add(sp)
                     category_flagged[cat].add(sp)
@@ -78,7 +137,10 @@ def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, A
                         "line": sf.start_line,
                         "category": cat,
                     })
+                    matched = True
                     break
+            if matched:
+                break
 
     total_fps = len(fp_findings)
     total_flagged_samples = len(flagged_samples)
