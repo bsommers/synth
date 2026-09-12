@@ -35,6 +35,7 @@ a.out
 # Not a dependency of this project — the harness itself is stdlib-only.
 .scanners/
 .flowscope/
+/rules
 
 # Universal
 .DS_Store

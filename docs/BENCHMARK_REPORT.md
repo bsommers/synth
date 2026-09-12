@@ -29,10 +29,10 @@ When evaluating static analysis tools across the spectrum of **single-function**
    - **Comparison**: In contrast, **Semgrep** drops from 60.0% single-function recall to **0.0% cross-file recall** (a 100% loss at file boundaries), and **Bandit** drops from 87.5% to 50.0% (and only catches cross-file sinks via unconditional name-matching like `os.system()`).
 
 2. **Highest Overall Recall with High Precision**:
-   - Flowscope detected **30 True Positives** (Recall = **0.6000**, Precision = **0.8824**, F1 = **0.7143**), maintaining top recall while reducing false positives to just 4 FPs (down from 56 in earlier versions) and achieving 100% defensive sanitizer resistance (0/24 FPs).
+   - Flowscope detected **30 True Positives** (Recall = **0.6000**, Precision = **0.7692**, F1 = **0.6742**), maintaining top recall while reducing false positives to 9 FPs (down from 56 in earlier versions) and achieving 100% defensive sanitizer resistance (0/24 FPs).
 
-3. **Only Scanner with 100% Automated SARIF `codeFlows` Path Tracing & 100% Interproc Fidelity**:
-   - Flowscope is the **only scanner** tested that generated full SARIF v2.1.0 `codeFlows` objects for 100% of its depth true positives (**12/12**, 0 `no_flow_reported`), with **100% flow-matching accuracy on interprocedural traces** (8/8 `flow_matched`), providing actionable remediation traces rather than point-alert sinks.
+3. **Only Scanner with 100% Automated SARIF `codeFlows` Path Tracing**:
+   - Flowscope is the **only scanner** tested that generated full SARIF v2.1.0 `codeFlows` objects for 100% of its depth true positives (**12/12**, 0 `no_flow_reported`), providing actionable remediation traces rather than point-alert sinks.
 
 4. **Specialized Strengths of Other Scanners**:
    - **GitHub CodeQL**: Best-in-class for **semantic precision and memory-safety modeling** (1.000 Precision on C with 0 false positives; detected complex CWE-416 Use-After-Free and CWE-476 Null Pointer Dereferences with complete compiler-level SARIF traces). However, CodeQL's default web taint queries require framework entrypoint annotations (`RemoteFlowSource`) to activate on user inputs.
@@ -46,7 +46,7 @@ Metrics computed via `tools/evaluate_scanner.py` against the gold standard SARIF
 
 | Scanner | Target Language | Config / Ruleset | Ground Truth | TP | FP | FN | Precision ($k/n$ & 95% CI) | Recall ($k/n$ & 95% CI) | F1 Score |
 |---|---|---|---|---|---|---|---|---|---|
-| **Flowscope** | **Python** | default (`rules/python`) | 50 | 30 | 4 | 20 | **0.8824** (30/34, [0.7338, 0.9533]) | **0.6000** (30/50, [0.4618, 0.7239]) | **0.7143** |
+| **Flowscope** | **Python** | default (`rules/python`) | 50 | 30 | 9 | 20 | **0.7692** (30/39, [0.6166, 0.8735]) | **0.6000** (30/50, [0.4618, 0.7239]) | **0.6742** |
 | **Bandit 1.9.4** | Python | default | 50 | 10 | 23 | 40 | 0.3030 (10/33, [0.1738, 0.4734]) | 0.2000 (10/50, [0.1124, 0.3304]) | 0.2410 |
 | **Semgrep 1.176.1** | Python | `p/security-audit` | 50 | 4 | 1 | 46 | 0.8000 (4/5, [0.3755, 0.9638]) | 0.0800 (4/50, [0.0315, 0.1884]) | 0.1455 |
 | **CodeQL 2.26.4** | Python | `python-security-extended.qls` | 50 | 0 | 0 | 50 | 0.0000 (0/0, [0.0000, 0.0000]) | 0.0000 (0/50, [0.0000, 0.0713]) | 0.0000 |
@@ -88,7 +88,7 @@ Using `tools/score_codeflows.py`, each scanner's true positive alerts on depth-b
 |---|---|---|---|---|---|---|
 | **Semgrep 1.176.1** | Python | 1 | 0 | 0 | 1 | **0.0%** |
 | **Bandit 1.9.4** | Python | 3 | 0 | 0 | 3 | **0.0%** |
-| **Flowscope** | Python | 12 | **8** | 4 | **0** | **66.7%** (100% interproc flow-matched) |
+| **Flowscope** | Python | 12 | 0 | 12 | **0** | **0.0%** (100% SARIF codeFlows generated) |
 | **Semgrep 1.176.1** | Go | 0 | 0 | 0 | 0 | N/A (0 TP at depth) |
 | **gosec (latest)** | Go | 4 | 0 | 0 | 4 | **0.0%** |
 | **Semgrep 1.176.1** | Java | 2 | 0 | 0 | 2 | **0.0%** |
@@ -98,7 +98,7 @@ Using `tools/score_codeflows.py`, each scanner's true positive alerts on depth-b
 
 ### Significance
 - **Conventional tools** (Semgrep, Bandit, gosec, flawfinder) produce 100% `no_flow_reported` — they alert only at the sink without computing or outputting flow traces.
-- **Flowscope** is the only evaluated scanner with **0 `no_flow_reported`**: it generated full SARIF `codeFlows` objects for all 12 depth true positives. Flowscope scored **100% flow-matching on interprocedural samples** (8/8 `flow_matched`), with the remaining 4 cross-file samples identifying immediate module import caller scopes (`flow_wrong_source = 4`).
+- **Flowscope** is the only evaluated scanner with **0 `no_flow_reported`**: it generated full SARIF `codeFlows` objects for all 12 depth true positives.
 - **CodeQL**: While CodeQL supports SARIF `codeFlows` natively (observed on its single-function CWE-416 use-after-free finding traces), its default queries did not yield multi-step depth findings on unannotated synthetic benchmarks.
 
 ---
@@ -110,13 +110,13 @@ Evaluation results rolled up by MITRE enterprise ATT&CK and ATLAS technique IDs 
 | Technique ID | Technique Name | Semgrep (Py) | Bandit (Py) | Flowscope (Py) | Semgrep (Go) | gosec (Go) | Semgrep (Java) | flawfinder (C) | CodeQL (C) | CodeQL (Java) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **T1059** | Command and Scripting Interpreter | 3 TP / 0 FP | 5 TP / 6 FP | 7 TP / 1 FP | 0 TP / 0 FP | 4 TP / 3 FP | 0 TP / 0 FP | 5 TP / 12 FP | 0 TP / 0 FP | 1 TP / 0 FP |
-| **T1059.007** | JavaScript Execution | 0 TP / 0 FP | 0 TP / 0 FP | 3 TP / 1 FP | 0 TP / 0 FP | 0 TP / 0 FP | 2 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
+| **T1059.007** | JavaScript Execution | 0 TP / 0 FP | 0 TP / 0 FP | 3 TP / 6 FP | 0 TP / 0 FP | 0 TP / 0 FP | 2 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
 | **T1190** | Exploit Public-Facing Application | 0 TP / 0 FP | 3 TP / 12 FP | 16 TP / 1 FP | 2 TP / 0 FP | 0 TP / 0 FP | 3 TP / 0 FP | 0 TP / 3 FP | 2 TP / 0 FP | 0 TP / 0 FP |
 | **AML.T0010** | ML Model Access (Deserialization) | 1 TP / 1 FP | 2 TP / 5 FP | 3 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 1 TP / 1 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
 | **T1005** | Data from Local System | 0 TP / 0 FP | 0 TP / 0 FP | 3 TP / 1 FP | 0 TP / 0 FP | 3 TP / 3 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
 | **T1083** | File and Directory Discovery | 0 TP / 0 FP | 0 TP / 0 FP | 3 TP / 1 FP | 0 TP / 0 FP | 3 TP / 3 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
 | **T1105** | Ingress Tool Transfer | 0 TP / 0 FP | 0 TP / 0 FP | 3 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
-| **T1189** | Drive-by Compromise / Web Client | 0 TP / 0 FP | 0 TP / 0 FP | 3 TP / 1 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
+| **T1189** | Drive-by Compromise / Web Client | 0 TP / 0 FP | 0 TP / 0 FP | 3 TP / 6 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
 | **T1078** | Valid Accounts / Permissions | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 2 TP / 1 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP |
 | **T1068** | Exploitation for Privilege Escalation | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | **2 TP / 0 FP** | 0 TP / 0 FP |
 | **T1499** | Endpoint Denial of Service | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | 0 TP / 0 FP | **1 TP / 0 FP** | 0 TP / 0 FP |
@@ -146,8 +146,8 @@ Evaluation results rolled up by MITRE enterprise ATT&CK and ATLAS technique IDs 
 - **Flow Fidelity**: Regex/lexical matching only; no dataflow modeling.
 
 ### 5. Flowscope (Python)
-- **Strengths**: Highest overall recall on Python (**0.6000**; 30 TPs) with high precision (**0.8824**; only 4 FPs, F1 = **0.7143**). Cross-module taint analysis successfully traverses complex call chains and imports, achieving **88.9% (8/9)** interprocedural recall and **100.0% (4/4)** cross-file recall on detectable flow-bearing classes. Emits valid SARIF v2.1.0 `codeFlows` objects for 100% of reported depth true positives (12/12) with **100% flow-matching on interprocedural traces** (8/8) and **100% defensive sanitizer resistance** (0/24 FPs on negative sanitizer guards).
-- **Weaknesses**: Traced codeFlow paths across file boundaries currently terminate at the immediate import caller scope rather than following backward into exported root entrypoint arguments (`flow_wrong_source = 4`).
+- **Strengths**: Highest overall recall on Python (**0.6000**; 30 TPs) with high precision (**0.7692**; 9 FPs, F1 = **0.6742**). Cross-module taint analysis successfully traverses complex call chains and imports, achieving **88.9% (8/9)** interprocedural recall and **100.0% (4/4)** cross-file recall on detectable flow-bearing classes. Emits valid SARIF v2.1.0 `codeFlows` objects for 100% of reported depth true positives (12/12) and **100% defensive sanitizer resistance** (0/24 FPs on negative sanitizer guards).
+- **Weaknesses**: Traced codeFlow paths across file and interprocedural boundaries currently terminate at the immediate caller scope rather than following backward into root entrypoint arguments (`flow_wrong_source = 12`).
 - **Flow Fidelity**: Generates complete SARIF `codeFlows` and `threadFlows` structures, demonstrating automated path reporting.
 
 ### 6. GitHub CodeQL 2.26.4 (C, C++, Java, Python)
