@@ -108,24 +108,25 @@ def evaluate_scanner(
     gold_findings = extract_findings_from_sarif(gold_path)
     scanner_findings = extract_findings_from_sarif(scanner_path)
 
-    # Candidate matches: (distance, gold_line, scan_line, scan_idx, gold_idx)
+    # Candidate matches: (not_exact, distance, gold_line, scan_line, scan_idx, gold_idx)
     candidates = []
     for s_idx, s in enumerate(scanner_findings):
         for g_idx, g in enumerate(gold_findings):
             if rules_match(g.rule_id, s.rule_id, allow_aliases=allow_aliases) and uris_match(g.uri, s.uri):
                 dist = abs(s.start_line - g.start_line)
                 if dist <= tolerance:
-                    candidates.append((dist, g.start_line, s.start_line, s_idx, g_idx))
+                    is_exact = (g.rule_id == s.rule_id)
+                    candidates.append((not is_exact, dist, g.start_line, s.start_line, s_idx, g_idx))
 
-    # Sort candidates by distance (ascending), then gold line, then scan line
-    candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
+    # Sort candidates by exact match first, then distance (ascending), gold line, scan line
+    candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4], x[5]))
 
     matched_scan = set()
     matched_gold = set()
     exact_matches = 0
     proximate_matches = 0
 
-    for dist, g_line, s_line, s_idx, g_idx in candidates:
+    for not_exact, dist, g_line, s_line, s_idx, g_idx in candidates:
         if s_idx not in matched_scan and g_idx not in matched_gold:
             matched_scan.add(s_idx)
             matched_gold.add(g_idx)

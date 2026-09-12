@@ -388,5 +388,44 @@ def test_evaluate_scanner_macro_recall(tmp_path):
     assert res["metrics"]["Macro_Recall"] == 0.5
 
 
+def test_exact_match_wins_over_alias_match(tmp_path):
+    # Scenario 1: Exact match at dist 1 vs alias match at dist 0 for same gold finding
+    gold1 = _write(tmp_path, "gold1.json", [("CWE-078", "app.py", 10)])
+    scanner1 = _write(
+        tmp_path,
+        "scanner1.json",
+        [("CWE-077", "app.py", 10), ("CWE-078", "app.py", 11)],
+    )
+    res1 = evaluate_scanner(gold1, scanner1, tolerance=3, allow_aliases=True)
+    assert res1["metrics"]["True_Positives"] == 1
+    assert res1["metrics"]["False_Positives"] == 1
+    assert res1["metrics"]["Exact_Matches"] == 0
+    assert res1["metrics"]["Proximate_Matches"] == 1
 
+    # Scenario 2: Two gold findings where alias priority inversion would steal a gold slot
+    gold2 = _write(
+        tmp_path,
+        "gold2.json",
+        [("CWE-078", "app.py", 10), ("CWE-077", "app.py", 13)],
+    )
+    scanner2 = _write(
+        tmp_path,
+        "scanner2.json",
+        [("CWE-077", "app.py", 10), ("CWE-078", "app.py", 9)],
+    )
+    res2 = evaluate_scanner(gold2, scanner2, tolerance=3, allow_aliases=True)
+    assert res2["metrics"]["True_Positives"] == 2
+    assert res2["metrics"]["False_Positives"] == 0
+    assert res2["metrics"]["False_Negatives"] == 0
 
+    # Scenario 3: Exact match and alias match at identical location competing for one gold
+    gold3 = _write(tmp_path, "gold3.json", [("CWE-078", "app.py", 10)])
+    scanner3 = _write(
+        tmp_path,
+        "scanner3.json",
+        [("CWE-078", "app.py", 10), ("CWE-077", "app.py", 10)],
+    )
+    res3 = evaluate_scanner(gold3, scanner3, tolerance=3, allow_aliases=True)
+    assert res3["metrics"]["True_Positives"] == 1
+    assert res3["metrics"]["False_Positives"] == 1
+    assert res3["metrics"]["False_Negatives"] == 0
