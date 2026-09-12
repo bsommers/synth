@@ -30,7 +30,7 @@ def normalize_uri(uri: str) -> str:
     # Normalize Windows backslashes
     uri = uri.replace("\\", "/")
     # If path contains 'corpus/', anchor to 'corpus/...'
-    idx = uri.find("corpus/")
+    idx = uri.rfind("corpus/")
     if idx != -1:
         uri = uri[idx:]
     else:
@@ -65,14 +65,23 @@ def extract_findings_from_sarif(sarif_path: str) -> List[VulnerabilityLocation]:
 
     findings = []
     for run in sarif_data.get("runs", []):
+        # Build base URI map for this run
+        base_ids = run.get("originalUriBaseIds", {})
         for result in run.get("results", []):
             rule_id = result.get("ruleId", "UNKNOWN")
             for loc in result.get("locations", []):
                 phys_loc = loc.get("physicalLocation", {})
-                raw_uri = phys_loc.get("artifactLocation", {}).get("uri", "")
+                artifact = phys_loc.get("artifactLocation", {})
+                raw_uri = artifact.get("uri", "")
+                uri_base_id = artifact.get("uriBaseId")
                 region = phys_loc.get("region", {})
                 start_line = region.get("startLine", 0)
                 if raw_uri:
+                    # Resolve uriBaseId if present
+                    if uri_base_id and uri_base_id in base_ids:
+                        base_uri = base_ids[uri_base_id].get("uri", "")
+                        # Combine base and relative URI
+                        raw_uri = base_uri.rstrip("/") + "/" + raw_uri.lstrip("/")
                     norm_uri = normalize_uri(raw_uri)
                     findings.append(VulnerabilityLocation(rule_id, norm_uri, start_line))
 
