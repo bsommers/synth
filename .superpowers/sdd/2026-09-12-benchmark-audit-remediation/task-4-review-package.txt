@@ -1,0 +1,177 @@
+=== Commits ===
+556d2bf fix(binary-sast): parse hexadecimal address offsets without ValueError (#57)
+=== Stat ===
+ tests/unit/test_adapt_binary_sast.py | 64 ++++++++++++++++++++++++++++++++++++
+ tools/adapt_binary_sast.py           | 17 ++++++++--
+ 2 files changed, 78 insertions(+), 3 deletions(-)
+=== Diff ===
+diff --git a/tests/unit/test_adapt_binary_sast.py b/tests/unit/test_adapt_binary_sast.py
+index 53eb900..cd04a82 100644
+--- a/tests/unit/test_adapt_binary_sast.py
++++ b/tests/unit/test_adapt_binary_sast.py
+@@ -69,10 +69,74 @@ def test_adapt_cli_execution(tmp_path):
+         "--output",
+         str(out_file),
+         "--tool",
+         "ghidra",
+     ]
+     proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(REPO_ROOT))
+     assert proc.returncode == 0
+     assert out_file.exists()
+     doc = json.loads(out_file.read_text())
+     assert doc["runs"][0]["results"][0]["ruleId"] == "CWE-190"
++
++
++def test_adapt_binja_json():
++    binja_input = json.dumps({
++        "tags": [
++            {
++                "file_path": "lib.s",
++                "hlil_line": 25,
++                "name": "CWE-787",
++                "comment": "Out of bounds write",
++            }
++        ]
++    })
++    sarif = convert_binary_output_to_sarif(binja_input, tool_type="binja")
++    results = sarif["runs"][0]["results"]
++    assert len(results) == 1
++    assert results[0]["ruleId"] == "CWE-787"
++    assert results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == "lib.s"
++    assert results[0]["locations"][0]["physicalLocation"]["region"]["startLine"] == 25
++
++
++@pytest.mark.parametrize("tool_type", ["ghidra", "angr", "binja"])
++def test_adapt_hex_address_offsets(tool_type):
++    cases = [
++        ("0x4010a0", 0x4010A0),
++        ("0X00401122", 0x401122),
++        ("0x0", 1),
++    ]
++    for hex_val, expected_line in cases:
++        payload = json.dumps([{
++            "file": "target.s",
++            "source": "target.s",
++            "file_path": "target.s",
++            "address_offset": hex_val,
++            "line": hex_val,
++            "source_line": hex_val,
++            "hlil_line": hex_val,
++            "cwe": "CWE-121",
++        }])
++        sarif = convert_binary_output_to_sarif(payload, tool_type=tool_type)
++        results = sarif["runs"][0]["results"]
++        assert len(results) == 1
++        assert results[0]["locations"][0]["physicalLocation"]["region"]["startLine"] == expected_line
++
++
++@pytest.mark.parametrize("tool_type", ["ghidra", "angr", "binja"])
++def test_adapt_invalid_line_offsets(tool_type):
++    invalid_cases = ["invalid", "", "0xZZZ", None, "not_a_hex"]
++    for inv in invalid_cases:
++        payload = json.dumps([{
++            "file": "target.s",
++            "source": "target.s",
++            "file_path": "target.s",
++            "address_offset": inv,
++            "line": inv,
++            "source_line": inv,
++            "hlil_line": inv,
++            "cwe": "CWE-121",
++        }])
++        sarif = convert_binary_output_to_sarif(payload, tool_type=tool_type)
++        results = sarif["runs"][0]["results"]
++        assert len(results) == 1
++        assert results[0]["locations"][0]["physicalLocation"]["region"]["startLine"] == 1
++
+diff --git a/tools/adapt_binary_sast.py b/tools/adapt_binary_sast.py
+index b3d06fc..447b18c 100644
+--- a/tools/adapt_binary_sast.py
++++ b/tools/adapt_binary_sast.py
+@@ -16,28 +16,37 @@ SARIF_SCHEMA = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Sc
+ 
+ def normalize_cwe(raw_rule: str) -> str:
+     """Extracts or normalizes CWE identifier from raw rule name or finding text."""
+     m = re.search(r"CWE[-_]?(\d{1,4})", raw_rule, re.IGNORECASE)
+     if m:
+         cwe_num = int(m.group(1))
+         return f"CWE-{cwe_num:03d}" if cwe_num < 1000 else f"CWE-{cwe_num}"
+     return raw_rule.strip() or "CWE-UNKNOWN"
+ 
+ 
++def parse_line_number(raw_line: Any, default: int = 1) -> int:
++    """Safely parses line number or address offset using base-0 auto-detection."""
++    try:
++        return int(str(raw_line), 0)
++    except (ValueError, TypeError):
++        return default
++
++
+ def adapt_ghidra_findings(data: Any) -> List[Dict[str, Any]]:
+     """Converts Ghidra decompiler script JSON alerts to SARIF results."""
+     results = []
+     items = data if isinstance(data, list) else data.get("findings", data.get("alerts", []))
+     for item in items:
+         rule_id = normalize_cwe(item.get("cwe", item.get("rule_id", item.get("vuln_type", "CWE-121"))))
+         uri = item.get("file", item.get("source_file", item.get("function_name", "binary.s")))
+-        line = int(item.get("line", item.get("line_number", item.get("address_offset", 1))))
++        raw_line = item.get("line") if item.get("line") is not None else item.get("line_number", item.get("address_offset", 1))
++        line = parse_line_number(raw_line)
+         msg = item.get("message", item.get("description", f"Ghidra alert for {rule_id}"))
+         results.append({
+             "ruleId": rule_id,
+             "message": {"text": msg},
+             "locations": [
+                 {
+                     "physicalLocation": {
+                         "artifactLocation": {"uri": uri},
+                         "region": {"startLine": max(1, line)},
+                     }
+@@ -47,21 +56,22 @@ def adapt_ghidra_findings(data: Any) -> List[Dict[str, Any]]:
+     return results
+ 
+ 
+ def adapt_angr_findings(data: Any) -> List[Dict[str, Any]]:
+     """Converts angr symbolic execution analysis results to SARIF results."""
+     results = []
+     items = data if isinstance(data, list) else data.get("vulnerabilities", data.get("states", []))
+     for item in items:
+         rule_id = normalize_cwe(item.get("bug_type", item.get("cwe_id", "CWE-119")))
+         uri = item.get("source", item.get("binary", "target.s"))
+-        line = int(item.get("source_line", item.get("line", 1)))
++        raw_line = item.get("source_line") if item.get("source_line") is not None else item.get("line", item.get("address_offset", 1))
++        line = parse_line_number(raw_line)
+         msg = item.get("details", item.get("error", f"angr unconstrained symbolic state leading to {rule_id}"))
+         results.append({
+             "ruleId": rule_id,
+             "message": {"text": msg},
+             "locations": [
+                 {
+                     "physicalLocation": {
+                         "artifactLocation": {"uri": uri},
+                         "region": {"startLine": max(1, line)},
+                     }
+@@ -71,21 +81,22 @@ def adapt_angr_findings(data: Any) -> List[Dict[str, Any]]:
+     return results
+ 
+ 
+ def adapt_binja_findings(data: Any) -> List[Dict[str, Any]]:
+     """Converts Binary Ninja HLIL / LLIL security tags to SARIF results."""
+     results = []
+     items = data if isinstance(data, list) else data.get("tags", data.get("bookmarks", []))
+     for item in items:
+         rule_id = normalize_cwe(item.get("name", item.get("tag", "CWE-787")))
+         uri = item.get("file_path", item.get("module", "decompiled.s"))
+-        line = int(item.get("hlil_line", item.get("line", 1)))
++        raw_line = item.get("hlil_line") if item.get("hlil_line") is not None else item.get("line", item.get("address_offset", 1))
++        line = parse_line_number(raw_line)
+         msg = item.get("comment", item.get("data", f"Binary Ninja high-level IL alert {rule_id}"))
+         results.append({
+             "ruleId": rule_id,
+             "message": {"text": msg},
+             "locations": [
+                 {
+                     "physicalLocation": {
+                         "artifactLocation": {"uri": uri},
+                         "region": {"startLine": max(1, line)},
+                     }

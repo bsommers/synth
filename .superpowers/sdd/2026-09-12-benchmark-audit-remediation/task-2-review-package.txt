@@ -1,0 +1,242 @@
+=== Commits ===
+6ab665b fix(recall-by-shape): inherit shape for matched relative URIs and add alias support (#53, #62)
+=== Stat ===
+ tests/unit/test_recall_by_shape.py | 67 ++++++++++++++++++++++++++++++++++++++
+ tools/recall_by_shape.py           | 43 +++++++++++++++++-------
+ 2 files changed, 99 insertions(+), 11 deletions(-)
+=== Diff ===
+diff --git a/tests/unit/test_recall_by_shape.py b/tests/unit/test_recall_by_shape.py
+index 658d9aa..2b345ba 100644
+--- a/tests/unit/test_recall_by_shape.py
++++ b/tests/unit/test_recall_by_shape.py
+@@ -158,10 +158,77 @@ def test_precision_and_false_positives_by_shape(tmp_path):
+     result = recall_by_shape(gold, scanner)
+     interproc = result["by_shape"]["interprocedural"]
+ 
+     assert interproc["gold"] == 1
+     assert interproc["matched"] == 1
+     assert interproc["alerts"] == 2
+     assert interproc["fp"] == 1
+     assert interproc["recall"] == 1.0
+     assert interproc["precision"] == 0.5
+ 
++
++def test_recall_by_shape_relative_uri_no_negative_fp(tmp_path):
++    gold = _write(
++        tmp_path,
++        "gold.json",
++        [("CWE-089", "corpus/c/cwe-089/vuln_crossfile_1/main.c", 10)],
++    )
++    scanner = _write(
++        tmp_path,
++        "scanner.json",
++        [("CWE-089", "main.c", 10)],
++    )
++    res = recall_by_shape(gold, scanner, tolerance=1)
++    assert res["by_shape"]["cross_file"]["matched"] == 1
++    assert res["by_shape"]["cross_file"]["alerts"] == 1
++    assert res["by_shape"]["cross_file"]["fp"] == 0
++    assert res["by_shape"]["single_function"]["alerts"] == 0
++    assert res["by_shape"]["single_function"]["fp"] == 0
++
++
++def test_recall_by_shape_allow_aliases(tmp_path):
++    gold = _write(
++        tmp_path,
++        "gold.json",
++        [("CWE-078", "corpus/c/cwe-078/vuln_crossfile_1/main.c", 10)],
++    )
++    scanner = _write(
++        tmp_path,
++        "scanner.json",
++        [("CWE-077", "main.c", 10)],
++    )
++    no_alias = recall_by_shape(gold, scanner, tolerance=1, allow_aliases=False)
++    assert no_alias["by_shape"]["cross_file"]["matched"] == 0
++
++    with_alias = recall_by_shape(gold, scanner, tolerance=1, allow_aliases=True)
++    assert with_alias["by_shape"]["cross_file"]["matched"] == 1
++    assert with_alias["by_shape"]["cross_file"]["alerts"] == 1
++    assert with_alias["by_shape"]["cross_file"]["fp"] == 0
++    assert with_alias["by_class"]["CWE-078"]["cross_file"]["matched"] == 1
++    assert with_alias["by_class"]["CWE-078"]["cross_file"]["fp"] == 0
++
++
++def test_recall_by_shape_cli_allow_aliases(tmp_path, monkeypatch, capsys):
++    from tools.recall_by_shape import main
++
++    gold = _write(
++        tmp_path,
++        "gold.json",
++        [("CWE-078", "corpus/c/cwe-078/vuln_crossfile_1/main.c", 10)],
++    )
++    scanner = _write(
++        tmp_path,
++        "scanner.json",
++        [("CWE-077", "main.c", 10)],
++    )
++    monkeypatch.setattr(
++        "sys.argv",
++        ["recall_by_shape.py", "--gold", gold, "--scanner", scanner, "--allow-aliases"],
++    )
++    ret = main()
++    assert ret == 0
++    out = json.loads(capsys.readouterr().out)
++    assert out["by_shape"]["cross_file"]["matched"] == 1
++    assert out["by_shape"]["cross_file"]["alerts"] == 1
++    assert out["by_shape"]["cross_file"]["fp"] == 0
++
++
+diff --git a/tools/recall_by_shape.py b/tools/recall_by_shape.py
+index 9128bb5..5da3b29 100755
+--- a/tools/recall_by_shape.py
++++ b/tools/recall_by_shape.py
+@@ -16,20 +16,21 @@ import json
+ import sys
+ from pathlib import Path, PurePosixPath
+ 
+ # This is the first tool in the repo to reuse another; the others are self-contained. Put the
+ # repository root on the path so `python tools/recall_by_shape.py ...` works the same way every
+ # other tool's documented invocation does, not only `python -m`.
+ if __package__ in (None, ""):
+     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ 
+ from tools.evaluate_scanner import extract_findings_from_sarif, uris_match  # noqa: E402
++from tools.technique_mapping import rules_match  # noqa: E402
+ 
+ SHAPES = ("single_function", "interprocedural", "cross_file")
+ 
+ DEFAULT_TOLERANCE = 1
+ 
+ 
+ def shape_of_uri(uri: str) -> str:
+     """Classifies a sample by its path. Naming carries the shape so a reviewer reads it off a
+     directory listing; this function is the machine-readable half of that same convention."""
+     parts = PurePosixPath(uri).parts
+@@ -44,70 +45,82 @@ def shape_of_uri(uri: str) -> str:
+ def _empty_bucket():
+     return {"gold": 0, "matched": 0, "alerts": 0}
+ 
+ 
+ def _finalize(bucket: dict) -> dict:
+     """Recall and Precision are None — not 0.0 — for an empty partition. A corpus with no depth samples has no
+     depth recall to report, and reporting zero would read as a failure rather than an absence."""
+     gold = bucket["gold"]
+     alerts = bucket.get("alerts", 0)
+     matched = bucket["matched"]
+-    fp = alerts - matched
++    fp = max(0, alerts - matched)
+     recall = round(matched / gold, 4) if gold else None
+     precision = round(matched / alerts, 4) if alerts else None
+     return {
+         "gold": gold,
+         "matched": matched,
+         "alerts": alerts,
+         "fp": fp,
+         "recall": recall,
+         "precision": precision,
+     }
+ 
+ 
+-def recall_by_shape(gold_path: str, scanner_path: str, tolerance: int = DEFAULT_TOLERANCE) -> dict:
+-    """Matching semantics are identical to evaluate_scanner.evaluate_scanner: same rule ID, same
+-    URI, within the line tolerance, and each gold finding claimed at most once.
++def recall_by_shape(
++    gold_path: str,
++    scanner_path: str,
++    tolerance: int = DEFAULT_TOLERANCE,
++    allow_aliases: bool = False,
++) -> dict:
++    """Matching semantics are identical to evaluate_scanner.evaluate_scanner: same rule ID (or accepted alias),
++    same URI, within the line tolerance, and each gold finding claimed at most once.
+     tests/unit/test_recall_by_shape.py asserts the two agree, so they cannot drift."""
+     gold_findings = extract_findings_from_sarif(gold_path)
+     scanner_findings = extract_findings_from_sarif(scanner_path)
+ 
+     # Candidate matches: (distance, gold_line, scan_line, scan_idx, gold_idx)
+     candidates = []
+     for s_idx, s in enumerate(scanner_findings):
+         for g_idx, g in enumerate(gold_findings):
+-            if s.rule_id == g.rule_id and uris_match(g.uri, s.uri):
++            if rules_match(g.rule_id, s.rule_id, allow_aliases=allow_aliases) and uris_match(g.uri, s.uri):
+                 dist = abs(s.start_line - g.start_line)
+                 if dist <= tolerance:
+                     candidates.append((dist, g.start_line, s.start_line, s_idx, g_idx))
+ 
+     # Sort candidates by distance (ascending), then gold line, then scan line
+     candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
+ 
+-    matched_scan = set()
++    matched_scan = {}
+     matched_gold = set()
+     for dist, g_line, s_line, s_idx, g_idx in candidates:
+         if s_idx not in matched_scan and g_idx not in matched_gold:
+-            matched_scan.add(s_idx)
++            matched_scan[s_idx] = g_idx
+             matched_gold.add(g_idx)
+             gold_findings[g_idx].matched = True
+             scanner_findings[s_idx].matched = True
+ 
+     by_shape = {shape: _empty_bucket() for shape in SHAPES}
+     by_class: dict = {}
+     overall = _empty_bucket()
+ 
+-    for scan_find in scanner_findings:
+-        shape = shape_of_uri(scan_find.uri)
++    for s_idx, scan_find in enumerate(scanner_findings):
++        if s_idx in matched_scan:
++            g_idx = matched_scan[s_idx]
++            shape = shape_of_uri(gold_findings[g_idx].uri)
++            rule_id = gold_findings[g_idx].rule_id
++        else:
++            shape = shape_of_uri(scan_find.uri)
++            rule_id = scan_find.rule_id
++
+         buckets = [
+             by_shape[shape],
+-            by_class.setdefault(scan_find.rule_id, {s: _empty_bucket() for s in SHAPES})[shape],
++            by_class.setdefault(rule_id, {s: _empty_bucket() for s in SHAPES})[shape],
+             overall,
+         ]
+         for bucket in buckets:
+             bucket["alerts"] += 1
+ 
+     for gold_find in gold_findings:
+         shape = shape_of_uri(gold_find.uri)
+         buckets = [
+             by_shape[shape],
+             by_class.setdefault(gold_find.rule_id, {s: _empty_bucket() for s in SHAPES})[shape],
+@@ -129,24 +142,32 @@ def recall_by_shape(gold_path: str, scanner_path: str, tolerance: int = DEFAULT_
+     }
+ 
+ 
+ def main() -> int:
+     parser = argparse.ArgumentParser(
+         description="Report scanner recall partitioned by sample depth shape"
+     )
+     parser.add_argument("--gold", required=True)
+     parser.add_argument("--scanner", required=True)
+     parser.add_argument("--tolerance", type=int, default=DEFAULT_TOLERANCE)
++    parser.add_argument(
++        "--allow-aliases",
++        action="store_true",
++        default=False,
++        help="Allow known CWE rule aliases when matching findings",
++    )
+     args = parser.parse_args()
+ 
+     try:
+-        result = recall_by_shape(args.gold, args.scanner, tolerance=args.tolerance)
++        result = recall_by_shape(
++            args.gold, args.scanner, tolerance=args.tolerance, allow_aliases=args.allow_aliases
++        )
+     except (OSError, json.JSONDecodeError) as exc:
+         print(f"Error: {exc}", file=sys.stderr)
+         return 1
+ 
+     print(json.dumps(result, indent=2))
+     return 0
+ 
+ 
+ if __name__ == "__main__":
+     sys.exit(main())

@@ -1,0 +1,234 @@
+=== Commits ===
+dfe862f fix(generator): anchor URI generation to repo root and dynamically discover CLI languages (#52, #63)
+=== Stat ===
+ tests/unit/test_generate_gold.py | 47 +++++++++++++++++++++++++
+ tools/generate_gold.py           | 76 ++++++++++++++++++----------------------
+ 2 files changed, 82 insertions(+), 41 deletions(-)
+=== Diff ===
+diff --git a/tests/unit/test_generate_gold.py b/tests/unit/test_generate_gold.py
+index 05b0e6f..cf1e365 100644
+--- a/tests/unit/test_generate_gold.py
++++ b/tests/unit/test_generate_gold.py
+@@ -1,13 +1,14 @@
+ """Unit tests for tools.generate_gold (constitution Principle IV: written before
+ tools/generate_gold.py exists). Per contracts/marker-format.md and contracts/cli-generate.md."""
+ import json
++from pathlib import Path
+ 
+ import pytest
+ 
+ from tools.generate_gold import GeneratorError, generate_gold
+ 
+ 
+ def _write_sample(path, lines):
+     path.parent.mkdir(parents=True, exist_ok=True)
+     path.write_text("\n".join(lines) + "\n")
+ 
+@@ -579,10 +580,56 @@ def test_depth_samples_emit_codeflows_in_sarif(tmp_path):
+     assert "codeFlows" in crossfile_result
+     tf_cross = crossfile_result["codeFlows"][0]["threadFlows"][0]
+     assert len(tf_cross["locations"]) == 2
+     src_cross = tf_cross["locations"][0]["location"]["physicalLocation"]
+     sink_cross = tf_cross["locations"][1]["location"]["physicalLocation"]
+     assert src_cross["artifactLocation"]["uri"].endswith("handler.py")
+     assert src_cross["region"]["startLine"] == 3
+     assert sink_cross["artifactLocation"]["uri"].endswith("database.py")
+     assert sink_cross["region"]["startLine"] == 3
+ 
++
++def test_generate_gold_from_nested_cwd(monkeypatch, tmp_path):
++    # Test that running generator from nested directory produces relative URIs anchored to repo root (#52)
++    from tools.generate_gold import _load_needs_3rd_variant
++    repo_root = Path(__file__).resolve().parent.parent.parent
++    corpus_py = repo_root / "corpus" / "python"
++    gold_path = corpus_py / "gold.sarif.json"
++    original_content = gold_path.read_text(encoding="utf-8")
++    needs_3rd = _load_needs_3rd_variant(repo_root / "corpus" / "TAXONOMY.md", language="python")
++    monkeypatch.chdir(tmp_path)
++    try:
++        generate_gold(str(corpus_py), needs_3rd_variant=needs_3rd)
++        doc = json.loads(gold_path.read_text(encoding="utf-8"))
++        for run in doc["runs"]:
++            for r in run["results"]:
++                uri = r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
++                assert not uri.startswith("/"), f"URI must be relative, got: {uri}"
++                assert not ":\\" in uri, f"URI must not contain Windows drive letter: {uri}"
++                assert uri.startswith("corpus/python/"), f"URI must start with corpus/python/, got: {uri}"
++                if "codeFlows" in r:
++                    for cf in r["codeFlows"]:
++                        for tf in cf.get("threadFlows", []):
++                            for loc in tf.get("locations", []):
++                                flow_uri = loc["location"]["physicalLocation"]["artifactLocation"]["uri"]
++                                assert not flow_uri.startswith("/"), f"Flow URI must be relative, got: {flow_uri}"
++                                assert not ":\\" in flow_uri, f"Flow URI must not contain Windows drive letter: {flow_uri}"
++                                assert flow_uri.startswith("corpus/python/"), f"Flow URI must start with corpus/python/, got: {flow_uri}"
++    finally:
++        gold_path.write_text(original_content, encoding="utf-8")
++
++
++def test_cli_language_discovery():
++    # Test that CLI dynamically discovers languages from corpus/ excluding sanitizers (#63)
++    from tools.generate_gold import build_parser, discover_languages
++    repo_corpus = Path(__file__).resolve().parent.parent.parent / "corpus"
++    expected = sorted(
++        d.name for d in repo_corpus.iterdir()
++        if d.is_dir() and not d.name.startswith(".") and d.name != "sanitizers"
++    )
++    assert discover_languages() == expected
++    assert "sanitizers" not in discover_languages()
++    parser = build_parser()
++    args = parser.parse_args(["--language", "python"])
++    assert args.language == "python"
++
++
+diff --git a/tools/generate_gold.py b/tools/generate_gold.py
+index 2c56394..e6d2cb1 100755
+--- a/tools/generate_gold.py
++++ b/tools/generate_gold.py
+@@ -20,20 +20,22 @@ CLASS_DIR_RE = re.compile(r"^cwe-(\d{3})-")
+ # the existing collectors are unaffected by these names.
+ INTERPROC_FILE_RE = re.compile(r"^vuln_interproc_(\d+)\.\w+$")
+ NEG_INTERPROC_FILE_RE = re.compile(r"^negative_interproc_(\d+)\.\w+$")
+ CROSSFILE_DIR_RE = re.compile(r"^vuln_crossfile_(\d+)$")
+ NEG_CROSSFILE_DIR_RE = re.compile(r"^negative_crossfile_(\d+)$")
+ 
+ SARIF_SCHEMA_URL = (
+     "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
+ )
+ 
++REPO_ROOT = Path(__file__).resolve().parent.parent
++
+ 
+ class GeneratorError(Exception):
+     pass
+ 
+ 
+ def _check_contiguous(indices, kind: str, class_dir: Path):
+     if indices and sorted(indices) != list(range(1, len(indices) + 1)):
+         raise GeneratorError(
+             f"{class_dir}: {kind} variant_index values must be contiguous starting at 1, "
+             f"got {sorted(indices)}"
+@@ -179,24 +181,30 @@ def _reject_markers_in_file(f: Path):
+     if SOURCE_MARKER_RE.findall(text):
+         raise GeneratorError(f"{f}: negative sample MUST NOT contain a SOURCE marker")
+ 
+ 
+ def _reject_markers_in_group(group: Path):
+     for f in _group_files(group):
+         _reject_markers_in_file(f)
+ 
+ 
+ def _uri_for(path: Path) -> str:
+-    try:
+-        return str(path.relative_to(Path.cwd()))
+-    except ValueError:
+-        return str(path)
++    for base in (REPO_ROOT, Path.cwd()):
++        try:
++            return str(path.relative_to(base)).replace("\\", "/")
++        except ValueError:
++            pass
++        try:
++            return str(path.resolve().relative_to(base)).replace("\\", "/")
++        except ValueError:
++            pass
++    return str(path).replace("\\", "/")
+ 
+ 
+ def validate_sarif_structure(doc: dict) -> None:
+     """Stdlib-only structural check of required SARIF v2.1.0 fields (research.md #7)."""
+     if not doc.get("$schema"):
+         raise GeneratorError("SARIF document missing $schema")
+     if doc.get("version") != "2.1.0":
+         raise GeneratorError("SARIF document version must be '2.1.0'")
+     runs = doc.get("runs")
+     if not runs:
+@@ -417,65 +425,51 @@ def _load_needs_3rd_variant(taxonomy_path: Path, language: Optional[str] = None)
+         if set(line.replace("|", "").strip()) <= {"-"}:
+             continue  # header separator row (---|---|...)
+         if not parts or not parts[0].startswith("CWE-") or len(parts) <= variant_col:
+             continue
+         cwe_id, flag = parts[0], parts[variant_col].lower()
+         if flag == "yes":
+             needs.add(cwe_id)
+     return needs
+ 
+ 
+-def main() -> int:
++def discover_languages(corpus_dir: Optional[Path] = None) -> list:
++    if corpus_dir is None:
++        corpus_dir = REPO_ROOT / "corpus"
++    if not corpus_dir.is_dir():
++        return []
++    return sorted(
++        d.name
++        for d in corpus_dir.iterdir()
++        if d.is_dir() and not d.name.startswith(".") and d.name != "sanitizers"
++    )
++
++
++def build_parser() -> argparse.ArgumentParser:
+     parser = argparse.ArgumentParser(
+         description="Generate gold-standard SARIF from in-source GOLD markers"
+     )
++    languages = discover_languages()
+     parser.add_argument(
+         "--language",
+         required=True,
+-        choices=[
+-            "java",
+-            "go",
+-            "python",
+-            "rust",
+-            "zig",
+-            "c",
+-            "cpp",
+-            "javascript",
+-            "csharp",
+-            "typescript",
+-            "solidity",
+-            "php",
+-            "python-flask",
+-            "javascript-express",
+-            "java-spring",
+-            "go-gin",
+-            "csharp-aspnet",
+-            "async-javascript",
+-            "async-python",
+-            "async-go",
+-            "async-csharp",
+-            "prompt-injection",
+-            "adversarial",
+-            "crypto-jwt-ssrf",
+-            "stored-injection",
+-            "iac-supply-chain",
+-            "x86_64-asm",
+-            "arm64-asm",
+-            "wasm",
+-            "polyglot-microservices",
+-        ],
++        choices=languages if languages else None,
+     )
+-    args = parser.parse_args()
++    return parser
++
++
++def main(argv: Optional[list] = None) -> int:
++    parser = build_parser()
++    args = parser.parse_args(argv)
+ 
+-    repo_root = Path(__file__).resolve().parent.parent
+-    root_dir = str(repo_root / "corpus" / args.language)
+-    needs_3rd_variant = _load_needs_3rd_variant(repo_root / "corpus" / "TAXONOMY.md", language=args.language)
++    root_dir = str(REPO_ROOT / "corpus" / args.language)
++    needs_3rd_variant = _load_needs_3rd_variant(REPO_ROOT / "corpus" / "TAXONOMY.md", language=args.language)
+ 
+     try:
+         result = generate_gold(root_dir, needs_3rd_variant=needs_3rd_variant)
+     except GeneratorError as exc:
+         print(f"Error: {exc}", file=sys.stderr)
+         return 1
+ 
+     print(json.dumps({"language": args.language, **result}))
+     return 0
+ 

@@ -1,0 +1,346 @@
+=== Commits ===
+73a3aa1 fix(sanitizers): resolve prefix matching asymmetry for relative scanner paths (#54)
+=== Stat ===
+ tests/contract/test_sanitizer_matrix.py |  46 ++++++++++++++
+ tests/unit/test_evaluate_sanitizers.py  | 107 ++++++++++++++++++++++++++++++++
+ tools/evaluate_sanitizers.py            |  70 +++++++++++++++++++--
+ 3 files changed, 219 insertions(+), 4 deletions(-)
+=== Diff ===
+diff --git a/tests/contract/test_sanitizer_matrix.py b/tests/contract/test_sanitizer_matrix.py
+index df5b1a1..40f7ba9 100644
+--- a/tests/contract/test_sanitizer_matrix.py
++++ b/tests/contract/test_sanitizer_matrix.py
+@@ -1,16 +1,17 @@
+ """Contract test: Advanced Sanitizer & Defensive Guard Matrix (specs/011-sanitizer-matrix).
+ 
+ Validates that all sanitizer defense samples contain genuine sink operations,
+ carry zero gold-standard findings (100% negative ground truth), and properly
+ penalize naive sink-matching scanners while rewarding sanitizer-aware taint engines.
+ """
++import json
+ from pathlib import Path
+ import pytest
+ 
+ from tools.evaluate_sanitizers import evaluate_sanitizers
+ 
+ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+ SANITIZER_BASE = REPO_ROOT / "corpus" / "sanitizers"
+ OVER_FLAG_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "sanitizer_over_flagging_scanner.sarif.json"
+ AWARE_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "sanitizer_aware_scanner.sarif.json"
+ 
+@@ -70,10 +71,55 @@ def test_over_flagging_scanner_penalized():
+ 
+ def test_sanitizer_aware_scanner_rewarded():
+     """Acceptance Scenario 4: Sanitizer-aware scanner takes 0 false positives and scores 1.0 resistance."""
+     res = evaluate_sanitizers(str(AWARE_FIXTURE), language="all")
+     assert res["total_sanitizer_samples"] == 24
+     assert res["false_positives"] == 0
+     assert res["sanitizer_resistance_score"] == 1.0
+     for cat, data in res["by_category"].items():
+         assert data["false_positives"] == 0
+         assert data["resistance"] == 1.0
++
++
++def test_relative_scanner_uris_penalized(tmp_path):
++    """Acceptance Scenario 5: Scanners emitting suite-relative or corpus-relative URIs are penalized (#54)."""
++    sarif_data = {
++        "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
++        "version": "2.1.0",
++        "runs": [
++            {
++                "tool": {"driver": {"name": "relative-scanner", "version": "1.0.0"}},
++                "results": [
++                    {
++                        "ruleId": "SINK-001",
++                        "message": {"text": "Finding on suite-relative path"},
++                        "locations": [
++                            {
++                                "physicalLocation": {
++                                    "artifactLocation": {"uri": "python/allowlist_lookup.py"},
++                                    "region": {"startLine": 1},
++                                }
++                            }
++                        ],
++                    },
++                    {
++                        "ruleId": "SINK-001",
++                        "message": {"text": "Finding on corpus-relative path"},
++                        "locations": [
++                            {
++                                "physicalLocation": {
++                                    "artifactLocation": {"uri": "sanitizers/go/allowlist_lookup.go"},
++                                    "region": {"startLine": 1},
++                                }
++                            }
++                        ],
++                    },
++                ],
++            }
++        ],
++    }
++    sarif_file = tmp_path / "relative_scanner.sarif.json"
++    sarif_file.write_text(json.dumps(sarif_data), encoding="utf-8")
++    res = evaluate_sanitizers(str(sarif_file), language="all")
++    assert res["false_positives"] == 2
++    assert res["flagged_samples"] == 2
++
+diff --git a/tests/unit/test_evaluate_sanitizers.py b/tests/unit/test_evaluate_sanitizers.py
+new file mode 100644
+index 0000000..0d6e72f
+--- /dev/null
++++ b/tests/unit/test_evaluate_sanitizers.py
+@@ -0,0 +1,107 @@
++"""Unit tests for evaluate_sanitizers path matching across prefix variations (#54)."""
++import json
++from pathlib import Path
++import tempfile
++import pytest
++
++from tools.evaluate_sanitizers import evaluate_sanitizers, matches_sanitizer_path
++
++REPO_ROOT = Path(__file__).resolve().parent.parent.parent
++SAMPLE_PYTHON_ALLOWLIST = REPO_ROOT / "corpus" / "sanitizers" / "python" / "allowlist_lookup.py"
++SAMPLE_JAVA_ALLOWLIST = REPO_ROOT / "corpus" / "sanitizers" / "java" / "AllowlistLookup.java"
++
++
++def _make_sarif_file(uri: str, rule_id: str = "TEST-SINK") -> Path:
++    sarif_data = {
++        "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
++        "version": "2.1.0",
++        "runs": [
++            {
++                "tool": {"driver": {"name": "test-scanner", "version": "1.0.0"}},
++                "results": [
++                    {
++                        "ruleId": rule_id,
++                        "message": {"text": "Sink detected"},
++                        "locations": [
++                            {
++                                "physicalLocation": {
++                                    "artifactLocation": {"uri": uri},
++                                    "region": {"startLine": 10},
++                                }
++                            }
++                        ],
++                    }
++                ],
++            }
++        ],
++    }
++    tmp = tempfile.NamedTemporaryFile("w", suffix=".sarif.json", delete=False)
++    json.dump(sarif_data, tmp)
++    tmp.close()
++    return Path(tmp.name)
++
++
++@pytest.mark.parametrize(
++    "uri",
++    [
++        "corpus/sanitizers/python/allowlist_lookup.py",
++        "sanitizers/python/allowlist_lookup.py",
++        "python/allowlist_lookup.py",
++        "./python/allowlist_lookup.py",
++        "allowlist_lookup.py",
++        r"corpus\sanitizers\python\allowlist_lookup.py",
++        r"python\allowlist_lookup.py",
++        str(SAMPLE_PYTHON_ALLOWLIST.resolve()),
++        f"file://{SAMPLE_PYTHON_ALLOWLIST.resolve()}",
++        "/workspace/build/corpus/sanitizers/python/allowlist_lookup.py",
++    ],
++)
++def test_matches_sanitizer_path_positive(uri: str):
++    """Verifies that all valid candidate prefix variations match the target sanitizer sample."""
++    assert matches_sanitizer_path(uri, SAMPLE_PYTHON_ALLOWLIST) is True
++
++
++@pytest.mark.parametrize(
++    "uri",
++    [
++        "corpus/vulnerabilities/python/allowlist_lookup.py",
++        "other/python/allowlist_lookup.py",
++        "python/unrelated_file.py",
++        "corpus/sanitizers/python/other_file.py",
++        "allowlist_lookup.py.bak",
++        "prefix_allowlist_lookup.py",
++    ],
++)
++def test_matches_sanitizer_path_negative(uri: str):
++    """Verifies that paths outside the sanitizer sample do not match."""
++    assert matches_sanitizer_path(uri, SAMPLE_PYTHON_ALLOWLIST) is False
++
++
++def test_matches_sanitizer_path_case_insensitivity():
++    """Verifies case insensitivity for languages like Java."""
++    assert matches_sanitizer_path("java/allowlistlookup.java", SAMPLE_JAVA_ALLOWLIST) is True
++    assert matches_sanitizer_path("AllowlistLookup.java", SAMPLE_JAVA_ALLOWLIST) is True
++    assert matches_sanitizer_path("allowlistlookup.java", SAMPLE_JAVA_ALLOWLIST) is True
++
++
++@pytest.mark.parametrize(
++    "uri",
++    [
++        "corpus/sanitizers/python/allowlist_lookup.py",
++        "sanitizers/python/allowlist_lookup.py",
++        "python/allowlist_lookup.py",
++        "allowlist_lookup.py",
++    ],
++)
++def test_evaluate_sanitizers_detects_all_prefix_variations(uri: str):
++    """Verifies evaluate_sanitizers catches false positives across prefix formats."""
++    sarif_path = _make_sarif_file(uri)
++    try:
++        res = evaluate_sanitizers(str(sarif_path), language="python")
++        assert res["false_positives"] == 1
++        assert res["flagged_samples"] == 1
++        assert res["by_category"]["allowlist_lookup"]["false_positives"] == 1
++        assert res["by_category"]["allowlist_lookup"]["flagged_samples"] == 1
++        assert res["findings"][0]["category"] == "allowlist_lookup"
++    finally:
++        sarif_path.unlink(missing_ok=True)
+diff --git a/tools/evaluate_sanitizers.py b/tools/evaluate_sanitizers.py
+index f4d2c0f..2fece98 100755
+--- a/tools/evaluate_sanitizers.py
++++ b/tools/evaluate_sanitizers.py
+@@ -3,39 +3,100 @@
+ 
+ See specs/011-sanitizer-matrix/spec.md.
+ """
+ from __future__ import annotations
+ 
+ import argparse
+ import json
+ from pathlib import Path
+ import sys
+ from typing import Any
++import urllib.parse
+ 
+ REPO_ROOT = Path(__file__).resolve().parent.parent
+ if str(REPO_ROOT) not in sys.path:
+     sys.path.insert(0, str(REPO_ROOT))
+ 
+ from tools.evaluate_scanner import extract_findings_from_sarif  # noqa: E402
+ 
+ SANITIZER_BASE = REPO_ROOT / "corpus" / "sanitizers"
+ CATEGORIES = [
+     "type_coercion",
+     "allowlist_lookup",
+     "regex_validation",
+     "path_canonicalization",
+     "contextual_escaping",
+     "crypto_verification",
+ ]
+ LANGUAGES = ["python", "javascript", "java", "go"]
+ 
+ 
++def normalize_candidate_path(uri: str) -> str:
++    """Normalize URI or file path for consistent matching across scanner output formats."""
++    if not uri:
++        return ""
++    uri_clean = urllib.parse.unquote(uri)
++    uri_clean = uri_clean.replace("\\", "/").strip()
++    if uri_clean.startswith("file://"):
++        uri_clean = uri_clean[7:]
++        if len(uri_clean) >= 3 and uri_clean[0] == "/" and uri_clean[2] == ":":
++            uri_clean = uri_clean[1:]
++    while uri_clean.startswith("./"):
++        uri_clean = uri_clean[2:]
++    return uri_clean.lstrip("/")
++
++
++def matches_sanitizer_path(candidate_uri: str, sample_path: Path) -> bool:
++    """Checks whether a scanner finding URI matches a sanitizer sample path.
++
++    Supports paths relative to repo root (corpus/sanitizers/python/foo.py),
++    relative to corpus root (sanitizers/python/foo.py),
++    relative to sanitizer root (python/foo.py),
++    single filenames (foo.py),
++    and absolute paths.
++    """
++    clean_uri = normalize_candidate_path(candidate_uri)
++    if not clean_uri:
++        return False
++
++    rel_repo = normalize_candidate_path(str(sample_path.relative_to(REPO_ROOT)))
++    rel_corpus = normalize_candidate_path(str(sample_path.relative_to(REPO_ROOT / "corpus")))
++    rel_sanitizers = normalize_candidate_path(str(sample_path.relative_to(SANITIZER_BASE)))
++    abs_norm = normalize_candidate_path(str(sample_path.resolve()))
++    filename = sample_path.name
++
++    candidate_forms = {abs_norm, rel_repo, rel_corpus, rel_sanitizers, filename}
++    if clean_uri in candidate_forms:
++        return True
++
++    # Case-insensitive match (for Java and case-insensitive scanners)
++    clean_uri_lower = clean_uri.lower()
++    candidate_forms_lower = {c.lower() for c in candidate_forms}
++    if clean_uri_lower in candidate_forms_lower:
++        return True
++
++    # Suffix check for paths prefixed by external workspace/runner roots
++    if (
++        clean_uri.endswith("/" + rel_repo)
++        or clean_uri.endswith("/" + rel_corpus)
++        or clean_uri_lower.endswith("/" + rel_repo.lower())
++        or clean_uri_lower.endswith("/" + rel_corpus.lower())
++    ):
++        return True
++
++    # Suffix check for finding URIs anchored inside the repo structure (e.g. at directory boundary)
++    if rel_repo.endswith("/" + clean_uri) or rel_repo.lower().endswith("/" + clean_uri_lower):
++        return True
++
++    return False
++
++
+ def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, Any]:
+     """Evaluates false positive resistance against defensive sanitizer samples."""
+     scanner_p = Path(scanner_path)
+     if not scanner_p.is_file():
+         raise FileNotFoundError(f"Scanner SARIF file not found: {scanner_path}")
+ 
+     scanner_findings = extract_findings_from_sarif(str(scanner_p))
+ 
+     # Collect all sanitizer sample files
+     langs = LANGUAGES if language == "all" else [language]
+@@ -56,36 +117,37 @@ def evaluate_sanitizers(scanner_path: str, language: str = "all") -> dict[str, A
+                     break
+ 
+     total_samples = sum(len(flist) for flist in samples_by_category.values())
+     fp_findings: list[dict[str, Any]] = []
+     category_fps: dict[str, int] = {cat: 0 for cat in CATEGORIES}
+     flagged_samples: set[Path] = set()
+     category_flagged: dict[str, set[Path]] = {cat: set() for cat in CATEGORIES}
+ 
+     # Match scanner findings against sanitizer sample paths
+     for sf in scanner_findings:
+-        uri_norm = sf.uri.replace("\\", "/")
++        matched = False
+         for cat, sample_paths in samples_by_category.items():
+             for sp in sample_paths:
+-                rel_sp = str(sp.relative_to(REPO_ROOT)).replace("\\", "/")
+-                # Check for path match anchored to corpus/sanitizers/
+-                if rel_sp in uri_norm or uri_norm.endswith(rel_sp):
++                if matches_sanitizer_path(sf.uri, sp):
+                     category_fps[cat] += 1
+                     flagged_samples.add(sp)
+                     category_flagged[cat].add(sp)
+                     fp_findings.append({
+                         "rule_id": sf.rule_id,
+                         "uri": sf.uri,
+                         "line": sf.start_line,
+                         "category": cat,
+                     })
++                    matched = True
+                     break
++            if matched:
++                break
+ 
+     total_fps = len(fp_findings)
+     total_flagged_samples = len(flagged_samples)
+     resistance_score = round(max(0.0, (total_samples - total_flagged_samples) / total_samples), 4) if total_samples > 0 else 1.0
+ 
+     breakdown = {}
+     for cat in CATEGORIES:
+         sample_count = len(samples_by_category[cat])
+         fps = category_fps[cat]
+         cat_flagged = len(category_flagged[cat])
