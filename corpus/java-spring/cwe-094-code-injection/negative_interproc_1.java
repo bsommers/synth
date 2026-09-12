@@ -3,7 +3,7 @@ package com.example.controllers;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public class SafeInterprocEvalController {
+class SafeInterprocEvalController {
     private double runEval(double n) {
         return n * 2.0;
     }

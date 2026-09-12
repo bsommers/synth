@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.Socket;
 
 @RestController
-public class SafeInterprocController {
+class SafeInterprocController {
     private void performConnect(int p) throws Exception {
         new Socket("127.0.0.1", p).close();
     }

@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.*;
 
 @RestController
-public class DownloadController {
+class DownloadController {
     @GetMapping("/download")
     public byte[] download(@RequestParam String path) throws Exception {
         File f = new File("/var/data", path);

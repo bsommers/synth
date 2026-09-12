@@ -5,7 +5,7 @@ import java.io.*;
 import java.util.Set;
 
 @RestController
-public class SafeReadController {
+class SafeReadController {
     private static final Set<String> ALLOWED = Set.of("doc.pdf", "report.csv");
 
     @GetMapping("/safe_read")

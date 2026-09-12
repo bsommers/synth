@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.*;
 
 @RestController
-public class DeserStreamController {
+class DeserStreamController {
     @PostMapping("/stream")
     public String loadStream(@RequestBody byte[] raw) throws Exception {
         // GOLD: CWE-502

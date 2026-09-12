@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
-public class ViewController {
+class ViewController {
     @GetMapping("/view")
     public void viewComment(@RequestParam String comment, HttpServletResponse response) throws Exception {
         response.setContentType("text/html");

@@ -3,7 +3,7 @@ package com.example.controllers;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public class SafeInterprocCmdController {
+class SafeInterprocCmdController {
     private Process executeSafe(String[] cmdArray) throws Exception {
         return new ProcessBuilder(cmdArray).start();
     }

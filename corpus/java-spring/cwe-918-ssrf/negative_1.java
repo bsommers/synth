@@ -6,7 +6,7 @@ import java.net.URL;
 import java.util.Set;
 
 @RestController
-public class SafeFetchController {
+class SafeFetchController {
     private static final Set<String> ALLOWED = Set.of("api.example.com", "weather.example.com");
 
     @GetMapping("/safe_fetch")

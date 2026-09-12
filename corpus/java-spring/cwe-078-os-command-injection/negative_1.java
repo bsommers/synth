@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.InetAddress;
 
 @RestController
-public class SafePingController {
+class SafePingController {
     @GetMapping("/safe_ping")
     public String safePing(@RequestParam String host) throws Exception {
         InetAddress addr = InetAddress.getByName(host);

@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.*;
 
 @RestController
-public class StoreAvatarController {
+class StoreAvatarController {
     @PostMapping("/store")
     public String store(@RequestParam String name, @RequestBody byte[] data) throws Exception {
         // GOLD: CWE-434

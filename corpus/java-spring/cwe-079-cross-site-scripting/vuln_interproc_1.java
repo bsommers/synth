@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
-public class InterprocXssController {
+class InterprocXssController {
     private void sendHtml(HttpServletResponse res, String content) throws Exception {
         // GOLD: CWE-079
         res.getWriter().write(content);

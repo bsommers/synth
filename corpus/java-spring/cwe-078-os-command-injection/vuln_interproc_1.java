@@ -3,7 +3,7 @@ package com.example.controllers;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public class InterprocCmdController {
+class InterprocCmdController {
     private Process executeShell(String cmdString) throws Exception {
         // GOLD: CWE-078
         return Runtime.getRuntime().exec(cmdString);

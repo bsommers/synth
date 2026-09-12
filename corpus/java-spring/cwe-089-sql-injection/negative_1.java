@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.*;
 
 @RestController
-public class SafeUserController {
+class SafeUserController {
     @GetMapping("/safe_user")
     public String safeUser(@RequestParam String user) throws Exception {
         Connection conn = DriverManager.getConnection("jdbc:h2:mem:test");

@@ -6,7 +6,7 @@ import java.io.*;
 import java.util.*;
 
 @RestController
-public class SafeInterprocUploadController {
+class SafeInterprocUploadController {
     private void savePayload(File dest, MultipartFile file) throws Exception {
         file.transferTo(dest);
     }

@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.Socket;
 
 @RestController
-public class InterprocController {
+class InterprocController {
     private void performConnect(int p) throws Exception {
         // GOLD: CWE-020
         new Socket("127.0.0.1", p).close();

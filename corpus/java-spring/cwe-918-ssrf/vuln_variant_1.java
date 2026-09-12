@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URL;
 
 @RestController
-public class FetchController {
+class FetchController {
     @GetMapping("/fetch")
     public String fetchUrl(@RequestParam String url) throws Exception {
         // GOLD: CWE-918

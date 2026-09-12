@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.regex.Pattern;
 
 @RestController
-public class ValidateController {
+class ValidateController {
     @GetMapping("/validate")
     public String validate(@RequestParam String target) {
         // GOLD: CWE-020

@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.*;
 
 @RestController
-public class FilterController {
+class FilterController {
     @GetMapping("/filter")
     public String filter(@RequestParam String id) throws Exception {
         Connection conn = DriverManager.getConnection("jdbc:h2:mem:test");

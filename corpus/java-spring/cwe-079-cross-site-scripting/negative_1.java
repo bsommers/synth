@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.HtmlUtils;
 
 @RestController
-public class SafeGreetController {
+class SafeGreetController {
     @GetMapping(value = "/safe_greet", produces = "text/html")
     public String safeGreet(@RequestParam String name) {
         String safeName = HtmlUtils.htmlEscape(name);

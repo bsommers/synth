@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 @RestController
-public class SafeInterprocDeserController {
+class SafeInterprocDeserController {
     private Map unpackBytes(String json) throws Exception {
         return new ObjectMapper().readValue(json, Map.class);
     }

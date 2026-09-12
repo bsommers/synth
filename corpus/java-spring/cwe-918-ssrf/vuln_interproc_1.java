@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URL;
 
 @RestController
-public class InterprocSsrfController {
+class InterprocSsrfController {
     private byte[] requestRemote(String uriTarget) throws Exception {
         // GOLD: CWE-918
         return new URL(uriTarget).openStream().readAllBytes();

@@ -5,7 +5,7 @@ import org.springframework.web.util.HtmlUtils;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
-public class SafeInterprocXssController {
+class SafeInterprocXssController {
     private void sendHtml(HttpServletResponse res, String content) throws Exception {
         res.getWriter().write(content);
     }

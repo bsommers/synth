@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.*;
 
 @RestController
-public class SafeInterprocSqlController {
+class SafeInterprocSqlController {
     private ResultSet executeQuery(Connection conn, String sql, String param) throws Exception {
         PreparedStatement ps = conn.prepareStatement(sql);
         ps.setString(1, param);

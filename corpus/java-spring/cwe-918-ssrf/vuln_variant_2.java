@@ -5,7 +5,7 @@ import java.net.http.*;
 import java.net.URI;
 
 @RestController
-public class ProxyController {
+class ProxyController {
     @GetMapping("/proxy")
     public String proxy(@RequestParam String endpoint) throws Exception {
         HttpClient client = HttpClient.newHttpClient();

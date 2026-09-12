@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.script.*;
 
 @RestController
-public class CalcController {
+class CalcController {
     @GetMapping("/calc")
     public String calc(@RequestParam String expr) throws Exception {
         ScriptEngine engine = new ScriptEngineManager().getEngineByName("js");

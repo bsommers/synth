@@ -5,7 +5,7 @@ import java.io.*;
 import java.util.Base64;
 
 @RestController
-public class InterprocDeserController {
+class InterprocDeserController {
     private Object unpackBytes(byte[] raw) throws Exception {
         // GOLD: CWE-502
         return new ObjectInputStream(new ByteArrayInputStream(raw)).readObject();

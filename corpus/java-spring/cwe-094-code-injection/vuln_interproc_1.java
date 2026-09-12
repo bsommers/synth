@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.script.*;
 
 @RestController
-public class InterprocEvalController {
+class InterprocEvalController {
     private Object runEval(String code) throws Exception {
         ScriptEngine engine = new ScriptEngineManager().getEngineByName("js");
         // GOLD: CWE-094

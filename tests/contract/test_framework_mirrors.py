@@ -84,3 +84,32 @@ def test_framework_mirror_contains_framework_annotations(mirror_name, expected):
         assert required in text, (
             f"{sample}: missing expected framework annotation '{required}'"
         )
+
+
+def test_java_spring_top_level_classes_package_private():
+    """Java Spring samples must have package-private top-level classes to match filename rules (#67)."""
+    root_dir = REPO_ROOT / "corpus" / "java-spring"
+    violating_files = []
+    for java_file in root_dir.glob("cwe-*/*.java"):
+        for lineno, line in enumerate(java_file.read_text(encoding="utf-8").splitlines(), start=1):
+            if line.startswith("public class "):
+                violating_files.append(f"{java_file.relative_to(REPO_ROOT)}:{lineno}: {line}")
+    assert not violating_files, "Found public class declarations in java-spring:\n" + "\n".join(violating_files)
+
+
+def test_framework_manifests_exist():
+    """Framework mirror suites must contain valid build/dependency manifests (#73)."""
+    go_mod = REPO_ROOT / "corpus" / "go-gin" / "go.mod"
+    assert go_mod.is_file(), "corpus/go-gin/go.mod is missing"
+    assert "module github.com/synth/go-gin" in go_mod.read_text(encoding="utf-8")
+
+    pkg_json = REPO_ROOT / "corpus" / "javascript-express" / "package.json"
+    assert pkg_json.is_file(), "corpus/javascript-express/package.json is missing"
+    pkg_data = json.loads(pkg_json.read_text(encoding="utf-8"))
+    assert pkg_data.get("name") == "synth-express"
+    assert "express" in pkg_data.get("dependencies", {})
+
+    csproj = REPO_ROOT / "corpus" / "csharp-aspnet" / "App.csproj"
+    assert csproj.is_file(), "corpus/csharp-aspnet/App.csproj is missing"
+    assert '<Project Sdk="Microsoft.NET.Sdk.Web">' in csproj.read_text(encoding="utf-8")
+

@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 
 @RestController
-public class SafeTransferController {
+class SafeTransferController {
     private static final String VALID_TOKEN = "spring_csrf_secret_99";
 
     @PostMapping("/safe_transfer")

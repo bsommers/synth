@@ -3,7 +3,7 @@ package com.example.controllers;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public class RunController {
+class RunController {
     @GetMapping("/run")
     public String runScript(@RequestParam String arg) throws Exception {
         // GOLD: CWE-078

@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-public class SafeCalcController {
+class SafeCalcController {
     private static final Map<String, java.util.function.BiFunction<Double, Double, Double>> OPS = Map.of(
         "add", Double::sum,
         "sub", (a, b) -> a - b

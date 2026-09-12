@@ -3,7 +3,7 @@ package com.example.controllers;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public class PingController {
+class PingController {
     @GetMapping("/ping")
     public String ping(@RequestParam String host) throws Exception {
         // GOLD: CWE-078

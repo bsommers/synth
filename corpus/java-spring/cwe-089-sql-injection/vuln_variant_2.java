@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.*;
 
 @RestController
-public class SearchController {
+class SearchController {
     @GetMapping("/search")
     public String search(@RequestParam String q) throws Exception {
         Connection conn = DriverManager.getConnection("jdbc:h2:mem:test");

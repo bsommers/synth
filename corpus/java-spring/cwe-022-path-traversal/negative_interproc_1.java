@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.*;
 
 @RestController
-public class SafeInterprocReadController {
+class SafeInterprocReadController {
     private byte[] loadFile(String path) throws Exception {
         return new FileInputStream(path).readAllBytes();
     }

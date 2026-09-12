@@ -6,7 +6,7 @@ import java.io.*;
 import java.util.*;
 
 @RestController
-public class SafeUploadController {
+class SafeUploadController {
     private static final Set<String> ALLOWED = Set.of(".png", ".jpg");
 
     @PostMapping("/safe_upload")

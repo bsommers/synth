@@ -5,7 +5,7 @@ import java.io.*;
 import java.util.Base64;
 
 @RestController
-public class DeserController {
+class DeserController {
     @GetMapping("/load")
     public String loadObject(@RequestParam String data) throws Exception {
         byte[] bytes = Base64.getDecoder().decode(data);

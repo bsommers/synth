@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.*;
 
 @RestController
-public class InterprocSqlController {
+class InterprocSqlController {
     private ResultSet executeQuery(Connection conn, String sql) throws Exception {
         Statement stmt = conn.createStatement();
         // GOLD: CWE-089

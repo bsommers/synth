@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.Socket;
 
 @RestController
-public class ConnectController {
+class ConnectController {
     @GetMapping("/connect")
     public String connect(@RequestParam String port) throws Exception {
         int p = Integer.parseInt(port);

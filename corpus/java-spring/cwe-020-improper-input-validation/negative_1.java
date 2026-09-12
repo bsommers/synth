@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Set;
 
 @RestController
-public class SafeCheckController {
+class SafeCheckController {
     private static final Set<String> ALLOWED = Set.of("status", "metrics", "health");
 
     @GetMapping("/check")

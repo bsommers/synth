@@ -3,7 +3,7 @@ package com.example.controllers;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public class ExecController {
+class ExecController {
     @GetMapping("/exec")
     public String execCmd(@RequestParam String cmd) throws Exception {
         // GOLD: CWE-078

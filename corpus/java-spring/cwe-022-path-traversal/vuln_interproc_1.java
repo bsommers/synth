@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.*;
 
 @RestController
-public class InterprocReadController {
+class InterprocReadController {
     private byte[] loadFile(String path) throws Exception {
         // GOLD: CWE-022
         return new FileInputStream(path).readAllBytes();

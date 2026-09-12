@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 
 @RestController
-public class SafeInterprocSsrfController {
+class SafeInterprocSsrfController {
     private byte[] requestRemote(String uriTarget) throws Exception {
         return URI.create(uriTarget).toURL().openStream().readAllBytes();
     }
