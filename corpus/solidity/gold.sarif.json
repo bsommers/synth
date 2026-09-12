@@ -593,6 +593,146 @@
           ]
         },
         {
+          "ruleId": "CWE-829",
+          "message": {
+            "text": "Gold-standard CWE-829 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_crossfile_1/CallDispatcher.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_crossfile_1/CallProxy.sol"
+                          },
+                          "region": {
+                            "startLine": 14
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_crossfile_1/CallDispatcher.sol"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-829",
+          "message": {
+            "text": "Gold-standard CWE-829 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_interproc_1.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_interproc_1.sol"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_interproc_1.sol"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-829",
+          "message": {
+            "text": "Gold-standard CWE-829 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_variant_1.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-829",
+          "message": {
+            "text": "Gold-standard CWE-829 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_variant_2.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
           "ruleId": "CWE-841",
           "message": {
             "text": "Gold-standard CWE-841 finding (synthetic corpus)."
@@ -781,146 +921,6 @@
                 },
                 "region": {
                   "startLine": 12
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "CWE-918",
-          "message": {
-            "text": "Gold-standard CWE-918 finding (synthetic corpus)."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "corpus/solidity/cwe-918-ssrf/vuln_crossfile_1/CallDispatcher.sol"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              }
-            }
-          ],
-          "codeFlows": [
-            {
-              "threadFlows": [
-                {
-                  "locations": [
-                    {
-                      "location": {
-                        "physicalLocation": {
-                          "artifactLocation": {
-                            "uri": "corpus/solidity/cwe-918-ssrf/vuln_crossfile_1/CallProxy.sol"
-                          },
-                          "region": {
-                            "startLine": 14
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "location": {
-                        "physicalLocation": {
-                          "artifactLocation": {
-                            "uri": "corpus/solidity/cwe-918-ssrf/vuln_crossfile_1/CallDispatcher.sol"
-                          },
-                          "region": {
-                            "startLine": 7
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "ruleId": "CWE-918",
-          "message": {
-            "text": "Gold-standard CWE-918 finding (synthetic corpus)."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "corpus/solidity/cwe-918-ssrf/vuln_interproc_1.sol"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              }
-            }
-          ],
-          "codeFlows": [
-            {
-              "threadFlows": [
-                {
-                  "locations": [
-                    {
-                      "location": {
-                        "physicalLocation": {
-                          "artifactLocation": {
-                            "uri": "corpus/solidity/cwe-918-ssrf/vuln_interproc_1.sol"
-                          },
-                          "region": {
-                            "startLine": 13
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "location": {
-                        "physicalLocation": {
-                          "artifactLocation": {
-                            "uri": "corpus/solidity/cwe-918-ssrf/vuln_interproc_1.sol"
-                          },
-                          "region": {
-                            "startLine": 7
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "ruleId": "CWE-918",
-          "message": {
-            "text": "Gold-standard CWE-918 finding (synthetic corpus)."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "corpus/solidity/cwe-918-ssrf/vuln_variant_1.sol"
-                },
-                "region": {
-                  "startLine": 7
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "CWE-918",
-          "message": {
-            "text": "Gold-standard CWE-918 finding (synthetic corpus)."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "corpus/solidity/cwe-918-ssrf/vuln_variant_2.sol"
-                },
-                "region": {
-                  "startLine": 7
                 }
               }
             }

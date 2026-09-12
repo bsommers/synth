@@ -156,7 +156,7 @@ scores zero.
 | CWE-077 | command-injection-general | Command Injection (general) | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | — | — | — | — | Subsumed by CWE-078. |
 | CWE-119 | memory-buffer-bounds | Improper Restriction of Operations within Memory Buffer Bounds | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | — | — | — | — | Subsumed by CWE-787/125. |
 | CWE-798 | hardcoded-credentials | Use of Hard-coded Credentials | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no | no | no |  |
-| CWE-918 | ssrf | Server-Side Request Forgery | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | no | no | no | no |  |
+| CWE-829 | untrusted-call | Inclusion of Functionality from Untrusted Control Sphere | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | no | no | no | no |  |
 | CWE-306 | missing-authentication-critical-function | Missing Authentication for Critical Function | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no | no | no |  |
 | CWE-362 | race-condition | Race Condition (Concurrent Execution, Improper Synchronization) | yes | yes | omitted | yes | yes | yes | yes | omitted | yes | omitted | omitted | no | **false** | yes | **no** | **no** | no | no | no | no | no | PHP share-nothing process-isolated execution model. |
 | CWE-269 | improper-privilege-management | Improper Privilege Management | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no | no | no |  |
@@ -193,7 +193,7 @@ Authoritative taxonomy for smart contract weaknesses in Solidity (`corpus/solidi
 | CWE-362 | SWC-116 | race-condition | Race Condition (Timestamp Dependence) | yes | no | false | no | Miner-manipulated block.timestamp vs verifiable randomness / multi-block delay. |
 | CWE-276 | SWC-100 | incorrect-default-permissions | Incorrect Default Permissions | yes | no | false | no | Public visibility on internal state function vs explicit internal/private. |
 | CWE-020 | SWC-128 | improper-input-validation | Improper Input Validation | yes | no | true | no | Zero-address checks & unbounded loop limits vs unvalidated input. |
-| CWE-918 | SWC-107 | ssrf | Server-Side Request Forgery (Arbitrary External Call) | yes | no | true | no | Arbitrary external call/delegatecall to untrusted address vs target allowlist. |
+| CWE-829 | SWC-112 | untrusted-call | Inclusion of Functionality from Untrusted Control Sphere (Arbitrary External Call) | yes | no | true | no | Arbitrary external call/delegatecall to untrusted address vs target allowlist. |
 
 **Solidity Totals**: 10 applicable classes (22 single-function variants, 5 inter-procedural depth variants, 5 cross-file depth variants, 32 total findings). Two classes are flagged `needs_3rd_variant: yes` (CWE-841 and CWE-190).
 

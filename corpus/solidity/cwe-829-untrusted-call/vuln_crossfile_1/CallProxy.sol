@@ -10,7 +10,7 @@ contract CallProxy {
         dispatcher = CallDispatcher(_dispatcher);
     }
 
-    // SOURCE: CWE-918
+    // SOURCE: CWE-829
     function proxyCall(address destination, bytes calldata payload) external returns (bytes memory) {
         return dispatcher.dispatch(destination, payload);
     }

@@ -1,6 +1,6 @@
 public class vuln_variant_1 {
-    // GOLD: CWE-352
     public void transferFunds(String sessionUser, String toAccount, double amount) {
+        // GOLD: CWE-352
         Ledger.transfer(sessionUser, toAccount, amount);
     }
 

@@ -22,7 +22,7 @@
                   "uri": "corpus/polyglot-microservices/cwe-022-path-traversal/vuln_variant_1.py"
                 },
                 "region": {
-                  "startLine": 6
+                  "startLine": 7
                 }
               }
             }

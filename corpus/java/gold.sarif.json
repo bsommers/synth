@@ -1008,7 +1008,7 @@
                   "uri": "corpus/java/cwe-306-missing-authentication-critical-function/vuln_variant_1.java"
                 },
                 "region": {
-                  "startLine": 3
+                  "startLine": 4
                 }
               }
             }
@@ -1044,7 +1044,7 @@
                   "uri": "corpus/java/cwe-352-csrf/vuln_variant_1.java"
                 },
                 "region": {
-                  "startLine": 3
+                  "startLine": 4
                 }
               }
             }
@@ -1364,7 +1364,7 @@
                   "uri": "corpus/java/cwe-862-missing-authorization/vuln_variant_1.java"
                 },
                 "region": {
-                  "startLine": 3
+                  "startLine": 4
                 }
               }
             }

@@ -37,4 +37,4 @@ If a CWE does not map cleanly to an ATT&CK or ATLAS technique, it is explicitly 
 | CWE-841 | T1190 | — | Improper enforcement of behavioral workflow (smart contract reentrancy) |
 | CWE-862 | T1068 | — | Missing authorization checks |
 | CWE-863 | T1068 | — | Incorrect authorization enforcement |
-| CWE-918 | T1190 | — | Server-side request forgery against backend infrastructure |
+| CWE-829 | T1195 | — | Inclusion of functionality from untrusted control sphere (arbitrary external call) |

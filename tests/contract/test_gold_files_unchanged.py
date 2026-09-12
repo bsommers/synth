@@ -19,9 +19,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 # sha256 of each corpus/<lang>/gold.sarif.json, updated for feature 007 (specs/007-codeflows-partial-credit).
 # The only difference from feature 006 is the additive codeFlows field on depth samples (SOURCE: marker).
 EXPECTED_SHA256 = {
-    # 007: java depth samples annotated with codeFlows (57 findings).
-    "java": "cb8dc53d860dc723ce9a50dab26e0fa4d23e0194a69e9ff9229817b73396e0c3",
-    # 007: go depth samples annotated with codeFlows (57 findings).
+    # Task 14: java vuln_variant_1 markers moved to sink body (57 findings).
+    "java": "dd5e2d84a8474e7b804dbae337ff11e49c75b38a6966ae947cd6e01691e93604",
+    # go: unchanged.
     "go": "5219ca7038a66ef32c0fe24caf5f7b0bbb27286bbbb3cc7a3dcb845fd2bdc0ca",
     # 007: python depth samples annotated with codeFlows (50 findings).
     "python": "cffd94c7d5443fbf29b7155d48c0ea7aaf5d577a89eb264278b1a3ad3c1a8bce",
@@ -41,8 +41,8 @@ EXPECTED_SHA256 = {
     "typescript": "90110590ba0424493bf8183409fc62d086fc457272808b27acc3909a3fe84a18",
     # 017: php depth samples annotated with codeFlows (50 findings).
     "php": "4e10bedc1e6d68b5e19b7481c97a76b51d22675ddcbb00a8926b57fbd061dbb0",
-    # 018: solidity depth samples annotated with codeFlows (32 findings).
-    "solidity": "5d1736fb9deafb2132621ed14f58d69aafe86923da9c2bb66fffb3d0354ca82f",
+    # Task 14: solidity cwe-918-ssrf renamed to cwe-829-untrusted-call, markers updated (32 findings).
+    "solidity": "23461449ce6f377745f1cb5ca34d9bb898aa57559845bd02eeece5004baaca72",
     # 019: async depth suites annotated with codeFlows (35 findings each).
     "async-python": "b3cbac822ebca7b240c956c6c3834942873eb9f0e3de1206a179428b89ab11dc",
     "async-javascript": "c6351bdc0f0fbe1169ad4a16a3448a88fae1bd2e9017c4bb4b834ad271f30d44",
@@ -50,6 +50,8 @@ EXPECTED_SHA256 = {
     "async-csharp": "c788735e19a968713b18e450d13a6ce2fc0121f682d0da6e73bdc3a44b7eaecb",
     # Task 13: iac-supply-chain gold suite (6 findings).
     "iac-supply-chain": "8fc2a95be6adfd8de11811d6990a32b75a1c3bf542caf1c751d5562d92e2a184",
+    # Task 14: polyglot-microservices CWE-022 marker moved to open() sink (7 findings).
+    "polyglot-microservices": "d536193ed46601a03b34aa6001bb43421b503a7cb696cb9183e01405a4646694",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

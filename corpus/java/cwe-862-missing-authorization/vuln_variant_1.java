@@ -1,6 +1,6 @@
 public class vuln_variant_1 {
-    // GOLD: CWE-862
     public void deleteAccount(String requestingUser, String targetAccountId) {
+        // GOLD: CWE-862
         AccountStore.delete(targetAccountId);
     }
 
