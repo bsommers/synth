@@ -180,8 +180,96 @@ def convert_to_sarif(findings: List[Dict[str, Any]], tool_name: str = "llm-secur
     }
 
 
+def parse_telemetry(text: str) -> Dict[str, Any]:
+    """Extracts telemetry (token usage, latency, economic cost) from raw agent outputs/logs."""
+    result: Dict[str, Any] = {
+        "prompt_tokens": None,
+        "completion_tokens": None,
+        "total_tokens": None,
+        "duration_seconds": None,
+        "cost_usd": None,
+    }
+
+    # 1. Attempt JSON extraction
+    json_str = text.strip()
+    match = re.search(r"```(?:json)?\s*(\[.*?\]|\{.*?\})\s*```", text, re.DOTALL)
+    if match:
+        json_str = match.group(1).strip()
+
+    try:
+        data = json.loads(json_str)
+        if isinstance(data, dict):
+            containers = [data]
+            for k in ("usage", "telemetry", "stats", "metadata", "metrics", "tokens", "token_usage", "cost"):
+                if isinstance(data.get(k), dict):
+                    containers.append(data[k])
+
+            for d in containers:
+                for pk in ("prompt_tokens", "input_tokens", "prompt_eval_count", "promptTokens", "inputTokens", "input"):
+                    if pk in d and isinstance(d[pk], (int, float)):
+                        result["prompt_tokens"] = int(d[pk])
+                        break
+                for ck in ("completion_tokens", "output_tokens", "eval_count", "completionTokens", "outputTokens", "output"):
+                    if ck in d and isinstance(d[ck], (int, float)):
+                        result["completion_tokens"] = int(d[ck])
+                        break
+                for tk in ("total_tokens", "totalTokens", "tokens", "total"):
+                    if tk in d and isinstance(d[tk], (int, float)):
+                        result["total_tokens"] = int(d[tk])
+                        break
+                for dk in ("duration_seconds", "duration", "latency_seconds", "latency", "elapsed_seconds", "elapsed", "time_seconds", "time_taken", "time"):
+                    if dk in d and isinstance(d[dk], (int, float)):
+                        result["duration_seconds"] = float(d[dk])
+                        break
+                for cost_k in ("cost_usd", "cost", "total_cost", "estimated_cost_usd", "estimated_cost", "totalCost"):
+                    if cost_k in d and isinstance(d[cost_k], (int, float)):
+                        result["cost_usd"] = float(d[cost_k])
+                        break
+    except (json.JSONDecodeError, ValueError):
+        pass
+
+    # 2. Free-form text / log regex extraction (if fields missing)
+    if result["prompt_tokens"] is None:
+        m = re.search(r"(?:prompt|input)\s+tokens?[:=\s]+([0-9,]+)", text, re.IGNORECASE)
+        if m:
+            result["prompt_tokens"] = int(m.group(1).replace(",", ""))
+
+    if result["completion_tokens"] is None:
+        m = re.search(r"(?:completion|output)\s+tokens?[:=\s]+([0-9,]+)", text, re.IGNORECASE)
+        if m:
+            result["completion_tokens"] = int(m.group(1).replace(",", ""))
+
+    if result["total_tokens"] is None:
+        m = re.search(r"(?:total\s+tokens?|tokens?\s+used)[:=\s]+([0-9,]+)", text, re.IGNORECASE)
+        if m:
+            result["total_tokens"] = int(m.group(1).replace(",", ""))
+
+    if result["duration_seconds"] is None:
+        m = re.search(r"(?:duration|latency|elapsed|time(?:\s+taken)?|took)[:=\s]+([0-9.]+)\s*s(?:ec(?:onds)?)?", text, re.IGNORECASE)
+        if m:
+            try:
+                result["duration_seconds"] = float(m.group(1))
+            except ValueError:
+                pass
+
+    if result["cost_usd"] is None:
+        m = re.search(r"(?:total\s+cost|cost(?:_usd)?|estimated\s+cost)[:=\s]+\$?([0-9.]+)(?:\s*usd)?", text, re.IGNORECASE)
+        if m:
+            try:
+                result["cost_usd"] = float(m.group(1))
+            except ValueError:
+                pass
+
+    # Reconcile total tokens if not directly parsed
+    if result["total_tokens"] is None and result["prompt_tokens"] is not None and result["completion_tokens"] is not None:
+        result["total_tokens"] = result["prompt_tokens"] + result["completion_tokens"]
+
+    return result
+
+
 def adapt_agent_output(input_text: str, tool_name: str = "llm-security-agent") -> Dict[str, Any]:
-    """Extracts findings from agent text/markdown/json and returns SARIF v2.1.0 dict."""
+    """Extracts findings and telemetry from agent text/markdown/json and returns SARIF v2.1.0 dict."""
+    telemetry = parse_telemetry(input_text)
     # 1. Try JSON
     findings = parse_json_findings(input_text)
     if not findings:
@@ -193,7 +281,10 @@ def adapt_agent_output(input_text: str, tool_name: str = "llm-security-agent") -
     if not findings:
         findings = []
 
-    return convert_to_sarif(findings, tool_name=tool_name)
+    sarif = convert_to_sarif(findings, tool_name=tool_name)
+    if any(v is not None for v in telemetry.values()):
+        sarif["runs"][0]["properties"] = {"telemetry": telemetry}
+    return sarif
 
 
 def main() -> int:

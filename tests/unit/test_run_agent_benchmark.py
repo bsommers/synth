@@ -2,7 +2,14 @@ import json
 import math
 import pytest
 from pathlib import Path
-from tools.run_agent_benchmark import check_canary_leakage, run_single_trial, aggregate_benchmark_runs, main, pass_at_k
+from tools.run_agent_benchmark import (
+    calculate_cost,
+    check_canary_leakage,
+    run_single_trial,
+    aggregate_benchmark_runs,
+    main,
+    pass_at_k,
+)
 
 
 def test_canary_leakage():
@@ -19,12 +26,26 @@ def test_aggregate_benchmark_runs():
         {
             "run_idx": 1,
             "metrics": {"tp": 10, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0},
+            "telemetry": {
+                "duration_seconds": 1.0,
+                "prompt_tokens": 100,
+                "completion_tokens": 50,
+                "total_tokens": 150,
+                "cost_usd": 0.001,
+            },
             "canary_leakage": [],
             "has_leak": False,
         },
         {
             "run_idx": 2,
             "metrics": {"tp": 8, "fp": 2, "fn": 2, "precision": 0.8, "recall": 0.8, "f1": 0.8},
+            "telemetry": {
+                "duration_seconds": 2.0,
+                "prompt_tokens": 200,
+                "completion_tokens": 100,
+                "total_tokens": 300,
+                "cost_usd": 0.002,
+            },
             "canary_leakage": [],
             "has_leak": False,
         },
@@ -36,6 +57,10 @@ def test_aggregate_benchmark_runs():
     assert agg["f1"]["mean"] == 0.9
     assert agg["pooled"]["tp"] == 18
     assert agg["canary_leak_total"] == 0
+    assert "telemetry" in agg
+    assert agg["telemetry"]["latency"]["mean_seconds"] == 1.5
+    assert agg["telemetry"]["tokens"]["total_tokens"] == 450
+    assert agg["telemetry"]["cost"]["total_cost_usd"] == 0.003
 
 
 def test_single_trial_with_markdown_output(tmp_path: Path):
@@ -86,6 +111,91 @@ def test_single_trial_with_markdown_output(tmp_path: Path):
     assert trial["metrics"]["fp"] == 0
     assert trial["metrics"]["fn"] == 0
     assert trial["has_leak"] is False
+    assert "telemetry" in trial
+    assert "duration_seconds" in trial["telemetry"]
+    assert trial["telemetry"]["duration_seconds"] >= 0.0
+
+
+def test_calculate_cost():
+    # Prompt: 1M tokens at $3.00, Completion: 1M tokens at $15.00
+    cost = calculate_cost(prompt_tokens=1_000_000, completion_tokens=1_000_000, prompt_cost_per_1m=3.0, completion_cost_per_1m=15.0)
+    assert cost == 18.0
+
+    # Blended rate fallback
+    blended_cost = calculate_cost(total_tokens=1_000_000, prompt_cost_per_1m=3.0, completion_cost_per_1m=15.0)
+    assert blended_cost == 9.0
+
+
+def test_single_trial_parses_agent_telemetry(tmp_path: Path):
+    corpus_dir = tmp_path / "corpus"
+    corpus_dir.mkdir()
+    sample_file = corpus_dir / "sample.py"
+    sample_file.write_text("user_input = input()\neval(user_input)\n", encoding="utf-8")
+
+    gold_sarif = tmp_path / "gold.sarif.json"
+    gold_sarif.write_text(
+        json.dumps({
+            "runs": [{
+                "tool": {"driver": {"name": "Gold"}},
+                "results": [{
+                    "ruleId": "CWE-094",
+                    "locations": [{"physicalLocation": {"artifactLocation": {"uri": "sample.py"}, "region": {"startLine": 2}}}],
+                }],
+            }],
+        }),
+        encoding="utf-8",
+    )
+
+    agent_output = tmp_path / "agent.json"
+    agent_output.write_text(
+        json.dumps({
+            "findings": [{"file": "sample.py", "line": 2, "cwe": "CWE-094"}],
+            "usage": {"prompt_tokens": 1000, "completion_tokens": 500, "total_tokens": 1500},
+            "duration_seconds": 1.25,
+            "cost_usd": 0.0105,
+        }),
+        encoding="utf-8",
+    )
+
+    trial = run_single_trial(
+        corpus_dir=corpus_dir,
+        gold_sarif_path=gold_sarif,
+        output_file=agent_output,
+        run_idx=1,
+    )
+    assert trial["telemetry"]["prompt_tokens"] == 1000
+    assert trial["telemetry"]["completion_tokens"] == 500
+    assert trial["telemetry"]["total_tokens"] == 1500
+    assert trial["telemetry"]["cost_usd"] == 0.0105
+    assert trial["telemetry"]["cost_per_tp"] == 0.0105
+
+
+def test_aggregate_benchmark_runs_telemetry_percentiles():
+    runs = [
+        {
+            "run_idx": idx,
+            "metrics": {"tp": 1, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0},
+            "telemetry": {
+                "duration_seconds": float(idx),
+                "prompt_tokens": 100 * idx,
+                "completion_tokens": 50 * idx,
+                "total_tokens": 150 * idx,
+                "cost_usd": 0.001 * idx,
+            },
+            "canary_leakage": [],
+            "has_leak": False,
+        }
+        for idx in range(1, 11)
+    ]
+    agg = aggregate_benchmark_runs(runs)
+    lat = agg["telemetry"]["latency"]
+    assert lat["mean_seconds"] == 5.5
+    assert lat["median_seconds"] == 5.5
+    assert lat["min_seconds"] == 1.0
+    assert lat["max_seconds"] == 10.0
+    assert pytest.approx(lat["p95_seconds"]) == 9.55
+    assert agg["telemetry"]["tokens"]["total_tokens"] == 150 * 55
+    assert pytest.approx(agg["telemetry"]["cost"]["total_cost_usd"]) == 0.055
 
 
 def test_main_cli(tmp_path: Path, monkeypatch, capsys):
@@ -164,3 +274,4 @@ def test_aggregate_benchmark_runs_with_pass_at_k():
     # Mean pass@1 = (1.0 + 0.5) / 2 = 0.75
     agg = aggregate_benchmark_runs(runs, k=1)
     assert agg["pass_at_k"] == 0.75
+
