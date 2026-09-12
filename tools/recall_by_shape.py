@@ -23,6 +23,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tools.evaluate_scanner import extract_findings_from_sarif, uris_match  # noqa: E402
+from tools.technique_mapping import rules_match  # noqa: E402
 
 SHAPES = ("single_function", "interprocedural", "cross_file")
 
@@ -51,7 +52,7 @@ def _finalize(bucket: dict) -> dict:
     gold = bucket["gold"]
     alerts = bucket.get("alerts", 0)
     matched = bucket["matched"]
-    fp = alerts - matched
+    fp = max(0, alerts - matched)
     recall = round(matched / gold, 4) if gold else None
     precision = round(matched / alerts, 4) if alerts else None
     return {
@@ -64,9 +65,14 @@ def _finalize(bucket: dict) -> dict:
     }
 
 
-def recall_by_shape(gold_path: str, scanner_path: str, tolerance: int = DEFAULT_TOLERANCE) -> dict:
-    """Matching semantics are identical to evaluate_scanner.evaluate_scanner: same rule ID, same
-    URI, within the line tolerance, and each gold finding claimed at most once.
+def recall_by_shape(
+    gold_path: str,
+    scanner_path: str,
+    tolerance: int = DEFAULT_TOLERANCE,
+    allow_aliases: bool = False,
+) -> dict:
+    """Matching semantics are identical to evaluate_scanner.evaluate_scanner: same rule ID (or accepted alias),
+    same URI, within the line tolerance, and each gold finding claimed at most once.
     tests/unit/test_recall_by_shape.py asserts the two agree, so they cannot drift."""
     gold_findings = extract_findings_from_sarif(gold_path)
     scanner_findings = extract_findings_from_sarif(scanner_path)
@@ -75,7 +81,7 @@ def recall_by_shape(gold_path: str, scanner_path: str, tolerance: int = DEFAULT_
     candidates = []
     for s_idx, s in enumerate(scanner_findings):
         for g_idx, g in enumerate(gold_findings):
-            if s.rule_id == g.rule_id and uris_match(g.uri, s.uri):
+            if rules_match(g.rule_id, s.rule_id, allow_aliases=allow_aliases) and uris_match(g.uri, s.uri):
                 dist = abs(s.start_line - g.start_line)
                 if dist <= tolerance:
                     candidates.append((dist, g.start_line, s.start_line, s_idx, g_idx))
@@ -83,11 +89,11 @@ def recall_by_shape(gold_path: str, scanner_path: str, tolerance: int = DEFAULT_
     # Sort candidates by distance (ascending), then gold line, then scan line
     candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
 
-    matched_scan = set()
+    matched_scan = {}
     matched_gold = set()
     for dist, g_line, s_line, s_idx, g_idx in candidates:
         if s_idx not in matched_scan and g_idx not in matched_gold:
-            matched_scan.add(s_idx)
+            matched_scan[s_idx] = g_idx
             matched_gold.add(g_idx)
             gold_findings[g_idx].matched = True
             scanner_findings[s_idx].matched = True
@@ -96,11 +102,18 @@ def recall_by_shape(gold_path: str, scanner_path: str, tolerance: int = DEFAULT_
     by_class: dict = {}
     overall = _empty_bucket()
 
-    for scan_find in scanner_findings:
-        shape = shape_of_uri(scan_find.uri)
+    for s_idx, scan_find in enumerate(scanner_findings):
+        if s_idx in matched_scan:
+            g_idx = matched_scan[s_idx]
+            shape = shape_of_uri(gold_findings[g_idx].uri)
+            rule_id = gold_findings[g_idx].rule_id
+        else:
+            shape = shape_of_uri(scan_find.uri)
+            rule_id = scan_find.rule_id
+
         buckets = [
             by_shape[shape],
-            by_class.setdefault(scan_find.rule_id, {s: _empty_bucket() for s in SHAPES})[shape],
+            by_class.setdefault(rule_id, {s: _empty_bucket() for s in SHAPES})[shape],
             overall,
         ]
         for bucket in buckets:
@@ -136,10 +149,18 @@ def main() -> int:
     parser.add_argument("--gold", required=True)
     parser.add_argument("--scanner", required=True)
     parser.add_argument("--tolerance", type=int, default=DEFAULT_TOLERANCE)
+    parser.add_argument(
+        "--allow-aliases",
+        action="store_true",
+        default=False,
+        help="Allow known CWE rule aliases when matching findings",
+    )
     args = parser.parse_args()
 
     try:
-        result = recall_by_shape(args.gold, args.scanner, tolerance=args.tolerance)
+        result = recall_by_shape(
+            args.gold, args.scanner, tolerance=args.tolerance, allow_aliases=args.allow_aliases
+        )
     except (OSError, json.JSONDecodeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

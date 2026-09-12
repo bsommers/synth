@@ -165,3 +165,70 @@ def test_precision_and_false_positives_by_shape(tmp_path):
     assert interproc["recall"] == 1.0
     assert interproc["precision"] == 0.5
 
+
+def test_recall_by_shape_relative_uri_no_negative_fp(tmp_path):
+    gold = _write(
+        tmp_path,
+        "gold.json",
+        [("CWE-089", "corpus/c/cwe-089/vuln_crossfile_1/main.c", 10)],
+    )
+    scanner = _write(
+        tmp_path,
+        "scanner.json",
+        [("CWE-089", "main.c", 10)],
+    )
+    res = recall_by_shape(gold, scanner, tolerance=1)
+    assert res["by_shape"]["cross_file"]["matched"] == 1
+    assert res["by_shape"]["cross_file"]["alerts"] == 1
+    assert res["by_shape"]["cross_file"]["fp"] == 0
+    assert res["by_shape"]["single_function"]["alerts"] == 0
+    assert res["by_shape"]["single_function"]["fp"] == 0
+
+
+def test_recall_by_shape_allow_aliases(tmp_path):
+    gold = _write(
+        tmp_path,
+        "gold.json",
+        [("CWE-078", "corpus/c/cwe-078/vuln_crossfile_1/main.c", 10)],
+    )
+    scanner = _write(
+        tmp_path,
+        "scanner.json",
+        [("CWE-077", "main.c", 10)],
+    )
+    no_alias = recall_by_shape(gold, scanner, tolerance=1, allow_aliases=False)
+    assert no_alias["by_shape"]["cross_file"]["matched"] == 0
+
+    with_alias = recall_by_shape(gold, scanner, tolerance=1, allow_aliases=True)
+    assert with_alias["by_shape"]["cross_file"]["matched"] == 1
+    assert with_alias["by_shape"]["cross_file"]["alerts"] == 1
+    assert with_alias["by_shape"]["cross_file"]["fp"] == 0
+    assert with_alias["by_class"]["CWE-078"]["cross_file"]["matched"] == 1
+    assert with_alias["by_class"]["CWE-078"]["cross_file"]["fp"] == 0
+
+
+def test_recall_by_shape_cli_allow_aliases(tmp_path, monkeypatch, capsys):
+    from tools.recall_by_shape import main
+
+    gold = _write(
+        tmp_path,
+        "gold.json",
+        [("CWE-078", "corpus/c/cwe-078/vuln_crossfile_1/main.c", 10)],
+    )
+    scanner = _write(
+        tmp_path,
+        "scanner.json",
+        [("CWE-077", "main.c", 10)],
+    )
+    monkeypatch.setattr(
+        "sys.argv",
+        ["recall_by_shape.py", "--gold", gold, "--scanner", scanner, "--allow-aliases"],
+    )
+    ret = main()
+    assert ret == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["by_shape"]["cross_file"]["matched"] == 1
+    assert out["by_shape"]["cross_file"]["alerts"] == 1
+    assert out["by_shape"]["cross_file"]["fp"] == 0
+
+
