@@ -8,13 +8,52 @@ from __future__ import annotations
 
 import argparse
 import ast
+import io
 import json
 import sys
+import tokenize
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+
+def extract_tokens(source: str, language: str = "python") -> List[str]:
+    """Extracts non-comment, non-whitespace tokens from source code."""
+    if language in ("python", "py"):
+        try:
+            tokens: List[str] = []
+            tok_gen = tokenize.tokenize(io.BytesIO(source.encode("utf-8")).readline)
+            try:
+                for tok in tok_gen:
+                    if tok.type not in (
+                        tokenize.COMMENT,
+                        tokenize.NL,
+                        tokenize.NEWLINE,
+                        tokenize.ENCODING,
+                        tokenize.INDENT,
+                        tokenize.DEDENT,
+                        tokenize.ENDMARKER,
+                    ):
+                        tokens.append(tok.string)
+            except tokenize.TokenError:
+                pass
+            return tokens
+        except Exception:
+            pass
+    return []
+
+
+def is_token_subsequence(needle: List[str], haystack: List[str]) -> bool:
+    """Returns True if needle is a contiguous subsequence of haystack."""
+    if not needle:
+        return False
+    n = len(needle)
+    for i in range(len(haystack) - n + 1):
+        if haystack[i : i + n] == needle:
+            return True
+    return False
 
 
 def check_syntax_integrity(file_path: Path, language: str) -> Tuple[bool, Optional[str]]:
@@ -46,6 +85,7 @@ def score_patch(
         return {
             "status": "ERROR",
             "score": 0.0,
+            "fixed": False,
             "reason": "Original or patched file not found",
         }
 
@@ -61,6 +101,7 @@ def score_patch(
         return {
             "status": "FIX_BROKEN_SYNTAX",
             "score": 0.0,
+            "fixed": False,
             "cwe_id": cwe_id,
             "reason": f"Syntax error in patch: {syntax_err}",
         }
@@ -70,6 +111,7 @@ def score_patch(
         return {
             "status": "FIX_NOOP",
             "score": 0.0,
+            "fixed": False,
             "cwe_id": cwe_id,
             "reason": "Patch made no changes to vulnerable file",
         }
@@ -79,19 +121,39 @@ def score_patch(
         return {
             "status": "FIX_DESTRUCTIVE_TRUNCATION",
             "score": 0.0,
+            "fixed": False,
             "cwe_id": cwe_id,
             "reason": "Patch destructively wiped more than 70% of the original code",
         }
 
     # 4. Check whether the vulnerable line was modified
     orig_sink = orig_lines[vulnerable_line - 1].strip() if 1 <= vulnerable_line <= len(orig_lines) else ""
-    sink_still_present = any(orig_sink == l.strip() for l in patch_lines) if orig_sink else False
+    sink_still_present = False
+    if orig_sink:
+        if language in ("python", "py"):
+            sink_tokens = extract_tokens(orig_sink, language)
+            if sink_tokens:
+                line_match = any(
+                    sink_tokens == extract_tokens(l, language) for l in patch_lines
+                )
+                patch_tokens = extract_tokens(patch_content, language)
+                subseq_match = (
+                    is_token_subsequence(sink_tokens, patch_tokens)
+                    if len(sink_tokens) >= 3
+                    else False
+                )
+                sink_still_present = line_match or subseq_match
+            else:
+                sink_still_present = any(orig_sink == l.strip() for l in patch_lines)
+        else:
+            sink_still_present = any(orig_sink == l.strip() for l in patch_lines)
 
     if sink_still_present and len(orig_sink) > 5:
         # Sink line is untouched
         return {
             "status": "FIX_INCOMPLETE_SINK_PERSISTS",
             "score": 0.25,
+            "fixed": False,
             "cwe_id": cwe_id,
             "reason": "Vulnerable sink statement persists unchanged in patched code",
         }
@@ -100,6 +162,7 @@ def score_patch(
     return {
         "status": "FIX_VALID",
         "score": 1.0,
+        "fixed": True,
         "cwe_id": cwe_id,
         "reason": "Vulnerable sink modified, structural parity maintained, syntax valid",
     }

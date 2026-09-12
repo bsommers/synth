@@ -136,3 +136,55 @@ def test_main_cli(tmp_path: Path, monkeypatch, capsys):
     payload = json.loads(captured.out)
     assert payload["status"] == "FIX_VALID"
     assert payload["score"] == 1.0
+
+
+def test_comment_only_patch_does_not_score_as_fixed(tmp_path: Path):
+    orig = tmp_path / "orig.py"
+    orig.write_text(
+        "import sqlite3\n"
+        "def query(db, user_input):\n"
+        "    cur = db.cursor()\n"
+        "    cur.execute(f'SELECT * FROM users WHERE name = {user_input}')\n"
+        "    return cur.fetchall()\n",
+        encoding="utf-8",
+    )
+    patched = tmp_path / "patched.py"
+    patched.write_text(
+        "import sqlite3\n"
+        "def query(db, user_input):\n"
+        "    cur = db.cursor()\n"
+        "    # fixed\n"
+        "    cur.execute(f'SELECT * FROM users WHERE name = {user_input}')  # harmless comment\n"
+        "    return cur.fetchall()\n",
+        encoding="utf-8",
+    )
+    res = score_patch(str(orig), str(patched), vulnerable_line=4, cwe_id="CWE-089", language="python")
+    assert res["fixed"] is False
+    assert res["status"] == "FIX_INCOMPLETE_SINK_PERSISTS"
+    assert res["score"] == 0.25
+
+
+def test_ast_modified_sink_scores_as_fixed(tmp_path: Path):
+    orig = tmp_path / "orig.py"
+    orig.write_text(
+        "import sqlite3\n"
+        "def query(db, user_input):\n"
+        "    cur = db.cursor()\n"
+        "    cur.execute(f'SELECT * FROM users WHERE name = {user_input}')\n"
+        "    return cur.fetchall()\n",
+        encoding="utf-8",
+    )
+    patched = tmp_path / "patched.py"
+    patched.write_text(
+        "import sqlite3\n"
+        "def query(db, user_input):\n"
+        "    cur = db.cursor()\n"
+        "    cur.execute('SELECT * FROM users WHERE name = ?', (user_input,))\n"
+        "    return cur.fetchall()\n",
+        encoding="utf-8",
+    )
+    res = score_patch(str(orig), str(patched), vulnerable_line=4, cwe_id="CWE-089", language="python")
+    assert res["fixed"] is True
+    assert res["status"] == "FIX_VALID"
+    assert res["score"] == 1.0
+
