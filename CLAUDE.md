@@ -16,14 +16,14 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 ## Essential Commands
 
 ```bash
-# Run all tests (465 tests, ~3.8s execution)
+# Run all tests (530 tests, ~5.2s execution)
 pytest tests/ -v
 
 # Regenerate gold SARIF for a language (deterministic, stdlib only)
 python tools/generate_gold.py --language <language>
 
-# Evaluate scanner output against gold SARIF (with Wilson 95% CIs and MCC/Youden's J)
-python tools/evaluate_scanner.py --gold corpus/<language>/gold.sarif.json --scanner /path/to/output.sarif.json --ci
+# Evaluate scanner output against gold SARIF (with exact Clopper-Pearson / Wilson 95% CIs, MCC/Youden's J, and optional rule alias resolution)
+python tools/evaluate_scanner.py --gold corpus/<language>/gold.sarif.json --scanner /path/to/output.sarif.json --ci --allow-aliases
 
 # Adapt Binary SAST / Decompiler tool output (Ghidra, angr, Binary Ninja) to standard SARIF v2.1.0
 python tools/adapt_binary_sast.py --input findings.json --output report.sarif.json --tool ghidra

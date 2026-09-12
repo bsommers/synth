@@ -377,6 +377,17 @@ This inspects whether the scanner reported a SARIF `codeFlows` path matching the
 
 Additionally, every CWE class in the taxonomy is mapped to MITRE ATT&CK Enterprise and ATLAS technique IDs in [`corpus/TECHNIQUE_MAPPING.md`](../corpus/TECHNIQUE_MAPPING.md) (validated via `python tools/technique_mapping.py --validate`). `tools/score_codeflows.py` automatically includes a `by_technique` rollup aggregating TP, FP, and FN across mapped technique IDs (such as `T1190` Exploit Public-Facing Application and `T1059` Command and Scripting Interpreter).
 
+## Statistical confidence intervals and effective sample size ($N_{\text{eff}}$)
+
+All precision and recall metrics in this benchmark are binomial proportions estimated over small denominators. To quantify statistical uncertainty:
+- **Exact Clopper-Pearson 95% confidence intervals** are computed for small strata ($n < 10$), ensuring rigorous coverage on single-digit sample sets (e.g. $n=1$ yields $[0.0000, 0.9750]$).
+- **Wilson score intervals** are used for larger cohorts ($n \ge 10$).
+- Pass the `--ci` flag to `tools/evaluate_scanner.py` to output confidence bounds.
+
+Furthermore, because identical vulnerability patterns are ported across languages in this corpus, instances within the same template cluster exhibit intra-class correlation ($\rho \approx 0.45$). To prevent overestimating statistical power, effective sample sizes are calculated using design effect adjustments:
+$$N_{\text{eff}} = \frac{N_{\text{nominal}}}{1 + (\bar{m} - 1)\rho}$$
+With $N_{\text{nominal}} \approx 700$, average cluster size $\bar{m} \approx 2.24$, and design effect $\text{DEFF} \approx 1.558$, the effective sample size is $N_{\text{eff}} \approx 449.3$. `tools/stats.py --effective-n` and `tools/irt_calibration.py` (with Firth-penalized likelihood) natively account for this design effect.
+
 ## Reproducing this
 
 ```bash

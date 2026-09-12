@@ -18,7 +18,7 @@ javascript: complete (2026-09-08)
 csharp: complete (2026-09-09)
 typescript: complete (2026-09-10)
 php: complete (2026-09-10)
-solidity: complete (2026-09-10)
+solidity: complete (2026-09-10) — 10 smart contract classes (arbitrary external call classified under CWE-829 / SWC-112)
 
 <!-- depth-sample rollout (specs/005-interprocedural-depth), tracked separately from language
      completion above: a language is "complete" once its classes are covered, and gains depth
@@ -35,7 +35,7 @@ javascript: depth complete (2026-09-08)
 csharp: depth complete (2026-09-09)
 typescript: depth complete (2026-09-10)
 php: depth complete (2026-09-10)
-solidity: depth complete (2026-09-10)
+solidity: depth complete (2026-09-10) — inter-procedural & cross-file smart contract depth (CWE-829 / SWC-112)
 
 <!-- framework-mirror rollout (specs/010-framework-mirrors) -->
 
@@ -50,27 +50,27 @@ csharp-aspnet: complete (2026-09-10)
 
 <!-- async & event-loop depth suites (specs/019-async-event-loop-depth) -->
 
-async-python: complete (2026-09-11)
-async-javascript: complete (2026-09-11)
-async-go: complete (2026-09-11)
-async-csharp: complete (2026-09-11)
+async-python: complete (2026-09-11) — Python asyncio event-loop taint suite (4 classes, 35 gold findings, 59 files)
+async-javascript: complete (2026-09-11) — JavaScript/Node Promise & event-loop suite (4 classes, 35 gold findings, 59 files)
+async-go: complete (2026-09-11) — Go goroutine channel/concurrency suite (4 classes, 35 gold findings, 59 files)
+async-csharp: complete (2026-09-11) — C# async/await Task concurrency suite (4 classes, 35 gold findings, 59 files)
 
 <!-- companion threat & adversarial suites -->
 
-prompt-injection: complete (2026-09-11)
-adversarial: complete (2026-09-11)
-stored-injection: complete (2026-09-11)
-crypto-jwt-ssrf: complete (2026-09-11)
-iac-supply-chain: complete (2026-09-11)
+prompt-injection: complete (2026-09-11) — Python pilot threat suite (N=9 samples [6 positive, 3 negative], 6 gold findings, single-language prototype)
+adversarial: complete (2026-09-11) — Python adversarial evade-and-obfuscate suite (N=9 samples [6 positive, 3 negative], 6 gold findings, single-language prototype)
+stored-injection: complete (2026-09-11) — Python/JavaScript multi-stage persistence suite (N=14 samples [6 positive, 8 negative/crossfile], 6 gold findings)
+crypto-jwt-ssrf: complete (2026-09-11) — Python JWT SSRF cryptographic suite (N=9 samples [6 positive, 3 negative], 6 gold findings, single-language prototype)
+iac-supply-chain: complete (2026-09-11) — Multi-format IaC suite [Terraform/K8s/GitHub Actions/Dockerfile] (N=8 samples [6 positive, 2 negative], 6 gold findings)
 
 <!-- low-level assembly & binary sast suites (Phase 5) -->
 
-x86_64-asm: complete (2026-09-11)
-arm64-asm: complete (2026-09-11)
-wasm: complete (2026-09-11)
+x86_64-asm: complete (2026-09-11) — x86_64 Assembly binary SAST suite (16 files, 10 gold findings)
+arm64-asm: complete (2026-09-11) — ARM64 Assembly binary SAST suite (14 files, 9 gold findings)
+wasm: complete (2026-09-11) — WebAssembly WAT binary SAST suite (14 files, 9 gold findings)
 
 <!-- polyglot distributed microservice suites (Phase 4.2) -->
 
-polyglot-microservices: complete (2026-09-11)
+polyglot-microservices: complete (2026-09-11) — Multi-service polyglot architecture [Python/Go/Node/Java] (N=12 files, 7 gold findings)
 
 
