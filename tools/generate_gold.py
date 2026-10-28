@@ -389,6 +389,8 @@ def _load_needs_3rd_variant(taxonomy_path: Path, language: Optional[str] = None)
         "arm64-asm",
         "wasm",
         "polyglot-microservices",
+        "concurrency-toctou",
+        "xxe-deserialization",
     ):
         return needs
     if not taxonomy_path.exists():

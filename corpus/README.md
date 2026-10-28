@@ -43,8 +43,10 @@ corpus/csharp-aspnet/               # ASP.NET Core web entrypoint mirror (specs/
 corpus/prompt-injection/            # AI agent prompt-injection susceptibility suite
 corpus/adversarial/                 # Lying comments, decoy sanitizers & dead-code sinks
 corpus/stored-injection/            # Second-order SQLi & stored XSS database round trips
-corpus/crypto-jwt-ssrf/             # AES ECB mode, static IVs, JWT unverified, SSRF bypasses
+corpus/crypto-jwt-ssrf/             # Polyglot crypto misuse, weak hash/PRNG, JWT unverified, SSRF bypasses (Python/Go/JS/Java/C#)
 corpus/iac-supply-chain/            # Terraform ingress, K8s pods, secrets, npm postinstall
+corpus/concurrency-toctou/          # Filesystem TOCTOU races, shared-state races & async task races (Python/C/C++/Go/Java)
+corpus/xxe-deserialization/         # XML external entities, entity expansion (Billion Laughs) & unsafe deserialization (Python/Java/C#/PHP)
 corpus/sanitizers/                  # Defensive guard & sanitizer resistance matrix (specs/011)
 ```
 

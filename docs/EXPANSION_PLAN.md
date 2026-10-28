@@ -52,17 +52,17 @@ MITRE catalogues 900+ Common Weakness Enumerations. Synth deliberately **does no
 
 ```mermaid
 flowchart TD
-    subgraph Phase1["Phase 1: High-Value Ecosystem Breadth"]
-        P1A["Subphase 1.1: TypeScript / Bun"]
-        P1B["Subphase 1.2: PHP 8.x / Modern Web"]
-        P1C["Subphase 1.3: Solidity Smart Contracts"]
+    subgraph Phase1["Phase 1: High-Value Ecosystem Breadth (✅ Complete)"]
+        P1A["Subphase 1.1: TypeScript / Bun (✅)"]
+        P1B["Subphase 1.2: PHP 8.x / Modern Web (✅)"]
+        P1C["Subphase 1.3: Solidity Smart Contracts (✅)"]
     end
 
-    subgraph Phase2["Phase 2: Modern Weaknesses (Tier 2 CWEs)"]
-        P2A["Subphase 2.1: SSRF & Network Sinks (CWE-918)"]
-        P2B["Subphase 2.2: Cryptography & Secrets (CWE-327, 798)"]
-        P2C["Subphase 2.3: Concurrency & TOCTOU (CWE-362, 367)"]
-        P2D["Subphase 2.4: XML & Deserialization (CWE-611, 502)"]
+    subgraph Phase2["Phase 2: Modern Weaknesses - Tier 2 CWEs (✅ Complete)"]
+        P2A["Subphase 2.1: SSRF & Network Sinks - CWE-918 (✅)"]
+        P2B["Subphase 2.2: Cryptography & Secrets - CWE-327, 798 (✅)"]
+        P2C["Subphase 2.3: Concurrency & TOCTOU - CWE-362, 367 (✅)"]
+        P2D["Subphase 2.4: XML & Deserialization - CWE-611, 502 (✅)"]
     end
 
     subgraph Phase3["Phase 3: Control-Flow Depth & Sanitizers"]
@@ -130,26 +130,35 @@ Every task is an atomic unit of work that can be executed independently (via sub
 
 ---
 
-### Phase 2: Modern Weakness Additions (Tier 2 CWEs)
+### Phase 2: Modern Weakness Additions (Tier 2 CWEs) (✅ Complete - 2026-10-27)
 
-#### Subphase 2.1: Server-Side Request Forgery & Network Sinks (CWE-918)
+#### Subphase 2.1: Server-Side Request Forgery & Network Sinks (CWE-918) (✅ Complete)
 * **Tasks**:
-  - `CWE918-001`: Add CWE-918 to `corpus/TAXONOMY.md` with ATT&CK T1190 mapping.
-  - `CWE918-002`: Author CWE-918 positive & negative samples across Python, Go, Java, JavaScript, and C#.
-  - `CWE918-003`: Author depth & cross-file SSRF samples (URL builder / HTTP client separation).
-  - `CWE918-004`: Author defensive discipline samples (URL parsing, allowlist validation, DNS pinning).
+  - `CWE918-001`: Add CWE-918 to `corpus/TAXONOMY.md` with ATT&CK T1190 mapping. (✅)
+  - `CWE918-002`: Author CWE-918 positive & negative samples across Python, Go, Java, JavaScript, and C#. (✅)
+  - `CWE918-003`: Author depth & cross-file SSRF samples (URL builder / HTTP client separation). (✅)
+  - `CWE918-004`: Author defensive discipline samples (URL parsing, allowlist validation, DNS pinning). (✅)
 
-#### Subphase 2.2: Cryptographic Primitives & Hardcoded Secrets (CWE-327, CWE-798)
+#### Subphase 2.2: Cryptographic Primitives & Hardcoded Secrets (CWE-327, CWE-328, CWE-338, CWE-347, CWE-798) (✅ Complete)
 * **Tasks**:
-  - `CRYPTO-001`: Add CWE-327 (Weak Cryptography / ECB mode / MD5) and CWE-798 (Hardcoded API keys/passwords) to taxonomy.
-  - `CRYPTO-002`: Author CWE-327 and CWE-798 suites across all primary languages.
-  - `CRYPTO-003`: Author discipline suites (secure CSPRNG vs deterministic PRNG, KMS/Env secrets vs literal strings).
+  - `CRYPTO-001`: Add CWE-327, CWE-328, CWE-338, CWE-347, and CWE-798 to taxonomy. (✅)
+  - `CRYPTO-002`: Author crypto and secrets suites across Python, Go, JavaScript, Java, and C# (36 sample files, 19 gold findings). (✅)
+  - `CRYPTO-003`: Author discipline suites (secure CSPRNG vs deterministic PRNG, KMS/Env secrets vs literal strings). (✅)
+  - `CRYPTO-004`: Author interprocedural and cross-file depth flow paths with SARIF `codeFlows`. (✅)
 
-#### Subphase 2.3: Concurrency, Race Conditions & TOCTOU (CWE-362, CWE-367)
+#### Subphase 2.3: Concurrency, Race Conditions & TOCTOU (CWE-362, CWE-367) (✅ Complete)
 * **Tasks**:
-  - `RACE-001`: Define TOCTOU file access and multithreaded shared-state race condition taxonomy.
-  - `RACE-002`: Author CWE-362/367 samples in Go (goroutines), Java (concurrent threads), C/C++ (pthreads/mutexes), and Python (asyncio/file locks).
-  - `RACE-003`: Author synchronized/mutex-guarded safe counterparts.
+  - `RACE-001`: Define TOCTOU file access and multithreaded shared-state race condition taxonomy. (✅)
+  - `RACE-002`: Author CWE-362/367 samples in Go (goroutines), Java (concurrent threads), C/C++ (pthreads/mutexes), and Python (asyncio/file locks) — 22 files, 10 gold findings. (✅)
+  - `RACE-003`: Author synchronized/mutex-guarded safe counterparts and depth flow paths (`codeFlows`). (✅)
+  - `RACE-004`: Contract verification in `tests/contract/test_concurrency_toctou_corpus.py` and documentation in `docs/CONCURRENCY_TOCTOU_SUITE.md`. (✅)
+
+#### Subphase 2.4: XML External Entities & Unsafe Deserialization (CWE-611, CWE-776, CWE-502) (✅ Complete)
+* **Tasks**:
+  - `XXE-001`: Define XXE, entity expansion (Billion Laughs), and unsafe deserialization taxonomy and technique mappings. (✅)
+  - `XXE-002`: Author CWE-611, CWE-776, and CWE-502 samples across Python, Java, C#, and PHP — 26 files, 11 gold findings. (✅)
+  - `XXE-003`: Author safe parser configuration, defusedxml, prohibit DTD, and JSON/HMAC defensive counterparts. (✅)
+  - `XXE-004`: Contract verification in `tests/contract/test_xxe_deserialization_corpus.py` and documentation in `docs/XXE_DESERIALIZATION_SUITE.md`. (✅)
 
 ---
 

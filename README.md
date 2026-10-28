@@ -45,6 +45,9 @@ python tools/evaluate_scanner.py \
 | [**BENCHMARK_REPORT**](docs/BENCHMARK_REPORT.md) | Comprehensive real-scanner report covering baseline metrics, depth degradation, flow fidelity, and ATT&CK/ATLAS mappings |
 | [**CHANGELOG**](docs/CHANGELOG.md) | Release history, feature versions, and milestone changelog |
 | [**EXPANSION_PLAN**](docs/EXPANSION_PLAN.md) | Master strategic roadmap and execution plan for corpus expansion |
+| [**CONCURRENCY_TOCTOU_SUITE**](docs/CONCURRENCY_TOCTOU_SUITE.md) | Concurrency, filesystem TOCTOU, and shared-state race condition companion suite guide |
+| [**XXE_DESERIALIZATION_SUITE**](docs/XXE_DESERIALIZATION_SUITE.md) | XML external entities, entity expansion, and unsafe deserialization suite guide |
+| [**CRYPTO_JWT_SSRF_SUITE**](docs/CRYPTO_JWT_SSRF_SUITE.md) | Cryptographic misuse, weak hash/PRNG, JWT validation, and SSRF bypass companion suite guide |
 | [**ASYNC_EVENT_LOOP_TAINT_TRACKING**](docs/ASYNC_EVENT_LOOP_TAINT_TRACKING.md) | Technical reference guide on why SAST scanners fail on async/await, promises, and channels |
 | [**EXPLAINER_VIDEO_NOTEBOOK**](docs/EXPLAINER_VIDEO_NOTEBOOK.md) | 10-minute deep dive video/audio overview script optimized for Gemini Notebook / NotebookLM |
 | [**PRESENTATION_SLIDE_DECK_NOTEBOOK**](docs/PRESENTATION_SLIDE_DECK_NOTEBOOK.md) | 28-slide comprehensive presentation deck source with diagrams, tables, and speaker notes |
@@ -93,6 +96,7 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 ### Companion Framework Mirrors, Async Suites & Defensive Matrices
 
 - **Asynchronous & Event-Loop Depth Suites** ([`specs/019-async-event-loop-depth`](specs/019-async-event-loop-depth/)): Dedicated async depth suites testing coroutines, promises, channels, and event loops across Python (`corpus/async-python/`), JavaScript/TypeScript (`corpus/async-javascript/`), Go (`corpus/async-go/`), and C# (`corpus/async-csharp/`).
+- **Companion Threat Suites (7)**: Modern threat surfaces and emerging weakness patterns: Prompt Injection (`corpus/prompt-injection/`), Adversarial Distraction (`corpus/adversarial/`), Stored Injection (`corpus/stored-injection/`), Polyglot Crypto / JWT / SSRF ([`docs/CRYPTO_JWT_SSRF_SUITE.md`](docs/CRYPTO_JWT_SSRF_SUITE.md) in `corpus/crypto-jwt-ssrf/`), Infrastructure-as-Code (`corpus/iac-supply-chain/`), Concurrency / TOCTOU ([`docs/CONCURRENCY_TOCTOU_SUITE.md`](docs/CONCURRENCY_TOCTOU_SUITE.md) in `corpus/concurrency-toctou/`), and XXE / Deserialization ([`docs/XXE_DESERIALIZATION_SUITE.md`](docs/XXE_DESERIALIZATION_SUITE.md) in `corpus/xxe-deserialization/`).
 - **Framework-Annotated Mirrors** ([`specs/010-framework-mirrors`](specs/010-framework-mirrors/), [`specs/014-aspnet-mirror`](specs/014-aspnet-mirror/)): Companion web entrypoint suites for enterprise SAST/DAST benchmarking (`corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`).
 - **Advanced Sanitizer & Defensive Guard Matrix** ([`specs/011-sanitizer-matrix`](specs/011-sanitizer-matrix/)): 24 defensive idiom samples across Python, JS, Java, and Go evaluating sanitizer resistance and false-positive pruning.
 - **Interactive Benchmark Dashboard Generator** ([`specs/012-benchmark-dashboard`](specs/012-benchmark-dashboard/)): Turnkey HTML/CSS/SVG dashboard generator (`tools/generate_dashboard.py` and `run_dashboard.sh`).
@@ -112,10 +116,11 @@ covers.
 
 ```bash
 pip install pytest          # only dependency; the tools themselves are stdlib-only
-python -m pytest tests/ -v  # 530 tests: comparator + generator unit tests, self-consistency per
+python -m pytest tests/ -v  # 557 tests: comparator + generator unit tests, self-consistency per
                              # language, gold-file regression pins, flow-fidelity & technique mapping tests,
                              # dashboard generator tests, stats & uncertainty tests, async depth suite contract tests,
                              # prompt-injection & adversarial suites, stored-injection & crypto/SSRF suites, IaC supply-chain,
+                             # concurrency & TOCTOU suite, XXE & deserialization suite,
                              # runnable app DAST tests, x86_64/ARM64/Wasm low-level assembly suites, polyglot microservice suites,
                              # and ten discipline suites: Rust's unsafe-boundary, Zig's safety-boundary,
                              # C's dangerous-function axis, Python's path-sanitized depth axis, C++'s RAII discipline,

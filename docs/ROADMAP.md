@@ -125,4 +125,25 @@ This document outlines the planned future evolutionary phases for Synth, expandi
   - Pre-registered declared capabilities matrix (`mappings/declared_capabilities.json`).
   - Scientific governance and holdout rotation policy (`docs/BENCHMARK_GOVERNANCE.md`).
 
+---
+
+## 14. Feature 022: Tier 2 Modern Weaknesses Expansion (Phase 2) (✅ Complete - 2026-10-27)
+* **Goal**: Expand Synth into Tier 2 modern weaknesses ("On-The-Cusp" and high-impact web flaws) across polyglot languages, deep interprocedural/cross-file control flows, and hardened false-positive defenses.
+* **Deliverables**:
+  - **Subphase 2.1 & 2.2**: Polyglot & Depth Expansion of Cryptographic Misuse, JWT & SSRF Bypass (`corpus/crypto-jwt-ssrf/`):
+    - Expanded from pilot prototype to 6 weakness classes (`CWE-327` Broken Crypto, `CWE-328` Weak Hash, `CWE-338` Weak PRNG, `CWE-347` JWT Validation, `CWE-798` Hardcoded Secrets, `CWE-918` SSRF Bypass).
+    - 36 sample files, 19 gold findings (7 depth findings with SARIF `codeFlows`), polyglot across Python, Go, JavaScript, Java, and C#.
+    - Verified by `tests/contract/test_crypto_jwt_ssrf_corpus.py` and documented in `docs/CRYPTO_JWT_SSRF_SUITE.md`.
+  - **Subphase 2.3**: Concurrency, Race Conditions & TOCTOU Companion Suite (`corpus/concurrency-toctou/`):
+    - 3 weakness classes: `cwe-367-toctou-filesystem`, `cwe-362-shared-state-race`, and `cwe-362-async-task-race`.
+    - 22 sample files, 10 gold findings (4 depth findings with SARIF `codeFlows`), polyglot across Python, C, C++, Go, and Java.
+    - Verified by `tests/contract/test_concurrency_toctou_corpus.py` and documented in `docs/CONCURRENCY_TOCTOU_SUITE.md`.
+  - **Subphase 2.4**: XML External Entity (XXE) & Deserialization Companion Suite (`corpus/xxe-deserialization/`):
+    - 3 weakness classes: `cwe-611-xxe-injection`, `cwe-776-xml-entity-expansion` (Billion Laughs), and `cwe-502-unsafe-deserialization`.
+    - 26 sample files, 11 gold findings (5 depth findings with SARIF `codeFlows`), polyglot across Python, Java, C#, and PHP.
+    - Verified by `tests/contract/test_xxe_deserialization_corpus.py` and documented in `docs/XXE_DESERIALIZATION_SUITE.md`.
+  - **Taxonomy & Technique Mappings**: Added CWE-328, CWE-338, CWE-367, CWE-776, CWE-502, CWE-611, CWE-362, CWE-798, and CWE-918 to `corpus/TAXONOMY.md` and mapped to MITRE ATT&CK techniques in `corpus/TECHNIQUE_MAPPING.md`.
+  - **Test Suite Expansion**: Total tests expanded to 557 passing tests with full self-consistency, deterministic gold generation, and depth sink discipline contracts.
+
+
 

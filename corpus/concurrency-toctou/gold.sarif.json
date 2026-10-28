@@ -1,0 +1,332 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "synth-gold-generator",
+          "version": "0.1.0"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-362",
+          "message": {
+            "text": "Gold-standard CWE-362 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-362-async-task-race/vuln_interproc_1.py"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/concurrency-toctou/cwe-362-async-task-race/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 15
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/concurrency-toctou/cwe-362-async-task-race/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-362",
+          "message": {
+            "text": "Gold-standard CWE-362 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-362-async-task-race/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-362",
+          "message": {
+            "text": "Gold-standard CWE-362 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-362-async-task-race/vuln_variant_2.cpp"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-362",
+          "message": {
+            "text": "Gold-standard CWE-362 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-362-shared-state-race/vuln_interproc_1.go"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/concurrency-toctou/cwe-362-shared-state-race/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 14
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/concurrency-toctou/cwe-362-shared-state-race/vuln_interproc_1.go"
+                          },
+                          "region": {
+                            "startLine": 9
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-362",
+          "message": {
+            "text": "Gold-standard CWE-362 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-362-shared-state-race/vuln_variant_1.go"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-362",
+          "message": {
+            "text": "Gold-standard CWE-362 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-362-shared-state-race/vuln_variant_2.java"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-367",
+          "message": {
+            "text": "Gold-standard CWE-367 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-367-toctou-filesystem/vuln_crossfile_1/writer.py"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/concurrency-toctou/cwe-367-toctou-filesystem/vuln_crossfile_1/checker.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/concurrency-toctou/cwe-367-toctou-filesystem/vuln_crossfile_1/writer.py"
+                          },
+                          "region": {
+                            "startLine": 3
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-367",
+          "message": {
+            "text": "Gold-standard CWE-367 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-367-toctou-filesystem/vuln_interproc_1.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/concurrency-toctou/cwe-367-toctou-filesystem/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 12
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/concurrency-toctou/cwe-367-toctou-filesystem/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-367",
+          "message": {
+            "text": "Gold-standard CWE-367 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-367-toctou-filesystem/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-367",
+          "message": {
+            "text": "Gold-standard CWE-367 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/concurrency-toctou/cwe-367-toctou-filesystem/vuln_variant_2.c"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

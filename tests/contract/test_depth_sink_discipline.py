@@ -29,7 +29,23 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CORPUS = REPO_ROOT / "corpus"
-LANGUAGES = ("java", "go", "python", "rust", "zig", "c", "cpp", "javascript", "csharp", "typescript", "php", "solidity")
+LANGUAGES = (
+    "java",
+    "go",
+    "python",
+    "rust",
+    "zig",
+    "c",
+    "cpp",
+    "javascript",
+    "csharp",
+    "typescript",
+    "php",
+    "solidity",
+    "crypto-jwt-ssrf",
+    "concurrency-toctou",
+    "xxe-deserialization",
+)
 
 # String-composition constructs, per language. Deliberately excludes arithmetic and indexing.
 #

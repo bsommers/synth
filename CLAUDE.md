@@ -7,7 +7,7 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 - **Languages Supported (15)**: `java`, `go`, `python`, `rust`, `zig`, `c`, `cpp`, `javascript`, `csharp`, `typescript`, `php`, `solidity`, `x86_64-asm`, `arm64-asm`, `wasm`.
 - **Companion Mirrors (5)**: `corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`.
 - **Async & Event-Loop Suites (4)**: `corpus/async-python/`, `corpus/async-javascript/`, `corpus/async-go/`, `corpus/async-csharp/`.
-- **Companion Threat Suites (5)**: `corpus/prompt-injection/`, `corpus/adversarial/`, `corpus/stored-injection/`, `corpus/crypto-jwt-ssrf/`, `corpus/iac-supply-chain/`.
+- **Companion Threat Suites (7)**: `corpus/prompt-injection/`, `corpus/adversarial/`, `corpus/stored-injection/`, `corpus/crypto-jwt-ssrf/` ([`docs/CRYPTO_JWT_SSRF_SUITE.md`](docs/CRYPTO_JWT_SSRF_SUITE.md)), `corpus/iac-supply-chain/`, `corpus/concurrency-toctou/` ([`docs/CONCURRENCY_TOCTOU_SUITE.md`](docs/CONCURRENCY_TOCTOU_SUITE.md)), `corpus/xxe-deserialization/` ([`docs/XXE_DESERIALIZATION_SUITE.md`](docs/XXE_DESERIALIZATION_SUITE.md)).
 - **Low-Level Assembly Suites (3)**: `corpus/x86_64-asm/`, `corpus/arm64-asm/`, `corpus/wasm/`.
 - **Polyglot Distributed Suites (1)**: `corpus/polyglot-microservices/`.
 - **Sanitizers Matrix**: `corpus/sanitizers/` (24 defensive guard samples evaluating FP pruning).
@@ -16,7 +16,7 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 ## Essential Commands
 
 ```bash
-# Run all tests (530 tests, ~5.2s execution)
+# Run all tests (557 tests, ~5.4s execution)
 pytest tests/ -v
 
 # Regenerate gold SARIF for a language (deterministic, stdlib only)
@@ -110,6 +110,6 @@ Once configured, your workflow on this machine is simple:
 
 ## Current Status & Next Steps
 
-- **Completed**: Features 001 through 019 (12 core languages + 5 framework mirrors + 4 async depth suites + sanitizers matrix + HTML dashboard generator + automated CI benchmark matrix & badges).
+- **Completed**: Features 001 through 022 (12 core languages + 5 framework mirrors + 4 async depth suites + sanitizers matrix + HTML dashboard generator + automated CI benchmark matrix & badges + AI agent evaluation tooling + 7 companion threat suites including Phase 2 Tier 2 modern weaknesses expansion).
 
 

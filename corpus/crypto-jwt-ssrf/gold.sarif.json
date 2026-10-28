@@ -19,6 +19,110 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-327-broken-crypto/vuln_crossfile_1/cipher_sink.py"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-327-broken-crypto/vuln_crossfile_1/key_loader.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-327-broken-crypto/vuln_crossfile_1/cipher_sink.py"
+                          },
+                          "region": {
+                            "startLine": 8
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-327",
+          "message": {
+            "text": "Gold-standard CWE-327 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-327-broken-crypto/vuln_interproc_1.py"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-327-broken-crypto/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-327-broken-crypto/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-327",
+          "message": {
+            "text": "Gold-standard CWE-327 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/crypto-jwt-ssrf/cwe-327-broken-crypto/vuln_variant_1.py"
                 },
                 "region": {
@@ -43,6 +147,234 @@
                   "startLine": 9
                 }
               }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-328",
+          "message": {
+            "text": "Gold-standard CWE-328 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-328-weak-hash/vuln_interproc_1.py"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-328-weak-hash/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-328-weak-hash/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-328",
+          "message": {
+            "text": "Gold-standard CWE-328 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-328-weak-hash/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-328",
+          "message": {
+            "text": "Gold-standard CWE-328 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-328-weak-hash/vuln_variant_2.go"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-338",
+          "message": {
+            "text": "Gold-standard CWE-338 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-338-weak-prng/vuln_interproc_1.py"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-338-weak-prng/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-338-weak-prng/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-338",
+          "message": {
+            "text": "Gold-standard CWE-338 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-338-weak-prng/vuln_variant_1.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-338",
+          "message": {
+            "text": "Gold-standard CWE-338 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-338-weak-prng/vuln_variant_2.js"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-347",
+          "message": {
+            "text": "Gold-standard CWE-347 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-347-jwt-validation/vuln_interproc_1.py"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-347-jwt-validation/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-347-jwt-validation/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -79,6 +411,146 @@
                   "startLine": 9
                 }
               }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-798",
+          "message": {
+            "text": "Gold-standard CWE-798 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-798-cloud-kms-secrets/vuln_variant_1.java"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-798",
+          "message": {
+            "text": "Gold-standard CWE-798 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-798-cloud-kms-secrets/vuln_variant_2.cs"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-918",
+          "message": {
+            "text": "Gold-standard CWE-918 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-918-ssrf-bypass/vuln_crossfile_1/http_client.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-918-ssrf-bypass/vuln_crossfile_1/url_builder.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-918-ssrf-bypass/vuln_crossfile_1/http_client.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-918",
+          "message": {
+            "text": "Gold-standard CWE-918 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/crypto-jwt-ssrf/cwe-918-ssrf-bypass/vuln_interproc_1.py"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-918-ssrf-bypass/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/crypto-jwt-ssrf/cwe-918-ssrf-bypass/vuln_interproc_1.py"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

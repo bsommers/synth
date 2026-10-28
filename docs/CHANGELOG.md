@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.3.0] - 2026-10-27
+
+### Added
+- **Tier 2 Modern Weaknesses Expansion (Phase 2)**:
+  - **Crypto, JWT & SSRF Polyglot & Depth Expansion** (`corpus/crypto-jwt-ssrf/`):
+    - Expanded from pilot single-language prototype to 6 weakness classes (`CWE-327`, `CWE-328`, `CWE-338`, `CWE-347`, `CWE-798`, `CWE-918`), 36 sample files, and 19 deterministic gold findings (7 depth findings with SARIF `codeFlows`).
+    - Polyglot coverage across Python, Go, JavaScript, Java, and C#.
+    - Documented in [`docs/CRYPTO_JWT_SSRF_SUITE.md`](CRYPTO_JWT_SSRF_SUITE.md) and verified by `tests/contract/test_crypto_jwt_ssrf_corpus.py`.
+  - **Concurrency, Race Conditions & TOCTOU Companion Suite** (`corpus/concurrency-toctou/`):
+    - 3 weakness classes: `cwe-367-toctou-filesystem`, `cwe-362-shared-state-race`, and `cwe-362-async-task-race`.
+    - 22 sample files, 10 deterministic gold findings (4 depth findings with SARIF `codeFlows`).
+    - Polyglot coverage across Python, C, C++, Go, and Java.
+    - Documented in [`docs/CONCURRENCY_TOCTOU_SUITE.md`](CONCURRENCY_TOCTOU_SUITE.md) and verified by `tests/contract/test_concurrency_toctou_corpus.py`.
+  - **XML External Entity (XXE) & Deserialization Companion Suite** (`corpus/xxe-deserialization/`):
+    - 3 weakness classes: `cwe-611-xxe-injection`, `cwe-776-xml-entity-expansion` (Billion Laughs), and `cwe-502-unsafe-deserialization`.
+    - 26 sample files, 11 deterministic gold findings (5 depth findings with SARIF `codeFlows`).
+    - Polyglot coverage across Python, Java, C#, and PHP.
+    - Documented in [`docs/XXE_DESERIALIZATION_SUITE.md`](XXE_DESERIALIZATION_SUITE.md) and verified by `tests/contract/test_xxe_deserialization_corpus.py`.
+  - **Taxonomy & Technique Mappings**:
+    - Registered CWE-328, CWE-338, CWE-367, CWE-776, CWE-502, CWE-611, CWE-362, CWE-798, and CWE-918 in `corpus/TAXONOMY.md`.
+    - Mapped Tier 2 weakness classes to MITRE ATT&CK techniques (T1190, T1059, T1552, T1557, T1499, T1068) in `corpus/TECHNIQUE_MAPPING.md`.
+  - **Test Suite Expansion**:
+    - Expanded full regression test suite to 557 passing tests (~5.4s execution) with zero external tooling dependencies.
+
 ## [2.2.0] - 2026-09-11
 
 ### Added

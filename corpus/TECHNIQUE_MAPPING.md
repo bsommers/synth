@@ -38,3 +38,11 @@ If a CWE does not map cleanly to an ATT&CK or ATLAS technique, it is explicitly 
 | CWE-862 | T1068 | — | Missing authorization checks |
 | CWE-863 | T1068 | — | Incorrect authorization enforcement |
 | CWE-829 | T1195 | — | Inclusion of functionality from untrusted control sphere (arbitrary external call) |
+| CWE-918 | T1190, T1090 | — | Server-side request forgery (public application exploitation and internal proxy) |
+| CWE-327 | T1600 | — | Use of broken or risky cryptographic algorithm |
+| CWE-328 | T1600, T1110.002 | — | Use of weak hash enabling credential or digest cracking |
+| CWE-338 | T1600 | — | Use of cryptographically weak pseudo-random number generator |
+| CWE-347 | T1550.001, T1078 | — | Improper verification of cryptographic signature (forged authentication tokens) |
+| CWE-367 | T1068 | — | Time-of-check time-of-use (TOCTOU) filesystem race condition |
+| CWE-611 | T1190, T1005 | — | Improper restriction of XML external entity (XXE) reference |
+| CWE-776 | T1499 | — | Improper restriction of recursive entity references in DTDs (XML entity expansion DoS) |

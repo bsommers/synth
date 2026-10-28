@@ -73,4 +73,11 @@ wasm: complete (2026-09-11) — WebAssembly WAT binary SAST suite (14 files, 9 g
 
 polyglot-microservices: complete (2026-09-11) — Multi-service polyglot architecture [Python/Go/Node/Java] (N=12 files, 7 gold findings)
 
+<!-- Tier 2 Modern Weaknesses Expansion (Phase 2) -->
+
+crypto-jwt-ssrf: Phase 2 expansion complete (2026-10-27) — Polyglot & depth expansion across Python/Go/JS/Java/C# (6 classes [CWE-327, CWE-328, CWE-338, CWE-347, CWE-798, CWE-918], 36 sample files, 19 gold findings, 7 depth findings with codeFlows)
+concurrency-toctou: complete (2026-10-27) — Concurrency, race conditions & TOCTOU companion suite [Python/C/C++/Go/Java] (3 classes [cwe-367-toctou-filesystem, cwe-362-shared-state-race, cwe-362-async-task-race], 22 sample files, 10 gold findings, 4 depth findings with codeFlows)
+xxe-deserialization: complete (2026-10-27) — XML external entity & deserialization companion suite [Python/Java/C#/PHP] (3 classes [cwe-611-xxe-injection, cwe-776-xml-entity-expansion, cwe-502-unsafe-deserialization], 26 sample files, 11 gold findings, 5 depth findings with codeFlows)
+
+
 

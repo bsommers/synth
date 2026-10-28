@@ -19,7 +19,7 @@ No manual virtual environment activation or long CLI paths required.
 | Target | Command | Output Dashboard | Description |
 |---|---|---|---|
 | **Python Comparison** | `./run_dashboard.sh python` | `dashboard_python.html` | Head-to-head comparison: Flowscope vs Bandit vs Semgrep vs CodeQL |
-| **Corpus Baseline** | `./run_dashboard.sh corpus` | `dashboard_corpus.html` | All 12 core languages, companion mirrors, async suites, CWE coverage, shape distributions, ATT&CK/ATLAS mappings |
+| **Corpus Baseline** | `./run_dashboard.sh corpus` | `dashboard_corpus.html` | All 12 core languages, companion mirrors, async suites, 7 companion threat suites, CWE coverage, shape distributions, ATT&CK/ATLAS mappings |
 | **Go Comparison** | `./run_dashboard.sh go` | `dashboard_go.html` | Head-to-head comparison: Gosec vs Semgrep |
 | **Java Comparison** | `./run_dashboard.sh java` | `dashboard_java.html` | Head-to-head comparison: Semgrep vs CodeQL |
 | **C Comparison** | `./run_dashboard.sh c` | `dashboard_c.html` | Head-to-head comparison: Flawfinder vs CodeQL |
@@ -171,7 +171,7 @@ python tools/adapt_binary_sast.py \
 
 ### 12. Full Test Suite Execution
 ```bash
-python -m pytest tests/ -v  # 465 tests passing
+python -m pytest tests/ -v  # 557 tests passing
 ```
 
 

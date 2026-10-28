@@ -156,7 +156,7 @@ scores zero.
 | CWE-077 | command-injection-general | Command Injection (general) | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | — | — | — | — | Subsumed by CWE-078. |
 | CWE-119 | memory-buffer-bounds | Improper Restriction of Operations within Memory Buffer Bounds | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | omitted | — | — | — | — | — | — | — | — | — | — | Subsumed by CWE-787/125. |
 | CWE-798 | hardcoded-credentials | Use of Hard-coded Credentials | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no | no | no |  |
-| CWE-829 | untrusted-call | Inclusion of Functionality from Untrusted Control Sphere | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | no | no | no | no |  |
+| CWE-918 | ssrf | Server-Side Request Forgery | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | true | no | no | no | no | no | no | no | no |  |
 | CWE-306 | missing-authentication-critical-function | Missing Authentication for Critical Function | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no | no | no |  |
 | CWE-362 | race-condition | Race Condition (Concurrent Execution, Improper Synchronization) | yes | yes | omitted | yes | yes | yes | yes | omitted | yes | omitted | omitted | no | **false** | yes | **no** | **no** | no | no | no | no | no | PHP share-nothing process-isolated execution model. |
 | CWE-269 | improper-privilege-management | Improper Privilege Management | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | **false** | no | no | no | no | no | no | no | no |  |
@@ -198,6 +198,25 @@ Authoritative taxonomy for smart contract weaknesses in Solidity (`corpus/solidi
 **Solidity Totals**: 10 applicable classes (22 single-function variants, 5 inter-procedural depth variants, 5 cross-file depth variants, 32 total findings). Two classes are flagged `needs_3rd_variant: yes` (CWE-841 and CWE-190).
 
 Solidity's safe discipline set comprises {CWE-841, CWE-252, CWE-190, CWE-862, CWE-287}, directly penalizing scanners that flag sound contracts implementing OpenZeppelin defenses (`ReentrancyGuard`, `SafeERC20`, `SafeMath`, `Ownable`, and `msg.sender` authentication).
+
+## Tier 2 Modern Weaknesses Taxonomy (Phase 2 Suites)
+
+Authoritative taxonomy for On-The-Cusp and Tier-2 weakness suites across Cryptography/JWT/SSRF (`corpus/crypto-jwt-ssrf/`), Concurrency & TOCTOU (`corpus/concurrency-toctou/`), and XML/XXE & Deserialization (`corpus/xxe-deserialization/`).
+
+| CWE | Suite | Slug | Name | is_flow_bearing | Defensive Discipline Axis |
+|---|---|---|---|---|---|
+| CWE-327 | crypto-jwt-ssrf | broken-crypto | Use of a Broken or Risky Cryptographic Algorithm | true | AES-GCM with fresh CSPRNG nonces vs AES-ECB / static CBC IVs. |
+| CWE-328 | crypto-jwt-ssrf | weak-hash | Use of Weak Hash | true | Salted Argon2/PBKDF2/HMAC-SHA256 vs unsalted MD5/SHA-1 digest. |
+| CWE-338 | crypto-jwt-ssrf | weak-prng | Use of Cryptographically Weak PRNG | true | CSPRNG (`secrets`, `crypto.randomBytes`, `crypto/rand`) vs deterministic PRNG (`random`, `Math.random`). |
+| CWE-347 | crypto-jwt-ssrf | jwt-validation | Improper Verification of Cryptographic Signature | true | Pinned asymmetric/symmetric algorithms & claim verification vs `verify_signature=False` / `alg: none`. |
+| CWE-798 | crypto-jwt-ssrf | cloud-kms-secrets | Use of Hard-coded Credentials | false | KMS / environment secret injection vs hardcoded private keys and API tokens. |
+| CWE-918 | crypto-jwt-ssrf | ssrf-bypass | Server-Side Request Forgery (Allowlist & IP Bypass) | true | Canonical URL parsing + DNS resolution + private IP range blocking vs unanchored prefix checks. |
+| CWE-367 | concurrency-toctou | toctou-filesystem | Time-of-check Time-of-use (TOCTOU) Race Condition | true | Atomic `O_CREAT \| O_EXCL \| O_NOFOLLOW` descriptor operations vs `stat`/`access` then `open`. |
+| CWE-362 | concurrency-toctou | shared-state-race | Concurrent Execution using Shared Resource with Improper Synchronization | false | Mutexes (`sync.Mutex`, `std::lock_guard`, `asyncio.Lock`) & atomic CAS vs unguarded check-then-act. |
+| CWE-611 | xxe-deserialization | xxe-injection | Improper Restriction of XML External Entity Reference | true | DTD-disabled XML parsing (`resolve_entities=False`, `FEATURE_SECURE_PROCESSING`) vs external entity resolution. |
+| CWE-776 | xxe-deserialization | xml-entity-expansion | Improper Restriction of Recursive Entity References in DTDs | true | Entity expansion limits and `forbid_dtd=True` vs unguarded DTD entity expansion (Billion Laughs). |
+| CWE-502 | xxe-deserialization | unsafe-deserialization | Deserialization of Untrusted Data | true | Safe schema-validated loaders (`yaml.safe_load`, `ObjectInputFilter`, `json_decode`) vs arbitrary object graphs. |
+
 
 
 

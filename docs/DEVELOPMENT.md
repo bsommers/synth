@@ -37,7 +37,7 @@ Once configured, your workflow on this machine is simple:
 ## Running the tests
 
 ```bash
-python -m pytest tests/ -v  # 465 tests (~3.8s execution)
+python -m pytest tests/ -v  # 557 tests (~5.4s execution)
 ```
 
 - `tests/unit/` — comparator, stats engine, IRT calibrator, fix-quality scorer, binary SAST adapter, and generator logic, in isolation.
@@ -45,6 +45,7 @@ python -m pytest tests/ -v  # 465 tests (~3.8s execution)
 - `tests/contract/test_corpus_self_consistency.py` — parametrized across all 12 core languages (`c, cpp, csharp, go, java, javascript, php, python, rust, solidity, typescript, zig`); regenerates each language's `gold.sarif.json`, checks byte-identity, and asserts perfect self-consistency.
 - `tests/contract/test_*_asm_corpus.py` & `test_wasm_corpus.py` — self-consistency verification across x86_64, ARM64, and WebAssembly suites.
 - `tests/contract/test_async_*_self_consistency.py` — self-consistency verification across all 4 asynchronous event-loop suites (Python, JS, Go, C#).
+- `tests/contract/test_*_corpus.py` — contract and self-consistency tests across all 7 companion threat suites (`crypto-jwt-ssrf`, `concurrency-toctou`, `xxe-deserialization`, `prompt-injection`, `adversarial`, `stored-injection`, `iac-supply-chain`).
 - `tests/contract/test_*_discipline.py` — 10 false-positive discipline suites (C dangerous functions, C++ RAII, C# safe APIs, JS prototypes, PHP web defense, Python path sanitization, Rust unsafe boundaries, Solidity ReentrancyGuard, TypeScript type guards, Zig safety boundaries).
 - `tests/contract/test_gold_files_unchanged.py` — SHA-256 regression pins for all committed gold files.
 

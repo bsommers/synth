@@ -52,6 +52,10 @@ EXPECTED_SHA256 = {
     "iac-supply-chain": "8fc2a95be6adfd8de11811d6990a32b75a1c3bf542caf1c751d5562d92e2a184",
     # Task 14: polyglot-microservices CWE-022 marker moved to open() sink (7 findings).
     "polyglot-microservices": "d536193ed46601a03b34aa6001bb43421b503a7cb696cb9183e01405a4646694",
+    # Phase 2 Tier 2 modern weakness suites.
+    "crypto-jwt-ssrf": "3611b183277a17b1697d3875437c0d0fe842bae73cf4011c1e2bd9fdd92095ca",
+    "concurrency-toctou": "3208b854a1a403b9756acb876795d9c6f3c47d92582645b6fc0d0777df788edc",
+    "xxe-deserialization": "1ad479a0ec6ed27bbfadbf9c980c7cc818613d3fba80a12336971bee875827c2",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

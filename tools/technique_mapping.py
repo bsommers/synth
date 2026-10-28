@@ -25,6 +25,12 @@ RULE_ALIASES: Dict[str, Set[str]] = {
     "CWE-770": {"CWE-789", "CWE-400"},
     "CWE-276": {"CWE-732"},
     "CWE-732": {"CWE-276"},
+    "CWE-327": {"CWE-328"},
+    "CWE-328": {"CWE-327"},
+    "CWE-362": {"CWE-367"},
+    "CWE-367": {"CWE-362"},
+    "CWE-611": {"CWE-776"},
+    "CWE-776": {"CWE-611"},
 }
 
 

@@ -62,7 +62,7 @@ corpus/
 │       └── gold.sarif.json    # generated; committed; one per language
 ├── csharp-aspnet/  go-gin/  java-spring/  javascript-express/  python-flask/ # framework mirrors
 ├── async-python/  async-javascript/  async-go/  async-csharp/              # async & event-loop depth suites
-├── prompt-injection/  adversarial/  stored-injection/  crypto-jwt-ssrf/  iac-supply-chain/ # companion threat suites
+├── prompt-injection/  adversarial/  stored-injection/  crypto-jwt-ssrf/  iac-supply-chain/  concurrency-toctou/  xxe-deserialization/ # companion threat suites (7)
 ├── x86_64-asm/  arm64-asm/  wasm/                                          # low-level assembly & binary suites
 ├── polyglot-microservices/                                                 # distributed cross-service microservice suite
 └── sanitizers/            # 24 defensive guard samples evaluating FP pruning
