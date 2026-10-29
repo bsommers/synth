@@ -21,7 +21,7 @@ cd synth
 python3 -m pytest tests/ -q
 ```
 
-Expect `557 passed` in roughly 5 to 6 seconds.
+Expect `566 passed` in roughly 5 to 6 seconds.
 
 ## 2. Look at the corpus
 

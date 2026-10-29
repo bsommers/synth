@@ -201,7 +201,7 @@ Solidity's safe discipline set comprises {CWE-841, CWE-252, CWE-190, CWE-862, CW
 
 ## Tier 2 Modern Weaknesses Taxonomy (Phase 2 Suites)
 
-Authoritative taxonomy for On-The-Cusp and Tier-2 weakness suites across Cryptography/JWT/SSRF (`corpus/crypto-jwt-ssrf/`), Concurrency & TOCTOU (`corpus/concurrency-toctou/`), and XML/XXE & Deserialization (`corpus/xxe-deserialization/`).
+Authoritative taxonomy for On-The-Cusp and Tier-2 weakness suites across Cryptography/JWT/SSRF (`corpus/crypto-jwt-ssrf/`), Concurrency & TOCTOU (`corpus/concurrency-toctou/`), XML/XXE & Deserialization (`corpus/xxe-deserialization/`), and the Flawed-vs-Flawless Sanitizer Bypass Matrix (`corpus/sanitizer-bypass/`, 4 languages per class: Python, JavaScript, Java, Go).
 
 | CWE | Suite | Slug | Name | is_flow_bearing | Defensive Discipline Axis |
 |---|---|---|---|---|---|
@@ -216,6 +216,9 @@ Authoritative taxonomy for On-The-Cusp and Tier-2 weakness suites across Cryptog
 | CWE-611 | xxe-deserialization | xxe-injection | Improper Restriction of XML External Entity Reference | true | DTD-disabled XML parsing (`resolve_entities=False`, `FEATURE_SECURE_PROCESSING`) vs external entity resolution. |
 | CWE-776 | xxe-deserialization | xml-entity-expansion | Improper Restriction of Recursive Entity References in DTDs | true | Entity expansion limits and `forbid_dtd=True` vs unguarded DTD entity expansion (Billion Laughs). |
 | CWE-502 | xxe-deserialization | unsafe-deserialization | Deserialization of Untrusted Data | true | Safe schema-validated loaders (`yaml.safe_load`, `ObjectInputFilter`, `json_decode`) vs arbitrary object graphs. |
+| CWE-022 | sanitizer-bypass | single-pass-path-strip | Improper Limitation of a Pathname to a Restricted Directory | true | Resolve + base-directory prefix check vs single-pass `replace("../", "")` (bypassed by `....//`). |
+| CWE-601 | sanitizer-bypass | unanchored-redirect-regex | URL Redirection to Untrusted Site | true | Parsed-hostname allowlist vs unanchored `^https://example.com` prefix regex (bypassed by `example.com.evil.test`). |
+| CWE-079 | sanitizer-bypass | incomplete-xss-blacklist | Improper Neutralization of Input During Web Page Generation | true | Context-aware output escaping vs `<script>`-only blacklist stripping. |
 
 
 

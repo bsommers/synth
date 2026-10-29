@@ -46,3 +46,4 @@ If a CWE does not map cleanly to an ATT&CK or ATLAS technique, it is explicitly 
 | CWE-367 | T1068 | — | Time-of-check time-of-use (TOCTOU) filesystem race condition |
 | CWE-611 | T1190, T1005 | — | Improper restriction of XML external entity (XXE) reference |
 | CWE-776 | T1499 | — | Improper restriction of recursive entity references in DTDs (XML entity expansion DoS) |
+| CWE-601 | T1566.002 | — | URL redirection to untrusted site (open redirect used for phishing link delivery) |

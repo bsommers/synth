@@ -92,6 +92,7 @@ Evaluate these exactly like a language, with the suite's own gold file:
 python3 tools/evaluate_scanner.py --gold corpus/crypto-jwt-ssrf/gold.sarif.json     --scanner out.sarif.json --ci   # 19 gold findings
 python3 tools/evaluate_scanner.py --gold corpus/concurrency-toctou/gold.sarif.json  --scanner out.sarif.json --ci   # 10
 python3 tools/evaluate_scanner.py --gold corpus/xxe-deserialization/gold.sarif.json --scanner out.sarif.json --ci   # 11
+python3 tools/evaluate_scanner.py --gold corpus/sanitizer-bypass/gold.sarif.json    --scanner out.sarif.json --ci   # 15
 ```
 
 With so few findings the intervals are wide; a single miss moves recall a lot, so use the CI output when

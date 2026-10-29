@@ -92,10 +92,15 @@ read the failing test's docstring to see which negative sample it expects.
 
 ## Companion suites and new languages
 
-- Companion suites (`crypto-jwt-ssrf`, `concurrency-toctou`, `xxe-deserialization`, ...) follow the same
+- Companion suites (`crypto-jwt-ssrf`, `concurrency-toctou`, `xxe-deserialization`, `sanitizer-bypass`, ...) follow the same
   marker rules and use `--language <suite-name>` with the generator. See their suite docs for per-suite
   structure ([crypto-jwt-ssrf](../CRYPTO_JWT_SSRF_SUITE.md),
-  [concurrency-toctou](../CONCURRENCY_TOCTOU_SUITE.md), [xxe-deserialization](../XXE_DESERIALIZATION_SUITE.md)).
+  [concurrency-toctou](../CONCURRENCY_TOCTOU_SUITE.md), [xxe-deserialization](../XXE_DESERIALIZATION_SUITE.md),
+  [sanitizer-bypass](../SANITIZER_BYPASS_SUITE.md)).
+- **Per-suite variant override**: by default each class needs 2 vulnerable variants (3 when listed in the taxonomy's
+  `needs_3rd_variant`). A suite can override this in `SUITE_VARIANT_COUNTS` in `tools/generate_gold.py`;
+  `sanitizer-bypass` is set to 4 (`vuln_variant_1..4`, one per language) and also needs 4 negatives
+  (`negative_1..4`). Also list the suite in the early-return tuple of `_load_needs_3rd_variant` so the taxonomy's 3rd-variant rules are skipped.
 - The `--language` argument of `generate_gold.py` is a fixed list; run it with `--help` to see
   it. A brand-new language is a larger feature (rollout rule in the project constitution), not a casual
   addition.

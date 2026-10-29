@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.0] - Unreleased
+
+### Added
+- **Flawed vs Flawless Sanitizer Bypass Matrix (Phase 3.2)** (`corpus/sanitizer-bypass/`):
+  - 3 weakness classes: `cwe-022-single-pass-path-strip`, `cwe-601-unanchored-redirect-regex`, and `cwe-079-incomplete-xss-blacklist`.
+  - Per class: 4 bypassable variants (`vuln_variant_1..4`), 4 robust negatives (`negative_1..4`) across Python, JavaScript, Java, and Go, plus a Python interprocedural pair; 30 sample files, 15 deterministic gold findings (3 depth findings with SARIF `codeFlows`).
+  - `tools/generate_gold.py`: new `SUITE_VARIANT_COUNTS` per-suite variant override (`sanitizer-bypass` requires 4 variants per class instead of 2).
+  - Registered CWE-022, CWE-601, and CWE-079 sanitizer-bypass classes in `corpus/TAXONOMY.md`; added CWE-601 -> `T1566.002` to `corpus/TECHNIQUE_MAPPING.md` (technique-mapping validator now checks 36 classes).
+  - Documented in [`docs/SANITIZER_BYPASS_SUITE.md`](SANITIZER_BYPASS_SUITE.md) and verified by `tests/contract/test_sanitizer_bypass_corpus.py`.
+  - Test suite: 557 -> 566 tests.
+
+### Changed
+- **Documentation**: companion threat suite count 7 -> 8 and test totals refreshed across README, CLAUDE.md, and docs; `run_agent_benchmark.py` examples now use `--agent-cmd "... > {out_file}"`; `export_blinded.py` is documented as blanking `GOLD`/`SOURCE` marker lines only.
+
+---
+
 ## [2.3.0] - 2026-10-27
 
 ### Added

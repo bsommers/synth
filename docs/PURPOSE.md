@@ -16,7 +16,7 @@ Synth is two things that work together:
    "negative") code samples across 15 languages (Java, Go, Python, Rust, Zig, C, C++, JavaScript, C#, TypeScript,
    PHP, Solidity, plus x86_64 / ARM64 assembly and WebAssembly), covering the CWE Top 25 Most Dangerous
    Software Weaknesses and companion threat suites (prompt injection, crypto/JWT/SSRF, IaC supply chain,
-   concurrency/TOCTOU, XXE/deserialization), each annotated with exactly where its vulnerability lives.
+   concurrency/TOCTOU, XXE/deserialization, sanitizer bypass), each annotated with exactly where its vulnerability lives.
 2. **A gold-standard evaluation harness** — a small CLI tool that compares any scanner's SARIF
    output against that ground truth and reports True Positives, False Positives, False Negatives,
    Precision, Recall, and F1.
@@ -131,7 +131,7 @@ With [`specs/007-codeflows-partial-credit/`](../specs/007-codeflows-partial-cred
 Follow-ups remaining:
 
 - Delivered since: C++ (RAII discipline), JavaScript, C#, TypeScript, PHP, Solidity, five framework
-  mirrors, async/event-loop depth suites, seven companion threat suites, low-level assembly/Wasm
+  mirrors, async/event-loop depth suites, eight companion threat suites, low-level assembly/Wasm
   suites, and a polyglot microservice suite. Ten false-positive discipline suites now guard the
   language corpora. See [`corpus/STATUS.md`](../corpus/STATUS.md) and the [ROADMAP](./ROADMAP.md) for
   what is next.

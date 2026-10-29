@@ -145,5 +145,15 @@ This document outlines the planned future evolutionary phases for Synth, expandi
   - **Taxonomy & Technique Mappings**: Added CWE-328, CWE-338, CWE-367, CWE-776, CWE-502, CWE-611, CWE-362, CWE-798, and CWE-918 to `corpus/TAXONOMY.md` and mapped to MITRE ATT&CK techniques in `corpus/TECHNIQUE_MAPPING.md`.
   - **Test Suite Expansion**: Total tests expanded to 557 passing tests with full self-consistency, deterministic gold generation, and depth sink discipline contracts.
 
+## 15. Feature 023: Flawed vs Flawless Sanitizer Bypass Matrix (Phase 3.2) (✅ Complete - 2026-10-28)
+* **Goal**: Measure whether scanners wrongly trust subtly broken sanitizers (false-negative passes) while still crediting robust ones.
+* **Deliverables**:
+  - Companion suite `corpus/sanitizer-bypass/` with 3 weakness classes: `cwe-022-single-pass-path-strip` (`replace("../", "")` bypassed by `....//`), `cwe-601-unanchored-redirect-regex` (`^https://example.com` bypassed by `example.com.evil.test`), and `cwe-079-incomplete-xss-blacklist` (`<script>`-only stripping).
+  - Each class has 4 bypassable variants (`vuln_variant_1..4`: Python, JavaScript, Java, Go), 4 robust negatives (`negative_1..4`) and a Python interprocedural pair; 30 sample files, 15 gold findings (3 depth findings with SARIF `codeFlows`).
+  - `tools/generate_gold.py` gained a per-suite variant override (`SUITE_VARIANT_COUNTS = {"sanitizer-bypass": 4}`) so this suite requires 4 variants per class instead of 2.
+  - CWE-601 mapped to ATT&CK `T1566.002`; technique-mapping validator now checks 36 classes.
+  - Verified by `tests/contract/test_sanitizer_bypass_corpus.py` (suite total: 566 tests) and documented in `docs/SANITIZER_BYPASS_SUITE.md`.
+  - Open: scanner benchmarking against the suite (`SANBYPASS-003`, see `docs/EXPANSION_PLAN.md`).
+
 
 

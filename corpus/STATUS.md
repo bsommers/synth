@@ -79,5 +79,6 @@ crypto-jwt-ssrf: Phase 2 expansion complete (2026-10-27) — Polyglot & depth ex
 concurrency-toctou: complete (2026-10-27) — Concurrency, race conditions & TOCTOU companion suite [Python/C/C++/Go/Java] (3 classes [cwe-367-toctou-filesystem, cwe-362-shared-state-race, cwe-362-async-task-race], 22 sample files, 10 gold findings, 4 depth findings with codeFlows)
 xxe-deserialization: complete (2026-10-27) — XML external entity & deserialization companion suite [Python/Java/C#/PHP] (3 classes [cwe-611-xxe-injection, cwe-776-xml-entity-expansion, cwe-502-unsafe-deserialization], 26 sample files, 11 gold findings, 5 depth findings with codeFlows)
 
+<!-- Flawed vs Flawless Sanitizer Bypass Matrix (Phase 3.2) -->
 
-
+sanitizer-bypass: complete (2026-10-28) — Flawed-vs-flawless sanitizer bypass matrix [Python/JavaScript/Java/Go] (3 classes [cwe-022-single-pass-path-strip, cwe-601-unanchored-redirect-regex, cwe-079-incomplete-xss-blacklist], 30 sample files, 15 gold findings, 3 depth findings with codeFlows; 4 vulnerable variants + 4 negatives per class)

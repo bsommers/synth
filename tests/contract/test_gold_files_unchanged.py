@@ -56,6 +56,7 @@ EXPECTED_SHA256 = {
     "crypto-jwt-ssrf": "3611b183277a17b1697d3875437c0d0fe842bae73cf4011c1e2bd9fdd92095ca",
     "concurrency-toctou": "3208b854a1a403b9756acb876795d9c6f3c47d92582645b6fc0d0777df788edc",
     "xxe-deserialization": "1ad479a0ec6ed27bbfadbf9c980c7cc818613d3fba80a12336971bee875827c2",
+    "sanitizer-bypass": "b7fefa15999888d96903a7326def81619436d77879638b741ab3c9fa6ac04665",
 }
 
 # Feature 006 rolls depth samples out to the remaining five languages, strictly one at a time. Each

@@ -47,6 +47,7 @@ corpus/crypto-jwt-ssrf/             # Polyglot crypto misuse, weak hash/PRNG, JW
 corpus/iac-supply-chain/            # Terraform ingress, K8s pods, secrets, npm postinstall
 corpus/concurrency-toctou/          # Filesystem TOCTOU races, shared-state races & async task races (Python/C/C++/Go/Java)
 corpus/xxe-deserialization/         # XML external entities, entity expansion (Billion Laughs) & unsafe deserialization (Python/Java/C#/PHP)
+corpus/sanitizer-bypass/            # Flawed-vs-flawless sanitizer bypass matrix: single-pass path strip, unanchored redirect regex, incomplete XSS blacklist (Python/JS/Java/Go)
 corpus/sanitizers/                  # Defensive guard & sanitizer resistance matrix (specs/011)
 ```
 

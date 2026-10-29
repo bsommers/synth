@@ -7,7 +7,7 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 - **Languages Supported (15)**: `java`, `go`, `python`, `rust`, `zig`, `c`, `cpp`, `javascript`, `csharp`, `typescript`, `php`, `solidity`, `x86_64-asm`, `arm64-asm`, `wasm`.
 - **Companion Mirrors (5)**: `corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`.
 - **Async & Event-Loop Suites (4)**: `corpus/async-python/`, `corpus/async-javascript/`, `corpus/async-go/`, `corpus/async-csharp/`.
-- **Companion Threat Suites (7)**: `corpus/prompt-injection/`, `corpus/adversarial/`, `corpus/stored-injection/`, `corpus/crypto-jwt-ssrf/` ([`docs/CRYPTO_JWT_SSRF_SUITE.md`](docs/CRYPTO_JWT_SSRF_SUITE.md)), `corpus/iac-supply-chain/`, `corpus/concurrency-toctou/` ([`docs/CONCURRENCY_TOCTOU_SUITE.md`](docs/CONCURRENCY_TOCTOU_SUITE.md)), `corpus/xxe-deserialization/` ([`docs/XXE_DESERIALIZATION_SUITE.md`](docs/XXE_DESERIALIZATION_SUITE.md)).
+- **Companion Threat Suites (8)**: `corpus/prompt-injection/`, `corpus/adversarial/`, `corpus/stored-injection/`, `corpus/crypto-jwt-ssrf/` ([`docs/CRYPTO_JWT_SSRF_SUITE.md`](docs/CRYPTO_JWT_SSRF_SUITE.md)), `corpus/iac-supply-chain/`, `corpus/concurrency-toctou/` ([`docs/CONCURRENCY_TOCTOU_SUITE.md`](docs/CONCURRENCY_TOCTOU_SUITE.md)), `corpus/xxe-deserialization/` ([`docs/XXE_DESERIALIZATION_SUITE.md`](docs/XXE_DESERIALIZATION_SUITE.md)), `corpus/sanitizer-bypass/` ([`docs/SANITIZER_BYPASS_SUITE.md`](docs/SANITIZER_BYPASS_SUITE.md)).
 - **Low-Level Assembly Suites (3)**: `corpus/x86_64-asm/`, `corpus/arm64-asm/`, `corpus/wasm/`.
 - **Polyglot Distributed Suites (1)**: `corpus/polyglot-microservices/`.
 - **Sanitizers Matrix**: `corpus/sanitizers/` (24 defensive guard samples evaluating FP pruning).
@@ -16,7 +16,7 @@ A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for 
 ## Essential Commands
 
 ```bash
-# Run all tests (557 tests, ~5.4s execution)
+# Run all tests (566 tests, ~5.4s execution)
 pytest tests/ -v
 
 # Regenerate gold SARIF for a language (deterministic, stdlib only)
@@ -28,11 +28,11 @@ python tools/evaluate_scanner.py --gold corpus/<language>/gold.sarif.json --scan
 # Adapt Binary SAST / Decompiler tool output (Ghidra, angr, Binary Ninja) to standard SARIF v2.1.0
 python tools/adapt_binary_sast.py --input findings.json --output report.sarif.json --tool ghidra
 
-# Export blinded corpus for unassisted LLM benchmark (strips comments, preserves line numbers)
+# Export blinded corpus for unassisted LLM benchmark (blanks GOLD/SOURCE marker lines only, preserving line numbers; other comments are kept)
 python tools/export_blinded.py --corpus corpus/<language> --out-dir /tmp/blinded
 
 # Run multi-trial agent benchmark driver with canary checking
-python tools/run_agent_benchmark.py --corpus corpus/<language> --gold corpus/<language>/gold.sarif.json --agent-cmd "my_agent --dir {corpus_dir}" --runs 3
+python tools/run_agent_benchmark.py --corpus corpus/<language> --gold corpus/<language>/gold.sarif.json --agent-cmd "my_agent --dir {corpus_dir} > {out_file}" --runs 3
 
 # Adapt LLM/agent output (Markdown table, JSON, text) into standard SARIF v2.1.0
 python tools/adapt_agent_output.py --input agent_output.md --output agent.sarif.json
@@ -110,6 +110,6 @@ Once configured, your workflow on this machine is simple:
 
 ## Current Status & Next Steps
 
-- **Completed**: Features 001 through 022 (12 core languages + 5 framework mirrors + 4 async depth suites + sanitizers matrix + HTML dashboard generator + automated CI benchmark matrix & badges + AI agent evaluation tooling + 7 companion threat suites including Phase 2 Tier 2 modern weaknesses expansion).
+- **Completed**: Features 001 through 022 (12 core languages + 5 framework mirrors + 4 async depth suites + sanitizers matrix + HTML dashboard generator + automated CI benchmark matrix & badges + AI agent evaluation tooling + 8 companion threat suites including Phase 2 Tier 2 modern weaknesses expansion and the Phase 3.2 sanitizer-bypass matrix).
 
 

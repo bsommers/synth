@@ -245,6 +245,10 @@ def validate_sarif_structure(doc: dict) -> None:
                                 raise GeneratorError("SARIF threadFlowLocation missing integer region.startLine")
 
 
+# Suites whose class directories hold one vulnerable variant per language rather than the default 2 (or 3).
+SUITE_VARIANT_COUNTS = {"sanitizer-bypass": 4}
+
+
 def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -> dict:
     needs_3rd_variant = needs_3rd_variant or set()
     root = Path(root_dir)
@@ -259,7 +263,7 @@ def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -
 
     for class_dir in class_dirs:
         expected_cwe = f"CWE-{CLASS_DIR_RE.match(class_dir.name).group(1)}"
-        required_count = 3 if expected_cwe in needs_3rd_variant else 2
+        required_count = SUITE_VARIANT_COUNTS.get(root.name, 3 if expected_cwe in needs_3rd_variant else 2)
 
         vuln_files = _collect_indexed_files(class_dir, VULN_FILE_RE)
         neg_files = _collect_indexed_files(class_dir, NEG_FILE_RE)
@@ -390,6 +394,7 @@ def _load_needs_3rd_variant(taxonomy_path: Path, language: Optional[str] = None)
         "wasm",
         "polyglot-microservices",
         "concurrency-toctou",
+        "sanitizer-bypass",
         "xxe-deserialization",
     ):
         return needs

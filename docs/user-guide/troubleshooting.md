@@ -75,5 +75,5 @@ specific negative samples. See [Adding corpus samples](adding-corpus-samples.md#
 
 ## Still stuck
 
-Run the suite (`python3 -m pytest tests/ -q`, 557 tests) to confirm the baseline is green, then check
+Run the suite (`python3 -m pytest tests/ -q`, 566 tests) to confirm the baseline is green, then check
 [`../DEVELOPMENT.md`](../DEVELOPMENT.md) and [`../GLOSSARY.md`](../GLOSSARY.md).

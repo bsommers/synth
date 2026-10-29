@@ -172,11 +172,11 @@ Every task is an atomic unit of work that can be executed independently (via sub
   - `ASYNC-004`: Author Go goroutine + channel propagation depth samples.
   - `ASYNC-005`: Author C# async/await `Task<T>` and LINQ query flow depth samples.
 
-#### Subphase 3.2: Flawed vs Flawless Sanitizer Bypass Matrix
+#### Subphase 3.2: Flawed vs Flawless Sanitizer Bypass Matrix (SANBYPASS-001/002 ✅ Complete; 003 open)
 * **Tasks**:
-  - `SANBYPASS-001`: Define subtle sanitizer flaws (e.g. single-pass `.replace("../", "")`, unanchored regex `^https://example.com`, incomplete blacklist).
-  - `SANBYPASS-002`: Author paired bypass vs robust sanitizer samples across Python, JS, Java, and Go.
-  - `SANBYPASS-003`: Benchmark SAST tools to identify scanners that grant false negative passes to broken sanitizers.
+  - `SANBYPASS-001`: Define subtle sanitizer flaws (e.g. single-pass `.replace("../", "")`, unanchored regex `^https://example.com`, incomplete blacklist). (✅ CWE-022, CWE-601, CWE-079 in `corpus/TAXONOMY.md`)
+  - `SANBYPASS-002`: Author paired bypass vs robust sanitizer samples across Python, JS, Java, and Go. (✅ `corpus/sanitizer-bypass/` — 30 files, 15 gold findings; see `docs/SANITIZER_BYPASS_SUITE.md`)
+  - `SANBYPASS-003`: Benchmark SAST tools to identify scanners that grant false negative passes to broken sanitizers. (open)
 
 ---
 

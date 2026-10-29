@@ -45,6 +45,7 @@ LANGUAGES = (
     "crypto-jwt-ssrf",
     "concurrency-toctou",
     "xxe-deserialization",
+    "sanitizer-bypass",
 )
 
 # String-composition constructs, per language. Deliberately excludes arithmetic and indexing.
