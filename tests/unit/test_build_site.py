@@ -62,6 +62,8 @@ def test_build_site_execution_real_corpus(tmp_path):
     index_content = index_html.read_text(encoding="utf-8")
     assert "<!DOCTYPE html>" in index_content
     assert "Synth" in index_content
+    assert (site_dir / "dashboard.html").exists(), "dashboard moves to dashboard.html"
+    assert (site_dir / "logo.svg").exists() and (site_dir / "favicon.svg").exists()
 
     # Verify badges directory
     badges_dir = site_dir / "badges"

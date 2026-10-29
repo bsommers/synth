@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.4.0] - Unreleased
 
 ### Added
+- **GitHub Pages landing page** (`pages/index.html`, `pages/logo.svg`, `pages/favicon.svg`): dark, self-contained page themed on the Synth logo. `scripts/build_site.sh` now publishes it as `site/index.html` and moves the generated dashboard to `site/dashboard.html`.
 - **Flawed vs Flawless Sanitizer Bypass Matrix (Phase 3.2)** (`corpus/sanitizer-bypass/`):
   - 3 weakness classes: `cwe-022-single-pass-path-strip`, `cwe-601-unanchored-redirect-regex`, and `cwe-079-incomplete-xss-blacklist`.
   - Per class: 4 bypassable variants (`vuln_variant_1..4`), 4 robust negatives (`negative_1..4`) across Python, JavaScript, Java, and Go, plus a Python interprocedural pair; 30 sample files, 15 deterministic gold findings (3 depth findings with SARIF `codeFlows`).

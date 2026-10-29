@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synth — Synthetic SAST Benchmark Corpus</title>
+<meta name="description" content="A synthetic vulnerability corpus and gold-standard SARIF evaluation harness for benchmarking SAST scanners against unambiguous ground truth.">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #070b14;
+  --surface: #0d1424;
+  --line: #1e2a44;
+  --line-strong: #2c3d63;
+  --text: #e6edf7;
+  --muted: #8a9ab5;
+  --cyan: #38bdf8;
+  --indigo: #818cf8;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: -1px -1px;
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(7,11,20,0) 0%, var(--bg) 75%);
+  pointer-events: none;
+  z-index: 0;
+}
+a { color: inherit; text-decoration: none; }
+a:focus-visible, .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* nav */
+nav { border-bottom: 1px solid var(--line); background: rgba(7,11,20,.88); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(6px); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-weight: 700; letter-spacing: .24em; font-size: 15px; }
+.brand svg { width: 28px; height: 28px; }
+.links { display: flex; gap: 28px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.links a:hover { color: var(--cyan); }
+
+/* hero */
+.hero { padding: 96px 0 72px; display: grid; grid-template-columns: 1fr auto; gap: 56px; align-items: center; }
+.eyebrow { font-family: var(--mono); font-size: 13px; color: var(--cyan); letter-spacing: .18em; margin-bottom: 20px; }
+h1 { font-family: var(--mono); font-size: clamp(34px, 6vw, 60px); line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
+h1 span { color: var(--cyan); }
+.lede { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-top: 28px; line-height: 2; }
+.lede b { color: var(--indigo); font-weight: 400; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.btn { font-family: var(--mono); font-size: 13px; letter-spacing: .06em; padding: 12px 22px; border: 1px solid var(--line-strong); background: var(--surface); transition: border-color .15s, color .15s; }
+.btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn.primary { background: var(--cyan); border-color: var(--cyan); color: var(--bg); font-weight: 700; }
+.btn.primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+.mark { width: 220px; height: 220px; filter: drop-shadow(0 0 10px rgba(56,189,248,.5)) drop-shadow(0 0 28px rgba(56,189,248,.2)); }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-strong); background: var(--surface); }
+.stat { padding: 26px 24px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat .n { font-family: var(--mono); font-size: 36px; font-weight: 700; color: var(--cyan); line-height: 1; }
+.stat .l { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .1em; margin-top: 10px; text-transform: uppercase; }
+
+/* sections */
+section { padding: 88px 0 0; }
+.tag { font-family: var(--mono); font-size: 12px; color: var(--cyan); letter-spacing: .2em; text-transform: uppercase; }
+h2 { font-family: var(--mono); font-size: 28px; margin: 10px 0 14px; letter-spacing: -.01em; }
+.sub { color: var(--muted); max-width: 64ch; }
+.head { margin-bottom: 36px; }
+
+/* pipeline */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-strong); background: var(--surface); }
+.step { padding: 24px 22px 26px; border-right: 1px solid var(--line); position: relative; }
+.step:last-child { border-right: 0; }
+.step:not(:last-child)::after { content: ""; position: absolute; top: 50%; right: -7px; width: 12px; height: 12px; background: var(--bg); border-top: 1px solid var(--cyan); border-right: 1px solid var(--cyan); transform: translateY(-50%) rotate(45deg); }
+.step .i { font-family: var(--mono); font-size: 12px; color: var(--indigo); }
+.step h3 { font-family: var(--mono); font-size: 16px; margin: 6px 0 8px; }
+.step p { font-size: 14px; color: var(--muted); }
+.step code { font-family: var(--mono); font-size: 12px; color: var(--cyan); }
+
+/* feature grid */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line-strong); }
+.cell { background: var(--surface); padding: 26px 24px 28px; transition: background .15s; }
+.cell:hover { background: #111b30; }
+.cell .k { font-family: var(--mono); font-size: 12px; color: var(--cyan); letter-spacing: .1em; }
+.cell h3 { font-family: var(--mono); font-size: 16px; margin: 8px 0; }
+.cell p { font-size: 14px; color: var(--muted); }
+
+/* coverage */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.panel { border: 1px solid var(--line-strong); background: var(--surface); padding: 24px; }
+.panel h3 { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--indigo); margin-bottom: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--mono); font-size: 12px; padding: 5px 10px; border: 1px solid var(--line-strong); color: var(--text); }
+.chip.alt { border-color: var(--indigo); color: var(--indigo); }
+
+/* quickstart */
+pre { font-family: var(--mono); font-size: 13px; line-height: 1.9; background: var(--surface); border: 1px solid var(--line-strong); border-left: 3px solid var(--cyan); padding: 22px 24px; overflow-x: auto; color: var(--text); }
+pre .c { color: var(--muted); }
+pre .p { color: var(--cyan); user-select: none; }
+
+/* docs */
+.docs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.doc { border: 1px solid var(--line-strong); background: var(--surface); padding: 20px; font-family: var(--mono); font-size: 14px; transition: border-color .15s; }
+.doc small { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; font-family: var(--sans); }
+.doc:hover { border-color: var(--cyan); }
+.doc:hover b { color: var(--cyan); }
+
+footer { margin-top: 96px; border-top: 1px solid var(--line); padding: 32px 0 48px; }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+footer a:hover { color: var(--cyan); }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding-top: 56px; gap: 36px; }
+  .mark { width: 120px; height: 120px; order: -1; }
+  .stats, .flow, .docs { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .step:nth-child(2) { border-right: 0; }
+  .step:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .step::after { display: none; }
+  .grid, .cols { grid-template-columns: 1fr; }
+  .links a:not(.keep) { display: none; }
+}
+@media (max-width: 480px) { .stats, .flow, .docs { grid-template-columns: 1fr; } .stat, .step { border-right: 0 !important; border-bottom: 1px solid var(--line); } .stat:last-child, .step:last-child { border-bottom: 0; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Synth home">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <polygon points="6,6 50,6 58,14 58,58 6,58" stroke="#38bdf8" stroke-width="4" stroke-linejoin="miter"/>
+        <path d="M44 20H22V32H42V44H20" stroke="#38bdf8" stroke-width="5" stroke-linejoin="miter"/>
+        <rect x="50" y="6" width="8" height="8" fill="#818cf8"/>
+      </svg>
+      SYNTH
+    </a>
+    <div class="links">
+      <a href="#pipeline">Pipeline</a>
+      <a href="#coverage">Coverage</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#docs">Docs</a>
+      <a class="keep" href="dashboard.html">Dashboard</a>
+      <a class="keep" href="https://github.com/bsommers/synth">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">[ S Y N T H ]</div>
+        <h1>Synthetic <span>SAST</span><br>benchmark corpus.</h1>
+        <p class="lede">
+          <b>&gt;&gt;</b> Gold SARIF evaluation harness<br>
+          <b>&gt;&gt;</b> Objective &middot; Ground truth &middot; Auditable
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/bsommers/synth">View on GitHub</a>
+          <a class="btn" href="dashboard.html">Benchmark dashboard</a>
+          <a class="btn" href="https://github.com/bsommers/synth/blob/master/docs/user-guide/README.md">User guide</a>
+        </div>
+      </div>
+      <svg class="mark" viewBox="0 0 64 64" fill="none" role="img" aria-label="Synth logo">
+        <polygon points="6,6 50,6 58,14 58,58 6,58" stroke="#38bdf8" stroke-width="3" stroke-linejoin="miter"/>
+        <path d="M44 20H22V32H42V44H20" stroke="#38bdf8" stroke-width="4" stroke-linejoin="miter"/>
+        <rect x="50" y="6" width="8" height="8" fill="#818cf8"/>
+      </svg>
+    </header>
+
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><div class="n">15</div><div class="l">Languages</div></div>
+      <div class="stat" role="listitem"><div class="n">8</div><div class="l">Companion threat suites</div></div>
+      <div class="stat" role="listitem"><div class="n">36</div><div class="l">CWE classes mapped</div></div>
+      <div class="stat" role="listitem"><div class="n">566</div><div class="l">Contract tests</div></div>
+    </div>
+
+    <section id="pipeline">
+      <div class="head">
+        <div class="tag">Pipeline</div>
+        <h2>Ground truth, derived not declared.</h2>
+        <p class="sub">Every vulnerable sink is marked in source. Gold SARIF is generated deterministically from those markers, so a scanner is scored against facts, never opinions.</p>
+      </div>
+      <div class="flow">
+        <div class="step"><div class="i">01</div><h3>Corpus</h3><p>Vulnerable and negative samples carry <code>GOLD:</code> markers on the sink line.</p></div>
+        <div class="step"><div class="i">02</div><h3>Gold</h3><p><code>generate_gold.py</code> emits <code>gold.sarif.json</code>, byte-identical on every run.</p></div>
+        <div class="step"><div class="i">03</div><h3>Scan</h3><p>Any scanner or agent output, adapted to SARIF 2.1.0.</p></div>
+        <div class="step"><div class="i">04</div><h3>Score</h3><p><code>evaluate_scanner.py</code> reports precision, recall, MCC and 95% confidence intervals.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="head">
+        <div class="tag">Capabilities</div>
+        <h2>Built to be unambiguous.</h2>
+      </div>
+      <div class="grid">
+        <div class="cell"><div class="k">01 / TRUTH</div><h3>Marker-derived gold</h3><p>Gold files are never hand-edited and are pinned by hash, so drift fails the build.</p></div>
+        <div class="cell"><div class="k">02 / DEPTH</div><h3>Interprocedural and cross-file</h3><p>Taint flows span functions and files, with SARIF <code>codeFlows</code> scored for fidelity.</p></div>
+        <div class="cell"><div class="k">03 / PRECISION</div><h3>False-positive discipline</h3><p>Safe-API negatives and a sanitizer matrix penalize scanners that cry wolf.</p></div>
+        <div class="cell"><div class="k">04 / BYPASS</div><h3>Flawed vs flawless sanitizers</h3><p>Paired bypassable and robust sanitizers expose scanners that trust any filter.</p></div>
+        <div class="cell"><div class="k">05 / STATS</div><h3>Honest uncertainty</h3><p>Clopper-Pearson and Wilson intervals, MCC, Youden's J and Rasch IRT difficulty.</p></div>
+        <div class="cell"><div class="k">06 / AGENTS</div><h3>LLM agent benchmarking</h3><p>Blinded corpus export, multi-trial runs, canary checks and patch-quality scoring.</p></div>
+      </div>
+    </section>
+
+    <section id="coverage">
+      <div class="head">
+        <div class="tag">Coverage</div>
+        <h2>Fifteen languages, eight threat suites.</h2>
+      </div>
+      <div class="cols">
+        <div class="panel">
+          <h3>Languages</h3>
+          <div class="chips">
+            <span class="chip">java</span><span class="chip">go</span><span class="chip">python</span><span class="chip">rust</span><span class="chip">zig</span>
+            <span class="chip">c</span><span class="chip">cpp</span><span class="chip">javascript</span><span class="chip">typescript</span><span class="chip">csharp</span>
+            <span class="chip">php</span><span class="chip">solidity</span><span class="chip alt">x86_64-asm</span><span class="chip alt">arm64-asm</span><span class="chip alt">wasm</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Companion threat suites</h3>
+          <div class="chips">
+            <span class="chip">prompt-injection</span><span class="chip">adversarial</span><span class="chip">stored-injection</span><span class="chip">crypto-jwt-ssrf</span>
+            <span class="chip">iac-supply-chain</span><span class="chip">concurrency-toctou</span><span class="chip">xxe-deserialization</span><span class="chip">sanitizer-bypass</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Framework mirrors</h3>
+          <div class="chips">
+            <span class="chip">python-flask</span><span class="chip">javascript-express</span><span class="chip">java-spring</span><span class="chip">go-gin</span><span class="chip">csharp-aspnet</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Async and distributed</h3>
+          <div class="chips">
+            <span class="chip">async-python</span><span class="chip">async-javascript</span><span class="chip">async-go</span><span class="chip">async-csharp</span><span class="chip alt">polyglot-microservices</span><span class="chip alt">sanitizers</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="head">
+        <div class="tag">Quickstart</div>
+        <h2>Score a scanner in three commands.</h2>
+        <p class="sub">Pure Python standard library. <code>pytest</code> is the only dev dependency.</p>
+      </div>
+<pre><span class="c"># verify the harness</span>
+<span class="p">$</span> pytest tests/ -v
+
+<span class="c"># regenerate gold for a language (deterministic)</span>
+<span class="p">$</span> python tools/generate_gold.py --language python
+
+<span class="c"># score scanner output against gold, with confidence intervals</span>
+<span class="p">$</span> python tools/evaluate_scanner.py \
+    --gold corpus/python/gold.sarif.json \
+    --scanner out.sarif.json --ci --allow-aliases</pre>
+    </section>
+
+    <section id="docs">
+      <div class="head">
+        <div class="tag">Documentation</div>
+        <h2>Read further.</h2>
+      </div>
+      <div class="docs">
+        <a class="doc" href="https://github.com/bsommers/synth/blob/master/docs/user-guide/README.md"><b>User guide</b><small>Task-oriented walkthroughs</small></a>
+        <a class="doc" href="https://github.com/bsommers/synth/blob/master/docs/ARCHITECTURE.md"><b>Architecture</b><small>Components and data flow</small></a>
+        <a class="doc" href="https://github.com/bsommers/synth/blob/master/docs/PURPOSE.md"><b>Purpose</b><small>Why a synthetic corpus</small></a>
+        <a class="doc" href="https://github.com/bsommers/synth/blob/master/docs/CORPUS.md"><b>Corpus</b><small>Suites, classes, samples</small></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>SYNTHETIC &middot; SAFE &middot; NO REAL CREDENTIALS OR TARGETS</span>
+    <span><a href="https://github.com/bsommers/synth">github.com/bsommers/synth</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

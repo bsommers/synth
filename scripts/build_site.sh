@@ -59,7 +59,8 @@ Options:
 Description:
   Builds the static documentation and benchmark site:
     1. Creates output directory structure (<output-dir>/ and <output-dir>/badges/)
-    2. Generates multi-language global corpus dashboard (<output-dir>/index.html)
+    2. Generates multi-language global corpus dashboard (<output-dir>/dashboard.html)
+    and publishes the pages/ landing page as <output-dir>/index.html
     3. Generates per-language comparison dashboards (<output-dir>/dashboard_<lang>.html)
        when scanner results are present in <scanners-dir>
     4. Generates metric and corpus badges (<output-dir>/badges/)
@@ -146,10 +147,14 @@ echo "=========================================================="
 mkdir -p "$OUTPUT_DIR/badges"
 
 # Step 2: Generate global multi-language dashboard (index.html)
-echo "==> Generating global multi-language dashboard: $OUTPUT_DIR/index.html"
+echo "==> Generating global multi-language dashboard: $OUTPUT_DIR/dashboard.html"
 "$PYTHON" "$REPO_ROOT/tools/generate_dashboard.py" \
     --corpus-dir "$CORPUS_DIR" \
     --output-dir "$OUTPUT_DIR"
+
+# Step 2b: Publish the landing page (pages/) at the site root; the dashboard moves to dashboard.html
+mv "$OUTPUT_DIR/index.html" "$OUTPUT_DIR/dashboard.html"
+cp "$REPO_ROOT/pages/index.html" "$REPO_ROOT/pages/logo.svg" "$REPO_ROOT/pages/favicon.svg" "$OUTPUT_DIR/"
 
 # Step 3: Generate language-specific comparison dashboards if scanner outputs exist
 LANGUAGES=("python" "javascript" "typescript" "php" "java" "go" "csharp" "solidity" "c" "cpp" "rust" "zig")
