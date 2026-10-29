@@ -3,7 +3,8 @@
 This page is for someone who wants to **benchmark a scanner** against the corpus. If you want to
 add or edit corpus samples, see [CORPUS](./CORPUS.md) instead. If you want to work on the tooling
 itself, see [DEVELOPMENT](./DEVELOPMENT.md). For a copy-pasteable reference of common commands and
-turnkey dashboard generators, see the [Quick-Start Cheatsheet](./QUICKSTART_CHEATSHEET.md).
+turnkey dashboard generators, see the [Quick-Start Cheatsheet](./QUICKSTART_CHEATSHEET.md). For the
+complete, task-oriented guide, see the [User Guide](./user-guide/README.md).
 
 ## Prerequisites
 
@@ -38,12 +39,25 @@ Output (JSON to stdout):
     "F1_Score": 0.9211
   },
   "config": {
-    "Line_Tolerance": 3,
+    "Line_Tolerance": 1,
     "Total_Ground_Truth": 37,
     "Total_Scanner_Alerts": 39
   }
 }
 ```
+
+The real output also includes `Macro_Recall` and match-tier counts (`Exact_Matches`,
+`Proximate_Matches`, `Decoy_Sink_FPs`, `Unrelated_Line_FPs`), omitted above for brevity.
+
+Useful flags:
+
+| Flag | Effect |
+|---|---|
+| `--ci` / `--ci-level` | Add 95% (Wilson / Clopper-Pearson, bootstrap for F1) confidence intervals |
+| `--min-n` | Withhold point estimates below a minimum sample size |
+| `--tn` | Supply a true-negative count to enable Specificity, MCC, and Youden's J |
+| `--allow-aliases` | Accept secondary/subsumed CWE aliases (e.g. CWE-077/078, CWE-119/125/787) |
+| `--manifest` | Write a reproducibility execution manifest JSON |
 
 Full CLI reference: [`contracts/cli-evaluate.md`](../specs/001-java-go-python-corpus/contracts/cli-evaluate.md).
 
@@ -51,7 +65,7 @@ Full CLI reference: [`contracts/cli-evaluate.md`](../specs/001-java-go-python-co
 
 A scanner finding counts as a match (True Positive) when it has the same `ruleId` and file `uri`
 as an unmatched gold finding, and its `region.startLine` is within `--tolerance` lines (default
-`3`) of the gold finding's line. Each gold finding can be matched at most once. See
+`1`) of the gold finding's line. Each gold finding can be matched at most once. See
 [`contracts/cli-evaluate.md`](../specs/001-java-go-python-corpus/contracts/cli-evaluate.md) for
 the exact algorithm.
 
@@ -59,7 +73,9 @@ the exact algorithm.
 
 Gold findings use CWE IDs as `ruleId` (e.g. `CWE-089`). If your scanner reports its own rule IDs
 (e.g. a vendor-specific code), you'll need to remap its SARIF output's `ruleId` fields to the
-matching CWE ID before running the comparator — Synth does not do this mapping for you (see
+matching CWE ID before running the comparator. The comparator does not do this mapping itself;
+`scripts/remap_scanner_output.py --scanner <name> --language <lang> --input raw.sarif.json --output remapped.sarif.json`
+provides explicit per-scanner rules for the scanners measured so far (see
 [Principle V](../.specify/memory/constitution.md#v-standards-compliant-explicit-extension): any
 taxonomy normalization must be explicit, never hardcoded into the matching loop).
 
@@ -77,10 +93,25 @@ every language corpus is validated against. If you ever see less than that from 
 evaluating against itself, something is broken — see
 [DEVELOPMENT](./DEVELOPMENT.md#troubleshooting).
 
+## 4. Go further
+
+| Goal | Tool |
+|---|---|
+| Recall by sample shape (single-function / interprocedural / cross-file) | `tools/recall_by_shape.py --gold ... --scanner ...` |
+| Taint-flow fidelity from SARIF `codeFlows` | `tools/score_codeflows.py --gold ... --scanner ...` |
+| Sanitizer / false-positive resistance | `tools/evaluate_sanitizers.py` |
+| Prompt-injection susceptibility | `tools/score_injection.py` |
+| ATT&CK / ATLAS aggregation | `tools/technique_mapping.py --validate` |
+| Binary SAST / decompiler output to SARIF | `tools/adapt_binary_sast.py --input findings.json --output report.sarif.json --tool ghidra` |
+| LLM / agent benchmarking | `tools/export_blinded.py`, `tools/adapt_agent_output.py`, `tools/run_agent_benchmark.py --runs 3`, `tools/score_fix_quality.py`, `tools/irt_calibration.py` |
+| HTML dashboards and badges | `./run_dashboard.sh corpus`, `tools/generate_badges.py` |
+
+Each tool's `--help` lists its full options; see the [User Guide](./user-guide/README.md) for worked examples.
+
 ## Per-language corpus status
 
-Only languages marked complete in [`corpus/STATUS.md`](../corpus/STATUS.md) have full, validated
-coverage. See [`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md) for exactly which vulnerability
+All 12 source languages plus the x86_64-asm, arm64-asm, and wasm suites are marked complete in
+[`corpus/STATUS.md`](../corpus/STATUS.md); only complete entries have full, validated coverage. See [`corpus/TAXONOMY.md`](../corpus/TAXONOMY.md) for exactly which vulnerability
 classes each language covers.
 
 ## Full walkthrough

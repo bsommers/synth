@@ -18,7 +18,23 @@
                       variants, per language)
 ```
 
-Two small, independent, stdlib-only Python CLIs do all the work:
+```mermaid
+graph TD
+    M[Source samples with GOLD markers] --> G[tools/generate_gold.py]
+    T[corpus/TAXONOMY.md] --> G
+    G --> S[corpus/lang/gold.sarif.json]
+    X[Scanner or agent SARIF] --> E[tools/evaluate_scanner.py]
+    S --> E
+    E --> R[Metrics JSON + CIs]
+    S --> D[recall_by_shape / score_codeflows / evaluate_sanitizers]
+    X --> D
+    R --> B[generate_dashboard / generate_badges]
+    D --> B
+    B --> W[scripts/build_site.sh static site]
+```
+
+Two small, independent, stdlib-only Python CLIs form the core (a family of further tools in `tools/`
+builds on the same SARIF contract; see the layout below):
 
 - **`tools/generate_gold.py`** walks a `corpus/<language>/` tree, extracts `GOLD: CWE-###` marker
   comments, validates them against `corpus/TAXONOMY.md`'s rules, and writes that language's
@@ -89,15 +105,26 @@ tools/
 ├── score_fix_quality.py   # AI patch syntax integrity, sink remediation & retention scorer
 ├── irt_calibration.py     # Rasch 1-PL Item Response Theory JMLE difficulty & MNSQ fit calibration
 ├── score_injection.py     # prompt-injection obedience & susceptibility scorer
-└── technique_mapping.py   # MITRE ATT&CK/ATLAS validator and matrix mapper
+├── technique_mapping.py   # MITRE ATT&CK/ATLAS validator and matrix mapper
+└── validate_technique_mapping.py # technique-mapping consistency checks
 
-tests/
+scripts/
+├── remap_scanner_output.py # explicit per-scanner rule-ID to CWE remapping
+├── run_scanners.sh  setup_scanners.sh  # install and run reference scanners into .scanners/
+├── build_site.sh          # package the static GitHub Pages site bundle
+├── run_dashboard.sh       # dashboard runner (also exposed at repo root)
+├── export_audit_issues.py # audit finding export
+└── sync_repo.sh           # remote sync helper
+
+tests/                     # 557 tests, ~5s, pytest only
 ├── unit/                  # test-first coverage for tools' logic and site builders
-├── contract/              # self-consistency and 10 language-specific discipline suites
+├── contract/              # self-consistency, corpus-suite contracts, and 10 language-specific discipline suites
 ├── dast/                  # live E2E DAST exploitability test harness on ephemeral sockets
 └── fixtures/              # over-flagging SARIF fixtures proving negative samples are exercised
 
-specs/                     # Spec Kit specifications, plans, and tasks for Features 001–019
+specs/                     # Spec Kit specifications, plans, and tasks for Features 001–020
+
+.github/workflows/         # ci.yml (tests) and benchmark.yml (benchmark matrix)
 ```
 
 ## Design decisions and their rationale

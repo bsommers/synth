@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.3.0] - 2026-10-27
 
 ### Added
+- **Documentation**: new task-oriented user guide in `docs/user-guide/`; refreshed `README.md`, `docs/ARCHITECTURE.md`, `docs/PURPOSE.md`, `docs/USING.md` (corrected default `--tolerance` to 1). `pyproject.toml` version aligned to 2.3.0.
 - **Tier 2 Modern Weaknesses Expansion (Phase 2)**:
   - **Crypto, JWT & SSRF Polyglot & Depth Expansion** (`corpus/crypto-jwt-ssrf/`):
     - Expanded from pilot single-language prototype to 6 weakness classes (`CWE-327`, `CWE-328`, `CWE-338`, `CWE-347`, `CWE-798`, `CWE-918`), 36 sample files, and 19 deterministic gold findings (7 depth findings with SARIF `codeFlows`).

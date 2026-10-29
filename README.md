@@ -26,7 +26,7 @@ python tools/evaluate_scanner.py \
 {
   "metrics": {
     "True_Positives": 35, "False_Positives": 4, "False_Negatives": 2,
-    "Precision": 0.8974, "Recall": 0.9459, "F1_Score": 0.9211
+    "Precision": 0.8974, "Recall": 0.9459, "F1_Score": 0.9211  // plus Macro_Recall, match tiers, optional --ci intervals
   }
 }
 ```
@@ -36,6 +36,7 @@ python tools/evaluate_scanner.py \
 | Page | For |
 |---|---|
 | [**PURPOSE**](docs/PURPOSE.md) | Why this project exists, and the principles behind its design |
+| [**USER GUIDE**](docs/user-guide/README.md) | Full user guide: installation, running, evaluating, and interpreting benchmarks |
 | [**USING**](docs/USING.md) | Benchmarking a scanner against the corpus |
 | [**QUICKSTART_CHEATSHEET**](docs/QUICKSTART_CHEATSHEET.md) | Turnkey commands, interactive dashboards, and CLI reference |
 | [**ARCHITECTURE**](docs/ARCHITECTURE.md) | How the corpus and harness fit together |
@@ -73,10 +74,14 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 [`specs/015-ci-benchmark-matrix/`](specs/015-ci-benchmark-matrix/),
 [`specs/016-typescript-corpus/`](specs/016-typescript-corpus/),
 [`specs/017-php-corpus/`](specs/017-php-corpus/),
-[`specs/018-solidity-corpus/`](specs/018-solidity-corpus/), and
-[`specs/019-async-event-loop-depth/`](specs/019-async-event-loop-depth/).
+[`specs/018-solidity-corpus/`](specs/018-solidity-corpus/),
+[`specs/019-async-event-loop-depth/`](specs/019-async-event-loop-depth/), and
+[`specs/020-advanced-taint-dimensions/`](specs/020-advanced-taint-dimensions/) (spec stage).
 
 ## Status
+
+Synth covers **15 languages**: 12 source-language corpora (below) plus three low-level binary suites
+(`corpus/x86_64-asm/`, `corpus/arm64-asm/`, `corpus/wasm/`).
 
 | Language | Classes | Status | Depth samples |
 |---|---|---|---|
@@ -98,7 +103,9 @@ checked against). Design record: [`specs/001-java-go-python-corpus/`](specs/001-
 - **Asynchronous & Event-Loop Depth Suites** ([`specs/019-async-event-loop-depth`](specs/019-async-event-loop-depth/)): Dedicated async depth suites testing coroutines, promises, channels, and event loops across Python (`corpus/async-python/`), JavaScript/TypeScript (`corpus/async-javascript/`), Go (`corpus/async-go/`), and C# (`corpus/async-csharp/`).
 - **Companion Threat Suites (7)**: Modern threat surfaces and emerging weakness patterns: Prompt Injection (`corpus/prompt-injection/`), Adversarial Distraction (`corpus/adversarial/`), Stored Injection (`corpus/stored-injection/`), Polyglot Crypto / JWT / SSRF ([`docs/CRYPTO_JWT_SSRF_SUITE.md`](docs/CRYPTO_JWT_SSRF_SUITE.md) in `corpus/crypto-jwt-ssrf/`), Infrastructure-as-Code (`corpus/iac-supply-chain/`), Concurrency / TOCTOU ([`docs/CONCURRENCY_TOCTOU_SUITE.md`](docs/CONCURRENCY_TOCTOU_SUITE.md) in `corpus/concurrency-toctou/`), and XXE / Deserialization ([`docs/XXE_DESERIALIZATION_SUITE.md`](docs/XXE_DESERIALIZATION_SUITE.md) in `corpus/xxe-deserialization/`).
 - **Framework-Annotated Mirrors** ([`specs/010-framework-mirrors`](specs/010-framework-mirrors/), [`specs/014-aspnet-mirror`](specs/014-aspnet-mirror/)): Companion web entrypoint suites for enterprise SAST/DAST benchmarking (`corpus/python-flask/`, `corpus/javascript-express/`, `corpus/java-spring/`, `corpus/go-gin/`, `corpus/csharp-aspnet/`).
+- **Low-Level Assembly & Polyglot Suites**: Binary-SAST corpora for x86_64 and ARM64 assembly and WebAssembly WAT (`corpus/x86_64-asm/`, `corpus/arm64-asm/`, `corpus/wasm/`; scorable via `tools/adapt_binary_sast.py` for Ghidra / angr / Binary Ninja output), plus a multi-service Python/Go/Node/Java distributed suite (`corpus/polyglot-microservices/`).
 - **Advanced Sanitizer & Defensive Guard Matrix** ([`specs/011-sanitizer-matrix`](specs/011-sanitizer-matrix/)): 24 defensive idiom samples across Python, JS, Java, and Go evaluating sanitizer resistance and false-positive pruning.
+- **AI Agent Evaluation Tooling**: Blinded corpus export (`tools/export_blinded.py`), multi-trial driver with canary checks, latency/token/cost telemetry (`tools/run_agent_benchmark.py`), agent-output adapter (`tools/adapt_agent_output.py`), fix-quality scorer (`tools/score_fix_quality.py`), and Rasch IRT difficulty calibration (`tools/irt_calibration.py`).
 - **Interactive Benchmark Dashboard Generator** ([`specs/012-benchmark-dashboard`](specs/012-benchmark-dashboard/)): Turnkey HTML/CSS/SVG dashboard generator (`tools/generate_dashboard.py` and `run_dashboard.sh`).
 - **Automated CI Benchmark Matrix & Badges** ([`specs/015-ci-benchmark-matrix`](specs/015-ci-benchmark-matrix/)): Zero-dependency SVG/JSON metric badge generator (`tools/generate_badges.py`), static site packager (`scripts/build_site.sh`), and GitHub Actions benchmark workflows.
 
@@ -128,7 +135,12 @@ python -m pytest tests/ -v  # 557 tests: comparator + generator unit tests, self
                              # PHP's web-defense discipline, and Solidity's smart contract ReentrancyGuard discipline.
 ```
 
-Then see [USING](docs/USING.md) to benchmark a scanner, or
+Repository layout at a glance: `corpus/` (samples and generated `gold.sarif.json`), `tools/` (stdlib-only CLIs),
+`scripts/` (shell/Python helpers such as `remap_scanner_output.py`, `build_site.sh`), `apps/runnable_app/` (DAST target),
+`mappings/` (declared scanner capabilities), `tests/` (unit, contract, dast, fixtures), and `specs/` (design record).
+See [ARCHITECTURE](docs/ARCHITECTURE.md).
+
+Then see the [User Guide](docs/user-guide/README.md) for the full walkthrough, [USING](docs/USING.md) to benchmark a scanner, or
 [`specs/001-java-go-python-corpus/quickstart.md`](specs/001-java-go-python-corpus/quickstart.md)
 for the full runnable validation walkthrough.
 

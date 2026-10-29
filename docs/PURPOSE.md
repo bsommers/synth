@@ -13,15 +13,18 @@ number back.
 Synth is two things that work together:
 
 1. **A synthetic vulnerability corpus** — hand-authored, intentionally vulnerable (and safe/clean
-   "negative") code samples in Java, Go, and Python, covering the CWE Top 25 Most Dangerous
-   Software Weaknesses, each annotated with exactly where its vulnerability lives.
+   "negative") code samples across 15 languages (Java, Go, Python, Rust, Zig, C, C++, JavaScript, C#, TypeScript,
+   PHP, Solidity, plus x86_64 / ARM64 assembly and WebAssembly), covering the CWE Top 25 Most Dangerous
+   Software Weaknesses and companion threat suites (prompt injection, crypto/JWT/SSRF, IaC supply chain,
+   concurrency/TOCTOU, XXE/deserialization), each annotated with exactly where its vulnerability lives.
 2. **A gold-standard evaluation harness** — a small CLI tool that compares any scanner's SARIF
    output against that ground truth and reports True Positives, False Positives, False Negatives,
    Precision, Recall, and F1.
 
 Point any SARIF-emitting scanner at `corpus/<language>/` and get an objective, reproducible score
 — no vendor cooperation required, no private test suite, nothing to trust but the corpus itself
-(which is small enough to read end to end).
+(which is small enough to read end to end). The same ground truth also benchmarks LLM agents
+(blinded export, multi-trial runs, Pass@k) with 95% confidence intervals.
 
 ## Why "synthetic"
 
@@ -47,7 +50,7 @@ The full governance document is the [project constitution](../.specify/memory/co
 
 ## Roadmap
 
-Java, Go, Python, Rust, Zig, and C are the first six languages, built and rolled out one at a time
+Java, Go, Python, Rust, Zig, and C were the first six languages, built and rolled out one at a time
 (see the [constitution's rollout rule](../.specify/memory/constitution.md#corpus-scope--language-rollout)
 and [`corpus/STATUS.md`](../corpus/STATUS.md) for what's actually complete today).
 
@@ -127,15 +130,16 @@ With [`specs/007-codeflows-partial-credit/`](../specs/007-codeflows-partial-cred
 
 Follow-ups remaining:
 
-- Additional languages beyond C, added one at a time following the same rollout discipline — C++
-  is the natural next candidate, and the interesting question there is whether RAII and smart
-  pointers reintroduce a *partial* safe subset, giving it a fourth distinct discipline axis rather
-  than simply inheriting C's.
+- Delivered since: C++ (RAII discipline), JavaScript, C#, TypeScript, PHP, Solidity, five framework
+  mirrors, async/event-loop depth suites, seven companion threat suites, low-level assembly/Wasm
+  suites, and a polyglot microservice suite. Ten false-positive discipline suites now guard the
+  language corpora. See [`corpus/STATUS.md`](../corpus/STATUS.md) and the [ROADMAP](./ROADMAP.md) for
+  what is next.
 - A next-generation scanner with real cross-module taint-tracking capability, motivated directly
   by this corpus's own benchmark results — being designed in its own repository,
   [bsommers/flowscope](https://github.com/bsommers/flowscope), kept separate from this one so
   the tool being benchmarked never shares a codebase with the benchmark it's measured against
   (see that repo's `BETTER_SCANNER.md` for the design brief).
 
-See also: [USING](./USING.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [CORPUS](./CORPUS.md) ·
+See also: [User Guide](./user-guide/README.md) · [USING](./USING.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [CORPUS](./CORPUS.md) ·
 [DEVELOPMENT](./DEVELOPMENT.md)

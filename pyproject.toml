@@ -1,6 +1,6 @@
 [project]
 name = "synth"
-version = "0.1.0"
+version = "2.3.0"
 description = "Synthetic vulnerability corpus and SARIF evaluation harness"
 requires-python = ">=3.11"
 license = "Apache-2.0"
