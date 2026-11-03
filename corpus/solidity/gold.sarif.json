@@ -123,6 +123,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-020-improper-input-validation/vuln_interproc_2.sol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-020-improper-input-validation/vuln_interproc_2.sol"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-020-improper-input-validation/vuln_interproc_2.sol"
+                          },
+                          "region": {
+                            "startLine": 9
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-020",
+          "message": {
+            "text": "Gold-standard CWE-020 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/solidity/cwe-020-improper-input-validation/vuln_variant_1.sol"
                 },
                 "region": {
@@ -241,6 +293,58 @@
                         "physicalLocation": {
                           "artifactLocation": {
                             "uri": "corpus/solidity/cwe-190-integer-overflow/vuln_interproc_1.sol"
+                          },
+                          "region": {
+                            "startLine": 10
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-190",
+          "message": {
+            "text": "Gold-standard CWE-190 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-190-integer-overflow/vuln_interproc_2.sol"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-190-integer-overflow/vuln_interproc_2.sol"
+                          },
+                          "region": {
+                            "startLine": 15
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-190-integer-overflow/vuln_interproc_2.sol"
                           },
                           "region": {
                             "startLine": 10
@@ -399,6 +503,58 @@
                         "physicalLocation": {
                           "artifactLocation": {
                             "uri": "corpus/solidity/cwe-252-unchecked-call-return-value/vuln_interproc_1.sol"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-252",
+          "message": {
+            "text": "Gold-standard CWE-252 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-252-unchecked-call-return-value/vuln_interproc_2.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-252-unchecked-call-return-value/vuln_interproc_2.sol"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-252-unchecked-call-return-value/vuln_interproc_2.sol"
                           },
                           "region": {
                             "startLine": 7
@@ -653,6 +809,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_crossfile_2/BridgeAdapterInvoker.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_crossfile_2/BridgeRouter.sol"
+                          },
+                          "region": {
+                            "startLine": 14
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_crossfile_2/BridgeAdapterInvoker.sol"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-829",
+          "message": {
+            "text": "Gold-standard CWE-829 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_interproc_1.sol"
                 },
                 "region": {
@@ -683,6 +891,58 @@
                         "physicalLocation": {
                           "artifactLocation": {
                             "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_interproc_1.sol"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-829",
+          "message": {
+            "text": "Gold-standard CWE-829 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_interproc_2.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_interproc_2.sol"
+                          },
+                          "region": {
+                            "startLine": 13
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-829-untrusted-call/vuln_interproc_2.sol"
                           },
                           "region": {
                             "startLine": 7
@@ -793,6 +1053,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-841-reentrancy/vuln_crossfile_2/CollateralPayoutEngine.sol"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-841-reentrancy/vuln_crossfile_2/LendingPoolController.sol"
+                          },
+                          "region": {
+                            "startLine": 15
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-841-reentrancy/vuln_crossfile_2/CollateralPayoutEngine.sol"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-841",
+          "message": {
+            "text": "Gold-standard CWE-841 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/solidity/cwe-841-reentrancy/vuln_interproc_1.sol"
                 },
                 "region": {
@@ -826,6 +1138,58 @@
                           },
                           "region": {
                             "startLine": 13
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-841",
+          "message": {
+            "text": "Gold-standard CWE-841 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/solidity/cwe-841-reentrancy/vuln_interproc_2.sol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-841-reentrancy/vuln_interproc_2.sol"
+                          },
+                          "region": {
+                            "startLine": 14
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/solidity/cwe-841-reentrancy/vuln_interproc_2.sol"
+                          },
+                          "region": {
+                            "startLine": 9
                           }
                         }
                       }

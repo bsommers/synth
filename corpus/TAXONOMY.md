@@ -195,7 +195,7 @@ Authoritative taxonomy for smart contract weaknesses in Solidity (`corpus/solidi
 | CWE-020 | SWC-128 | improper-input-validation | Improper Input Validation | yes | no | true | no | Zero-address checks & unbounded loop limits vs unvalidated input. |
 | CWE-829 | SWC-112 | untrusted-call | Inclusion of Functionality from Untrusted Control Sphere (Arbitrary External Call) | yes | no | true | no | Arbitrary external call/delegatecall to untrusted address vs target allowlist. |
 
-**Solidity Totals**: 10 applicable classes (22 single-function variants, 5 inter-procedural depth variants, 5 cross-file depth variants, 32 total findings). Two classes are flagged `needs_3rd_variant: yes` (CWE-841 and CWE-190).
+**Solidity Totals**: 10 applicable classes (22 single-function variants, 10 inter-procedural depth variants, 7 cross-file depth variants, 39 total findings). Two classes are flagged `needs_3rd_variant: yes` (CWE-841 and CWE-190).
 
 Solidity's safe discipline set comprises {CWE-841, CWE-252, CWE-190, CWE-862, CWE-287}, directly penalizing scanners that flag sound contracts implementing OpenZeppelin defenses (`ReentrancyGuard`, `SafeERC20`, `SafeMath`, `Ownable`, and `msg.sender` authentication).
 

@@ -41,8 +41,8 @@ EXPECTED_SHA256 = {
     "typescript": "90110590ba0424493bf8183409fc62d086fc457272808b27acc3909a3fe84a18",
     # 017: php depth samples annotated with codeFlows (50 findings).
     "php": "4e10bedc1e6d68b5e19b7481c97a76b51d22675ddcbb00a8926b57fbd061dbb0",
-    # Task 14: solidity cwe-918-ssrf renamed to cwe-829-untrusted-call, markers updated (32 findings).
-    "solidity": "23461449ce6f377745f1cb5ca34d9bb898aa57559845bd02eeece5004baaca72",
+    # Phase 1 statistical power expansion: solidity depth samples expanded (39 findings).
+    "solidity": "e1661350c20f96d2ce07793c8b27379058da6b975f247911f6a2969e234f8dfa",
     # 019: async depth suites annotated with codeFlows (35 findings each).
     "async-python": "b3cbac822ebca7b240c956c6c3834942873eb9f0e3de1206a179428b89ab11dc",
     "async-javascript": "c6351bdc0f0fbe1169ad4a16a3448a88fae1bd2e9017c4bb4b834ad271f30d44",

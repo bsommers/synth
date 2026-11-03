@@ -14,8 +14,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
-# sha256 of tools/evaluate_scanner.py (updated for uriBaseId resolution, rfind corpus anchoring, alias priority sort, 4-tier match reporting & macro metrics).
-EXPECTED_SHA256 = "bcf77481ce5804e6a234afafb6051970a4cca31379575d436d32359c338e550c"
+# sha256 of tools/evaluate_scanner.py (updated for cluster-bootstrap MCC interval and --auto-tn).
+EXPECTED_SHA256 = "0d1e8703cbac237fd23dab7451632be377c8291063a59aaa0c2474122bb52ef9"
 
 
 def test_evaluate_scanner_unchanged():

@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 1 Statistical Power Corpus Expansion ($n_{\text{vuln}} \ge 39, n_{\text{safe}} \ge 39$ across all 12 core languages)**:
+  - Expanded structurally distinct negative-control fixtures (`negative_2` / `negative_3` / `negative_interproc_2`) across `corpus/python` (+13 safe $\rightarrow 39$), `corpus/go` (+9 safe $\rightarrow 39$), `corpus/java` (+9 safe $\rightarrow 39$), `corpus/typescript` (+4 safe $\rightarrow 39$), `corpus/php` (+4 safe $\rightarrow 39$), `corpus/javascript` (+2 safe $\rightarrow 39$), and `corpus/solidity` (+7 vulnerable interprocedural/cross-file depth samples $\rightarrow 39$ findings, +12 safe $\rightarrow 39$ safe).
+  - Updated `corpus/solidity/gold.sarif.json` (39 findings with `codeFlows`) and contract test SHA-256 pins (`579 passed` in `pytest`).
 - **MCC confidence interval**: `tools/stats.py::mcc_cluster_bootstrap` resamples whole weakness classes (variants within a class are correlated) to give a percentile interval for MCC. `evaluate_scanner.py --auto-tn --ci` derives true negatives from the corpus negative samples and reports `confidence_intervals.MCC`; `--tn` still overrides. Off by default, so existing output is unchanged.
 
 ---
