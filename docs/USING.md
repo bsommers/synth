@@ -58,6 +58,8 @@ Useful flags:
 | `--ci` / `--ci-level` | Add 95% (Wilson / Clopper-Pearson, bootstrap for F1) confidence intervals |
 | `--min-n` | Withhold point estimates below a minimum sample size |
 | `--tn` | Supply a true-negative count to enable Specificity, MCC, and Youden's J |
+| `--auto-tn` | Derive true negatives from the corpus `negative*` sample files (a negative file with no scanner alert is one TN). With `--ci`, also reports an MCC interval from a per-class cluster bootstrap. `--tn` overrides it. |
+| `--bootstrap-iters N`, `--bootstrap-seed N` | Resamples (default 2000) and RNG seed (default 0) for the MCC interval |
 | `--allow-aliases` | Accept secondary/subsumed CWE aliases (e.g. CWE-077/078, CWE-119/125/787) |
 | `--manifest` | Write a reproducibility execution manifest JSON |
 

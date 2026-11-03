@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+- **MCC confidence interval**: `tools/stats.py::mcc_cluster_bootstrap` resamples whole weakness classes (variants within a class are correlated) to give a percentile interval for MCC. `evaluate_scanner.py --auto-tn --ci` derives true negatives from the corpus negative samples and reports `confidence_intervals.MCC`; `--tn` still overrides. Off by default, so existing output is unchanged.
+
+---
+
 ## [2.4.0] - 2026-11-02
 
 ### Added

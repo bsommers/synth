@@ -12,7 +12,7 @@ from typing import List, Optional
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from tools.stats import mcc, with_uncertainty, youden_j  # noqa: E402
+from tools.stats import mcc, mcc_cluster_bootstrap, with_uncertainty, youden_j  # noqa: E402
 from tools.technique_mapping import rules_match  # noqa: E402
 
 
@@ -89,6 +89,25 @@ def extract_findings_from_sarif(sarif_path: str) -> List[VulnerabilityLocation]:
     return findings
 
 
+def _cluster_key(uri: str) -> str:
+    """Weakness-class cluster for a normalized URI: nearest `cwe-*` directory, else the parent."""
+    parts = uri.split("/")[:-1]
+    for part in reversed(parts):
+        if part.startswith("cwe-"):
+            return part
+    return parts[-1] if parts else ""
+
+
+def _negative_files(gold_path: str) -> List[str]:
+    """Normalized URIs of every negative sample file under the gold file's corpus directory."""
+    root = Path(gold_path).resolve().parent
+    return sorted(
+        normalize_uri(str(p))
+        for p in root.rglob("negative*")
+        if p.is_file() and p.suffix != ".json"
+    )
+
+
 def evaluate_scanner(
     gold_path: str,
     scanner_path: str,
@@ -98,6 +117,9 @@ def evaluate_scanner(
     min_n: int = 0,
     tn: Optional[int] = None,
     allow_aliases: bool = False,
+    auto_tn: bool = False,
+    bootstrap_iters: int = 2000,
+    bootstrap_seed: int = 0,
 ) -> dict:
     """Compares scanner SARIF against the gold standard.
 
@@ -180,6 +202,26 @@ def evaluate_scanner(
         "Unrelated_Line_FPs": unrelated_line_fps,
     }
 
+    clusters = None
+    if auto_tn and tn is None:
+        # Each negative sample file is one true negative unless the scanner alerted in it.
+        negatives = _negative_files(gold_path)
+        per_class = {}
+
+        def cell(key):
+            return per_class.setdefault(key, [0, 0, 0, 0])  # tp, fp, fn, tn
+
+        for g in gold_findings:
+            cell(_cluster_key(g.uri))[0 if g.matched else 2] += 1
+        for s in scanner_findings:
+            if not s.matched:
+                cell(_cluster_key(s.uri))[1] += 1
+        for n_uri in negatives:
+            if not any(uris_match(n_uri, s.uri) for s in scanner_findings):
+                cell(_cluster_key(n_uri))[3] += 1
+        tn = sum(c[3] for c in per_class.values())
+        clusters = [tuple(c) for _, c in sorted(per_class.items())]
+
     if tn is not None:
         specificity = tn / (tn + fp) if (tn + fp) > 0 else 0.0
         metrics["True_Negatives"] = tn
@@ -200,6 +242,10 @@ def evaluate_scanner(
         output["confidence_intervals"] = with_uncertainty(
             metrics, level=ci_level, min_n=min_n
         )
+        if clusters is not None:
+            output["confidence_intervals"]["MCC"] = mcc_cluster_bootstrap(
+                clusters, alpha=1.0 - ci_level, iters=bootstrap_iters, seed=bootstrap_seed
+            )
 
     return output
 
@@ -246,6 +292,9 @@ def main() -> int:
     parser.add_argument("--ci-level", type=float, default=0.95, help="Confidence interval level (default: 0.95)")
     parser.add_argument("--min-n", type=int, default=0, help="Minimum sample size below which point estimates are withheld")
     parser.add_argument("--tn", type=int, default=None, help="True Negative count (enables Specificity, MCC, and Youden's J)")
+    parser.add_argument("--auto-tn", action="store_true", help="Derive True Negatives from the corpus negative samples (negative sample files with no scanner alert); with --ci also reports a per-class cluster-bootstrap MCC interval")
+    parser.add_argument("--bootstrap-iters", type=int, default=2000, help="Bootstrap resamples for the MCC interval (default: 2000)")
+    parser.add_argument("--bootstrap-seed", type=int, default=0, help="Bootstrap RNG seed (default: 0)")
     parser.add_argument("--allow-aliases", action="store_true", help="Allow secondary/subsumed CWE rule aliases (e.g. CWE-077/078, CWE-119/125/787)")
     parser.add_argument("--manifest", type=str, default=None, help="Optional path to write reproducibility execution manifest JSON")
     args = parser.parse_args()
@@ -264,6 +313,9 @@ def main() -> int:
             min_n=args.min_n,
             tn=args.tn,
             allow_aliases=args.allow_aliases,
+            auto_tn=args.auto_tn,
+            bootstrap_iters=args.bootstrap_iters,
+            bootstrap_seed=args.bootstrap_seed,
         )
     except (json.JSONDecodeError, KeyError) as exc:
         print(f"Error: failed to parse SARIF input: {exc}", file=sys.stderr)

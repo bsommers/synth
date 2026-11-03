@@ -300,6 +300,50 @@ def mcc(tp: int, fp: int, fn: int, tn: int) -> float:
     return num / den
 
 
+def mcc_cluster_bootstrap(clusters, alpha=0.05, iters=2000, seed=0):
+    """Percentile cluster-bootstrap interval for MCC.
+
+    MCC combines all four confusion cells, so it has no closed-form interval. Each cluster
+    (one weakness class: its vulnerable and negative variants share structure) is one
+    resampling unit, so correlated variants are not counted as independent evidence.
+
+    `clusters` is a sequence of (tp, fp, fn, tn) tuples, one per class. Draws whose MCC is
+    undefined (an empty marginal) score 0.0, the same convention as `mcc`, and are counted
+    in `degenerate_draws`.
+    """
+    import random
+    clusters = [tuple(c) for c in clusters]
+    tp, fp, fn, tn = (sum(c[i] for c in clusters) for i in range(4))
+    out = {
+        "estimate": round(mcc(tp, fp, fn, tn), 4),
+        "method": "cluster percentile bootstrap",
+        "n_clusters": len(clusters),
+        "iters": iters,
+        "seed": seed,
+    }
+    if len(clusters) < 2:
+        out.update(ci_low=None, ci_high=None, note="fewer than 2 clusters; interval undefined")
+        return out
+    rng = random.Random(seed)
+    draws, degenerate = [], 0
+    for _ in range(iters):
+        t = [0, 0, 0, 0]
+        for _ in clusters:
+            c = clusters[rng.randrange(len(clusters))]
+            for i in range(4):
+                t[i] += c[i]
+        if (t[0] + t[1]) * (t[0] + t[2]) * (t[3] + t[1]) * (t[3] + t[2]) <= 0:
+            degenerate += 1
+        draws.append(mcc(*t))
+    draws.sort()
+    out.update(
+        ci_low=round(draws[int((alpha / 2) * iters)], 4),
+        ci_high=round(draws[min(iters - 1, int((1 - alpha / 2) * iters))], 4),
+        degenerate_draws=degenerate,
+    )
+    return out
+
+
 def youden_j(tp: int, fp: int, fn: int, tn: int) -> float:
     """Youden's J statistic (Informedness): Sensitivity + Specificity - 1."""
     sens = tp / (tp + fn) if (tp + fn) > 0 else 0.0

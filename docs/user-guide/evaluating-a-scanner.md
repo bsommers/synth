@@ -28,6 +28,8 @@ Options:
 | `--ci-level L` | Interval level (default 0.95) |
 | `--min-n N` | Withhold point estimates when the sample size is below N |
 | `--tn N` | Supply a true-negative count to enable Specificity, MCC and Youden's J |
+| `--auto-tn` | Derive true negatives from the corpus `negative*` sample files (a negative file with no scanner alert is one TN). With `--ci`, also reports an MCC interval from a per-class cluster bootstrap. `--tn` overrides it. |
+| `--bootstrap-iters N`, `--bootstrap-seed N` | Resamples (default 2000) and RNG seed (default 0) for the MCC interval |
 | `--allow-aliases` | Accept secondary or subsumed CWE ids (for example CWE-077 and CWE-078, or CWE-119, CWE-125 and CWE-787) |
 | `--manifest PATH` | Write a reproducibility manifest JSON |
 
