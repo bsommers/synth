@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Synth">
+  <title>Synth</title>
+  <rect width="64" height="64" fill="#070b14"/>
+  <polygon points="6,6 50,6 58,14 58,58 6,58" stroke="#38bdf8" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M44 20H22V32H42V44H20" stroke="#38bdf8" stroke-width="6" stroke-linejoin="miter"/>
+  <rect x="50" y="6" width="8" height="8" fill="#818cf8"/>
+</svg>

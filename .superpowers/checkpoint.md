@@ -24,3 +24,8 @@
 1. Verify: `pytest -q` (expect 566), `python3 tools/validate_technique_mapping.py` (36, 0 unmapped), `git status -s`.
 2. SANBYPASS-003: run real scanners against corpus/sanitizer-bypass and report which pass the bypassable sanitizers (needs scanner SARIF).
 3. Push when ready: `git pull --rebase upstream master && ./sync.sh`; release 2.4.0 then.
+
+## Update 2026-10-30
+- Phase 3.2 + landing page (`pages/`) pushed to upstream and origin at f8f6dee. v2.3.0 tag pushed; 2.4.0 NOT released.
+- Pages deploy ON HOLD by user: bsommers/synth is private (free plan can't enable Pages; its benchmark workflow is disabled). User will make synth public ~2026-10-31, then: enable Pages (build_type=workflow) and dispatch benchmark.yml.
+- LAVA comparison done from a scratch clone (read-only); not part of the repo.

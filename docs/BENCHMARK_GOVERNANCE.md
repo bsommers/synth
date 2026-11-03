@@ -7,7 +7,7 @@ This document establishes the scientific governance standards, holdout partition
 ## 1. Governance Principles
 
 The Synth benchmark is guided by four foundational scientific principles:
-1. **Vendor Neutrality & Open Reproducibility**: All benchmark tooling, evaluation scripts, and public test fixtures are open source under the MIT License and rely exclusively on Python standard library dependencies.
+1. **Vendor Neutrality & Open Reproducibility**: All benchmark tooling, evaluation scripts, and public test fixtures are open source under the Apache License 2.0 and rely exclusively on Python standard library dependencies.
 2. **Deterministic Evaluation**: Evaluation results must be 100% reproducible across operating systems and execution environments, verified via manifest SHA-256 integrity commitments.
 3. **Contamination Resistance**: Benchmark integrity requires active defense against synthetic data memorization, training set leakage, and scanner rule overfitting.
 4. **Statistical Rigor**: All published metrics must include exact counts ($k/n$), point estimates, confidence intervals, and cluster-adjusted effective sample sizes.
