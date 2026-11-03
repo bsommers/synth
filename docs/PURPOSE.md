@@ -1,3 +1,5 @@
+<p align="center"><img src="../assets/brand/mark-512.png" alt="Synth logo" width="96"></p>
+
 # Purpose
 
 ## The problem

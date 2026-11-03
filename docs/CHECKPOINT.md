@@ -16,7 +16,7 @@
 
 ## State that may have changed
 - `docs/LAVA_COMPARISON.md`, `docs/CHECKPOINT.md`, `.superpowers/checkpoint.md` are uncommitted local changes.
-- 2.4.0 (CHANGELOG "Unreleased") is NOT released or tagged.
+- 2.4.0 released and tagged v2.4.0 (2026-11-02).
 
 ## Next steps
 1. `git status -s`, `pytest -q` (expect 566 passed).

@@ -7,10 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [2.4.0] - Unreleased
+## [2.4.0] - 2026-11-02
 
 ### Added
-- **Brand assets** (`assets/brand/`): glow mark, flat icon set (SVG, PNG, ICO), 500px avatar and 1280x640 social preview, with usage notes.
+- **Brand assets** (`assets/brand/`): glow mark, flat icon set (SVG, PNG, ICO), 500px avatar and 1280x640 social preview, with usage notes. Linked from the README, user guide and core docs; `pages/logo.svg` and `favicon.svg` now use the new mark and icon.
 - **GitHub Pages landing page** (`pages/index.html`, `pages/logo.svg`, `pages/favicon.svg`): dark, self-contained page themed on the Synth logo. `scripts/build_site.sh` now publishes it as `site/index.html` and moves the generated dashboard to `site/dashboard.html`.
 - **Flawed vs Flawless Sanitizer Bypass Matrix (Phase 3.2)** (`corpus/sanitizer-bypass/`):
   - 3 weakness classes: `cwe-022-single-pass-path-strip`, `cwe-601-unanchored-redirect-regex`, and `cwe-079-incomplete-xss-blacklist`.

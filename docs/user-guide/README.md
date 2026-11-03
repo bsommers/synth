@@ -1,3 +1,5 @@
+<p align="center"><img src="../../assets/brand/mark-512.png" alt="Synth logo" width="96"></p>
+
 # Synth User Guide
 
 Synth is a synthetic vulnerability corpus plus a gold-standard SARIF evaluation harness. It lets you

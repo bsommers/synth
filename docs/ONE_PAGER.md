@@ -1,3 +1,5 @@
+<p align="center"><img src="../assets/brand/mark-512.png" alt="Synth logo" width="96"></p>
+
 # Synth: SAST Benchmark & Synthetic Vulnerability Corpus
 
 **One-pager — September 2026**

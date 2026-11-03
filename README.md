@@ -1,14 +1,8 @@
-```text
- ______________________________________________________________________________
-|   _____ __   __ _   _ _____ _   _                                            |
-|  / ____|\ \ / /| \ | |_   _| | | |                                           |
-| | (___   \ V / |  \| | | | | |_| |   ... [ S Y N T H ] ...                   |
-|  \___ \   | |  | . ` | | | |  _  |   >> SYNTHETIC SAST BENCHMARK CORPUS      |
-|  ____) |  | |  | |\  | | | | | | |   >> GOLD SARIF EVALUATION HARNESS        |
-| |_____/   |_|  |_| \_| |_| |_| |_|   >> OBJECTIVE * GROUND TRUTH * AUDITABLE |
-|______________________________________________________________________________|
- \============================================================================/
-```
+<p align="center">
+  <img src="assets/brand/mark-512.png" alt="Synth logo" width="160">
+</p>
+
+<p align="center"><b>S Y N T H</b> · synthetic SAST benchmark corpus · gold SARIF evaluation harness</p>
 
 # Synth
 
