@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 10 corpus expansion**: Each of `python-flask`, `go-gin`, `java-spring`, `javascript-express`, and `csharp-aspnet` is 39 vulnerable and 39 safe (`vuln_interproc_2` on seven classes, `negative_2` and `negative_3` on every class). Python, JavaScript, TypeScript, and Go gained `vuln_01`..`vuln_08` and `safe_01`..`safe_08` for the nine taint CWEs. `tools/generate_gold.py` records that matrix. Gold files and the Python scanner fixtures were regenerated from markers.
 - **Phase 1 Statistical Power Corpus Expansion ($n_{\text{vuln}} \ge 39, n_{\text{safe}} \ge 39$ across all 12 core languages)**:
   - Expanded structurally distinct negative-control fixtures (`negative_2` / `negative_3` / `negative_interproc_2`) across `corpus/python` (+13 safe $\rightarrow 39$), `corpus/go` (+9 safe $\rightarrow 39$), `corpus/java` (+9 safe $\rightarrow 39$), `corpus/typescript` (+4 safe $\rightarrow 39$), `corpus/php` (+4 safe $\rightarrow 39$), `corpus/javascript` (+2 safe $\rightarrow 39$), and `corpus/solidity` (+7 vulnerable interprocedural/cross-file depth samples $\rightarrow 39$ findings, +12 safe $\rightarrow 39$ safe).
   - Updated `corpus/solidity/gold.sarif.json` (39 findings with `codeFlows`) and contract test SHA-256 pins (`579 passed` in `pytest`).

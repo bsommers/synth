@@ -21,10 +21,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 EXPECTED_SHA256 = {
     # Task 14: java vuln_variant_1 markers moved to sink body (57 findings).
     "java": "dd5e2d84a8474e7b804dbae337ff11e49c75b38a6966ae947cd6e01691e93604",
-    # go: unchanged.
-    "go": "5219ca7038a66ef32c0fe24caf5f7b0bbb27286bbbb3cc7a3dcb845fd2bdc0ca",
-    # 007: python depth samples annotated with codeFlows (50 findings).
-    "python": "cffd94c7d5443fbf29b7155d48c0ea7aaf5d577a89eb264278b1a3ad3c1a8bce",
+    # Phase 10: go taint matrix vuln_01..08 / safe_01..08 (129 findings).
+    "go": "4814233054ac097dd22cec63505ad06bfb4e1514e4db13cf5b153d6a89822d7d",
+    # Phase 10: python taint matrix added on top of the 007 depth samples (122 findings).
+    "python": "35661b04f33736380401c1b0ebbaf4f30abef11c588d244cda08e70b96d2d519",
     # 007: rust depth samples annotated with codeFlows (65 findings).
     "rust": "aeb811992580e916ae4657933c98fa78c144e84fed446acfab70c68569929b20",
     # 007: zig depth samples annotated with codeFlows (65 findings).
@@ -33,12 +33,12 @@ EXPECTED_SHA256 = {
     "c": "d63daf1c772ed5c07fb2c682f5c6ce66cfbbcffcec3b7f638c1fb4f3ddaf8f51",
     # 008: cpp depth samples annotated with codeFlows (65 findings).
     "cpp": "43993ddc765b1614be4d714e301ed9d187760fa569b85f2e4dd5a7f39d8e16ec",
-    # 009: javascript depth samples annotated with codeFlows (50 findings).
-    "javascript": "02b2e32b8e0794651f15a54a0533bf1b86457ae79a8a145f16892324c1cc61d8",
+    # Phase 10: javascript taint matrix vuln_01..08 / safe_01..08 (122 findings).
+    "javascript": "e9a546d944f383ca3865bb59bf8d9b79557093c8e766e5c0f94838fab102cc5c",
     # 013: csharp depth samples annotated with codeFlows (57 findings).
     "csharp": "e1f1fefb1c8ee70f21a1d60fabe5eccac6d8c0c9ac6bceea28ab3d8ddf3b4c91",
-    # 016: typescript depth samples annotated with codeFlows (50 findings).
-    "typescript": "90110590ba0424493bf8183409fc62d086fc457272808b27acc3909a3fe84a18",
+    # Phase 10: typescript taint matrix vuln_01..08 / safe_01..08 (122 findings).
+    "typescript": "547c3b8fe9d995f6de6599c819752e56794b38bf1d7880808d84ee51d774e979",
     # 017: php depth samples annotated with codeFlows (50 findings).
     "php": "4e10bedc1e6d68b5e19b7481c97a76b51d22675ddcbb00a8926b57fbd061dbb0",
     # Phase 1 statistical power expansion: solidity depth samples expanded (39 findings).

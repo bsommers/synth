@@ -71,6 +71,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/javascript-express/cwe-020-improper-input-validation/vuln_interproc_2.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-020-improper-input-validation/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-020-improper-input-validation/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-020",
+          "message": {
+            "text": "Gold-standard CWE-020 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/javascript-express/cwe-020-improper-input-validation/vuln_variant_1.js"
                 },
                 "region": {
@@ -159,6 +211,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/javascript-express/cwe-022-path-traversal/vuln_interproc_2.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-022-path-traversal/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-022-path-traversal/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/javascript-express/cwe-022-path-traversal/vuln_variant_1.js"
                 },
                 "region": {
@@ -225,6 +329,58 @@
                         "physicalLocation": {
                           "artifactLocation": {
                             "uri": "corpus/javascript-express/cwe-078-os-command-injection/vuln_interproc_1.js"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript-express/cwe-078-os-command-injection/vuln_interproc_2.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-078-os-command-injection/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-078-os-command-injection/vuln_interproc_2.js"
                           },
                           "region": {
                             "startLine": 7
@@ -353,6 +509,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/javascript-express/cwe-079-cross-site-scripting/vuln_interproc_2.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-079-cross-site-scripting/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-079-cross-site-scripting/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-079",
+          "message": {
+            "text": "Gold-standard CWE-079 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/javascript-express/cwe-079-cross-site-scripting/vuln_variant_1.js"
                 },
                 "region": {
@@ -440,6 +648,58 @@
                           },
                           "region": {
                             "startLine": 6
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript-express/cwe-089-sql-injection/vuln_interproc_2.js"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-089-sql-injection/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 12
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-089-sql-injection/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 8
                           }
                         }
                       }
@@ -565,6 +825,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/javascript-express/cwe-094-code-injection/vuln_interproc_2.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-094-code-injection/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-094-code-injection/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 7
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-094",
+          "message": {
+            "text": "Gold-standard CWE-094 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/javascript-express/cwe-094-code-injection/vuln_variant_1.js"
                 },
                 "region": {
@@ -670,6 +982,58 @@
                           },
                           "region": {
                             "startLine": 8
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-434",
+          "message": {
+            "text": "Gold-standard CWE-434 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/javascript-express/cwe-434-unrestricted-file-upload/vuln_interproc_2.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-434-unrestricted-file-upload/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/javascript-express/cwe-434-unrestricted-file-upload/vuln_interproc_2.js"
+                          },
+                          "region": {
+                            "startLine": 7
                           }
                         }
                       }

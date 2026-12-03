@@ -71,6 +71,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/java-spring/cwe-020-improper-input-validation/vuln_interproc_2.java"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-020-improper-input-validation/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-020-improper-input-validation/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 22
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-020",
+          "message": {
+            "text": "Gold-standard CWE-020 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/java-spring/cwe-020-improper-input-validation/vuln_variant_1.java"
                 },
                 "region": {
@@ -159,6 +211,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/java-spring/cwe-022-path-traversal/vuln_interproc_2.java"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-022-path-traversal/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-022-path-traversal/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 22
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-022",
+          "message": {
+            "text": "Gold-standard CWE-022 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/java-spring/cwe-022-path-traversal/vuln_variant_1.java"
                 },
                 "region": {
@@ -228,6 +332,58 @@
                           },
                           "region": {
                             "startLine": 9
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-078",
+          "message": {
+            "text": "Gold-standard CWE-078 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/java-spring/cwe-078-os-command-injection/vuln_interproc_2.java"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-078-os-command-injection/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-078-os-command-injection/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 22
                           }
                         }
                       }
@@ -353,6 +509,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/java-spring/cwe-079-cross-site-scripting/vuln_interproc_2.java"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-079-cross-site-scripting/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-079-cross-site-scripting/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 22
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-079",
+          "message": {
+            "text": "Gold-standard CWE-079 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/java-spring/cwe-079-cross-site-scripting/vuln_variant_1.java"
                 },
                 "region": {
@@ -440,6 +648,58 @@
                           },
                           "region": {
                             "startLine": 11
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-089",
+          "message": {
+            "text": "Gold-standard CWE-089 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/java-spring/cwe-089-sql-injection/vuln_interproc_2.java"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-089-sql-injection/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-089-sql-injection/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 22
                           }
                         }
                       }
@@ -565,6 +825,58 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
+                  "uri": "corpus/java-spring/cwe-094-code-injection/vuln_interproc_2.java"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-094-code-injection/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-094-code-injection/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 22
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-094",
+          "message": {
+            "text": "Gold-standard CWE-094 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
                   "uri": "corpus/java-spring/cwe-094-code-injection/vuln_variant_1.java"
                 },
                 "region": {
@@ -670,6 +982,58 @@
                           },
                           "region": {
                             "startLine": 11
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-434",
+          "message": {
+            "text": "Gold-standard CWE-434 finding (synthetic corpus)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "corpus/java-spring/cwe-434-unrestricted-file-upload/vuln_interproc_2.java"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-434-unrestricted-file-upload/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 11
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "corpus/java-spring/cwe-434-unrestricted-file-upload/vuln_interproc_2.java"
+                          },
+                          "region": {
+                            "startLine": 22
                           }
                         }
                       }

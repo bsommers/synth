@@ -4,6 +4,7 @@ Validates that web framework entrypoint mirrors (Python Flask, JavaScript Expres
 Java Spring Boot, and Go Gin) meet synthetic corpus standards, carry genuine framework
 annotations, and produce deterministic, self-consistent ground truth SARIF v2.1.0.
 """
+import hashlib
 import json
 from pathlib import Path
 import pytest
@@ -17,33 +18,33 @@ TAXONOMY_PATH = REPO_ROOT / "corpus" / "TAXONOMY.md"
 FRAMEWORK_MIRRORS = {
     "python-flask": {
         "classes": 10,
-        "findings": 32,
+        "findings": 39,
         "required_annotation": "@app.route",
-        "sha256": "aa63a8ec37406010850de21ca3464886eeb232b3aadd49ff99ce6dde87b5d306",
+        "sha256": "866b2d0671d92f20db8960e63eba7de99aaaaafabf20eb59c11794e17345543e",
     },
     "javascript-express": {
         "classes": 10,
-        "findings": 32,
+        "findings": 39,
         "required_annotation": "express",
-        "sha256": "4aaad2834bee1e0ae92a5e97436e062154cd8e532760013cb795ba78f7e5e002",
+        "sha256": "d0c69153b822b606e79923b97442725c9a281b48e201524958c79c128dfe727f",
     },
     "java-spring": {
         "classes": 10,
-        "findings": 32,
+        "findings": 39,
         "required_annotation": "@RestController",
-        "sha256": "59042003bce45cc34ea0a180083462bc10a37a152b230be1abc3801f267ebb21",
+        "sha256": "b7b0a7e1ed6d8f8df1b1b9958f08188bd45bfb6f34fa2a9e866b5eadc9d5826d",
     },
     "go-gin": {
         "classes": 10,
-        "findings": 32,
+        "findings": 39,
         "required_annotation": "gin.Context",
-        "sha256": "3717b786dd4385ecad5488cd7973b3879b4e012d07fc9dfb724c9307df0b8536",
+        "sha256": "289916001ef3ed69c1fff2ec4e612a6a4eb70d053398efc5a7909dac51de6be0",
     },
     "csharp-aspnet": {
         "classes": 10,
-        "findings": 32,
+        "findings": 39,
         "required_annotation": "[ApiController]",
-        "sha256": "9d5a2ecfa92cf45e9140039fadd31f88ff8249e091959a395bac966bafbf55cf",
+        "sha256": "89f438a407f34d3257724cda7415ab1ebf11ad7359275fc69eb9dbe2cc4dd40d",
     },
 }
 
@@ -59,6 +60,8 @@ def test_framework_mirror_self_consistency(mirror_name, expected):
     assert result["findings_written"] == expected["findings"]
 
     gold_path = root_dir / "gold.sarif.json"
+    actual_sha = hashlib.sha256(gold_path.read_bytes()).hexdigest()
+    assert actual_sha == expected["sha256"], f"{mirror_name} gold hash drifted"
     doc = json.loads(gold_path.read_text(encoding="utf-8"))
     validate_sarif_structure(doc)
 

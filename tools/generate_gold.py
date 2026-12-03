@@ -23,6 +23,12 @@ INTERPROC_FILE_RE = re.compile(r"^vuln_interproc_(\d+)\.\w+$")
 NEG_INTERPROC_FILE_RE = re.compile(r"^negative_interproc_(\d+)\.\w+$")
 CROSSFILE_DIR_RE = re.compile(r"^vuln_crossfile_(\d+)$")
 NEG_CROSSFILE_DIR_RE = re.compile(r"^negative_crossfile_(\d+)$")
+# Phase 10 paired matrix. Separate from vuln_variant_* so the variant-count rule is unchanged.
+# A class that has any matrix file must have vuln_01..08 and safe_01..08, each vuln carrying
+# one SOURCE and one GOLD marker (same contract as an inter-procedural sample).
+MATRIX_VULN_RE = re.compile(r"^vuln_(0[1-8])_[a-z0-9_]+\.\w+$")
+MATRIX_SAFE_RE = re.compile(r"^safe_(0[1-8])_[a-z0-9_]+\.\w+$")
+MATRIX_INDEXES = set(range(1, 9))
 
 SARIF_SCHEMA_URL = (
     "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
@@ -307,6 +313,19 @@ def generate_gold(root_dir: str, needs_3rd_variant: Optional[Set[str]] = None) -
 
         for idx in sorted(neg_crossfile_groups):
             _reject_markers_in_group(neg_crossfile_groups[idx])
+
+        matrix_vuln = _collect_indexed_files(class_dir, MATRIX_VULN_RE)
+        matrix_safe = _collect_indexed_files(class_dir, MATRIX_SAFE_RE)
+        if matrix_vuln or matrix_safe:
+            if set(matrix_vuln) != MATRIX_INDEXES or set(matrix_safe) != MATRIX_INDEXES:
+                raise GeneratorError(
+                    f"{class_dir}: phase-10 matrix must be vuln_01..08 and safe_01..08, "
+                    f"found vuln={sorted(matrix_vuln)} safe={sorted(matrix_safe)}"
+                )
+            for idx in sorted(matrix_vuln):
+                findings.append(_finding_from_interproc_file(matrix_vuln[idx], expected_cwe))
+            for idx in sorted(matrix_safe):
+                _reject_markers_in_file(matrix_safe[idx])
 
     findings.sort(key=lambda t: (t[1], t[2], t[0]))
 
